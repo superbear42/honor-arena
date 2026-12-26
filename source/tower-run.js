@@ -56,10 +56,10 @@ function gainCard(id){if(!CARD[id])return;R.cards[id]=Math.min(maxLv(id),(R.card
 const upable=()=>Object.keys(R.cards).filter(id=>R.cards[id]<maxLv(id));
 
 /* ---------- 抽卡 ---------- */
-const hooks={pool:()=>true,next:null,build:{},payload:null,room:null};    // 給第二、三批接的地方
+const hooks={own:'pbfhe',pool:()=>true,next:null,build:{},payload:null,room:null};    // 給第二、三批接的地方
 const canGet=id=>{const K=CARD[id];return(R.cards[id]|0)<maxLv(id)&&hooks.pool(id)&&(!K.nd||[...K.nd].every(s=>count(s)>=2))};
 function drawR(odds){let q=Math.random()*(odds[0]+odds[1]+odds[2]);for(let i=0;i<3;i++)if((q-=odds[i])<0)return i;return 2}
-function offer(kind,only){const odds=ODDS[kind]||kind,out=[],own='pbfhe'.split('').filter(s=>count(s)).sort((a,b)=>count(b)-count(a)),minR=odds[0]?0:1;
+function offer(kind,only){const odds=ODDS[kind]||kind,out=[],own=hooks.own.split('').filter(s=>count(s)).sort((a,b)=>count(b)-count(a)),minR=odds[0]?0:1;
   const take_=ok=>{const r=drawR(odds),L=IDS.filter(id=>canGet(id)&&!out.includes(id)&&ok(id)&&(!only||only(id))&&!(CARD[id].s==='c'&&out.some(o=>CARD[o].s==='c')));if(!L.length)return false;
     const A=L.filter(id=>CARD[id].r===r),B=L.filter(id=>CARD[id].r>=minR);out.push(pick(A.length?A:B.length?B:L));return true};
   // 合體卡條件湊齊時優先給一張看得到的機會；其餘保證一張同流派、一張別的流派
@@ -223,7 +223,7 @@ function drawDlg(){const D=R.Q[0],big=D.o.filter(o=>!o.small),sm=D.o.filter(o=>o
 /* 火步的火焰 */
 if(V3&&V3.raw){const P=[];let G1,M1;const r0=V3.render;V3.render=function(L,cm,dt){const S=V3.raw.scene,Z=on()?R.z:[];if(S&&Z.length>P.length&&P.length<18){G1=G1||new THREE.ConeGeometry(.3,.75,5);M1=M1||new THREE.MeshBasicMaterial({color:'#ff8a2a',fog:false});while(P.length<Math.min(18,Z.length)){const m=new THREE.Mesh(G1,M1);S.add(m);P.push(m)}}
   P.forEach((m,i)=>{const z=Z[i];m.visible=!!z;if(z){const k=Math.min(1,z.t*2)*(.85+.25*Math.sin(clock_t*17+i*2));m.position.set(z.x,.36*k,z.y);m.scale.set(1,k,1)}});return r0(L,cm,dt)}}
-return{on,build,CARD,IDS,SCH,RAR,ODDS,rewardOf,hooks,offer,open,close,go,choose,finish,gainCard,cardDlg,cardOpt,lazy,upable,count,lv,lvOf,maxLv,scale,area,one,chip,wrapT,showing,get R(){return R},
+return{on,parried,build,CARD,IDS,SCH,RAR,ODDS,rewardOf,hooks,offer,open,close,go,choose,finish,gainCard,cardDlg,cardOpt,lazy,upable,count,lv,lvOf,maxLv,scale,area,one,chip,wrapT,showing,get R(){return R},
   /* 給測試用 */
   t:{hitFoe:(...a)=>hitFoe(...a),power:f=>power(f),spend:(f,c)=>spend(f,c),rollGo:(x,y)=>rollGo(x,y),push:(f,a,v)=>shove(f,a,v),burning,phase:k=>phase(k),okRn,okG}}})();
 window.towerRun=RUN;

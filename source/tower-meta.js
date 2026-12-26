@@ -31,7 +31,7 @@ H.evs=()=>[0,1,2,3].concat(Object.keys(EVL).filter(has).map(id=>EVL[id].i));
 /* 連線時房主不知道別人有沒有起始選項，所以一律開；沒有的人會立刻算選好 */
 H.startStage=()=>Net.on||Object.keys(ST).some(has);
 const opt=(n,d,c,f)=>({n,d,c,f}),add=(...L)=>rm().Q.splice(1,0,...L.filter(Boolean));
-function schoolDlg(){return{t:'選流派',o:'pbfhe'.split('').map(s=>opt(RUN.SCH[s][0],'',RUN.SCH[s][2],()=>{const d=RUN.cardDlg('small',RUN.SCH[s][0],id=>RUN.CARD[id].s===s);add(d)})),auto(){this.o[0].f()}}}
+function schoolDlg(){return{t:'選流派',o:H.own.split('').map(s=>opt(RUN.SCH[s][0],'',RUN.SCH[s][2],()=>{const d=RUN.cardDlg('small',RUN.SCH[s][0],id=>RUN.CARD[id].s===s);add(d)})),auto(){this.o[0].f()}}}
 function startDlg(){const L=Object.keys(ST).filter(has);if(!L.length)return null;const F={
     school(){rm().sk=1;add(schoolDlg())},rich(){rm().sk=1;rm().ag=(rm().ag|0)+40},
     debt(){add(RUN.cardDlg([0,60,40],'代價',id=>RUN.CARD[id].s==='c'),RUN.cardDlg([0,100,0],'稀有獎勵',id=>RUN.CARD[id].r===1&&!'cx'.includes(RUN.CARD[id].s)))}};
@@ -60,7 +60,7 @@ const css=document.createElement('style');css.textContent=`
 const box=document.createElement('div');box.id='tw';document.body.append(box);let html='',tip='';
 const chips=C=>Object.keys(C).map(id=>{const K=RUN.CARD[id],S=RUN.SCH[K.s];return`<i style="background:${S[2]}"${C[id]>1?' class="u"':''} title="${K.n}${C[id]>1?'・貳':''}：${K.d}">${S[1]}</i>`}).join('')||'<span style="color:var(--steel)">沒拿到獎勵</span>';
 /* 主要流派：張數最多的那個，至少兩張 */
-const style=C=>{const s='pbfhe'.split('').map(s=>[s,RUN.count(s,C)]).sort((a,b)=>b[1]-a[1])[0];return(H.tagOf?H.tagOf(C):'')+(s[1]>1?RUN.SCH[s[0]][0]+'流':'混搭')};
+const style=C=>{const s=H.own.split('').map(s=>[s,RUN.count(s,C)]).sort((a,b)=>b[1]-a[1])[0];return(H.tagOf?H.tagOf(C):'')+(s[1]>1?RUN.SCH[s[0]][0]+'流':'混搭')};
 function page(){const c=coop,R=rm(),w=c.over==='win',rec=(w?TTOP:c.wave)>0&&(SET.tower|0)>(R.b0|0),me=[Net.peers.get(Net.me)?.name||'你',R.cards,[stat.kills,Math.round(stat.dmg),stat.perfect]],P=[me,...mates().map(m=>[m.name,m.rn?m.rn.c:{},m.s])],L=left().sort((a,b)=>a.c-b.c);
   return`<div class="b"><h2 style="color:${w?'var(--gold)':'#ff7a5a'}">${w?'登上塔頂':'倒在第 '+c.wave+' 層'}<small>最高過了 ${SET.tower|0} 層${rec?'　<span style="color:var(--gold)">新紀錄</span>':''}</small></h2>
 ${P.map(([n,C,s])=>`<div class="p"><b>${esc(n)}</b><span>${style(C)}　倒${s[0]}　彈${s[2]}</span><div class="k">${chips(C)}</div></div>`).join('')}
