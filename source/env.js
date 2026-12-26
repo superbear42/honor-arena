@@ -47,7 +47,7 @@ function crash(o,sp,a,txt,q){const dm=Math.min(14,3+sp*1),me=isMe(o),who=me?'你
 function knockStep(o,dt){let sp=Math.hypot(o.kx||0,o.ky||0);if(sp<.4||!up_(o)){o.kx=o.ky=0;return}
   o.x+=o.kx*dt;o.y+=o.ky*dt;const d=Math.exp(-(slip(o)?1.4:4.2)*dt);o.kx*=d;o.ky*=d;sp*=d;if(!isMe(o)&&sp>2){o.vx*=.8;o.vy*=.8}const a=Math.atan2(o.ky,o.kx);if(sp>4&&Math.random()<dt*25)V3.dust(o.x,o.y,2);
   // 柱子
-  for(const q of MAP.obs()){const D=Math.hypot(o.x-q.x,o.y-q.y),nx=(o.x-q.x)/(D||1),ny=(o.y-q.y)/(D||1),vn=o.kx*nx+o.ky*ny;if(D<q.r+MAP.body(o)+.04&&vn<0){if(vn<-3){crash(o,-vn,a,{bam:'竹叢',lan:'石燈籠',rock:'大石頭',pine:'松樹'}[q.t]||'石柱',q);if(q.t==='bam')bamGo(MAP.obs().indexOf(q),a);if(q.t==='lan')ignite(o)}
+  for(const q of MAP.obs()){const D=Math.hypot(o.x-q.x,o.y-q.y),nx=(o.x-q.x)/(D||1),ny=(o.y-q.y)/(D||1),vn=o.kx*nx+o.ky*ny;if(D<q.r+MAP.body(o)+.04&&vn<0){if(vn<-3){crash(o,-vn,a,{bam:'竹叢',lan:'石燈籠',rock:'大石頭',pine:'松樹',stl:'攤子',brl:'木桶'}[q.t]||'石柱',q);if(q.t==='bam')bamGo(MAP.obs().indexOf(q),a);if(q.t==='lan')ignite(o);E.ram&&E.ram(q,-vn,a,o.kb)}
     o.kx-=1.35*vn*nx;o.ky-=1.35*vn*ny;return}}
   // 圍欄：旁邊有戰鼓或火盆就會觸發
   const R=Math.hypot(o.x,o.y);if(R>=FIELD-.03){const nx=o.x/R,ny=o.y/R,vn=o.kx*nx+o.ky*ny;if(vn>0){if(vn>3&&!o.kw){o.kw=1;const w=Math.atan2(o.y,o.x),b=nearA(bowls(),w,.2),r=nearA(drums(),w,.2);crash(o,vn,a,b>=0?'火盆':r>=0?'戰鼓':bgk==='r'?'石牆':'圍欄',{x:nx*(FIELD+.5),y:ny*(FIELD+.5)});if(b>=0){bowlGo(b);ignite(o,3)}if(r>=0)drumGo(r)}o.kx-=1.3*vn*nx;o.ky-=1.3*vn*ny}}
@@ -67,7 +67,7 @@ function addProp(K,x,y,id=nid(),fall=1){if(E.gone.has(id)||E.props.some(q=>q.id=
 function seed(n){for(let i=0;i<n;i++)for(let k=0;k<20;k++){const[x,y]=spot(3,7.6*GS);if(okP(x,y)){addProp([0,2,1,0,2,1,0][i%7],x,y,nid(),0);break}}}
 const drop=id=>{E.gone.add(id);if(E.gone.size>300)E.gone=new Set([...E.gone].slice(-120));E.props=E.props.filter(q=>q.id!==id);E.toss=E.toss.filter(q=>q.id!==id)};
 /* 打破：發起的電腦通知大家，每台電腦各自算自己的人 */
-function smash(q,by='',x=q.x,y=q.y,ex=''){if(E.gone.has(q.id))return;drop(q.id);en('br',{i:q.id,K:q.K,x:R2(x),y:R2(y),by:by==='me'?Net.me:by,ex});burst(q.K,x,y,by,ex,q.id);
+function smash(q,by='',x=q.x,y=q.y,ex=''){if(E.gone.has(q.id))return;drop(q.id);en('br',{i:q.id,K:q.K,x:R2(x),y:R2(y),by:by==='me'?Net.me:by,ex});burst(q.K,x,y,by,ex,q.id);E.blast&&E.blast(q.K,x,y,by);
   if(q.K===2)E.props.filter(o=>Math.hypot(o.x-x,o.y-y)<2.2).forEach((o,i)=>E.lat.push({t:.13+i*.09,f:()=>smash(o,by)}));       // 連環爆
   if(q.K===0&&live()&&yes(.15))Net.state.host?addItem('h',0,x,y,15):en('fd',{x:R2(x),y:R2(y)})}
 function burst(K,x,y,by,ex,id){const o_={x,y},R=[1.05,1.05,2.3][K];if(E.burstFx)E.burstFx(K,x,y);if(near8(x,y))shake=Math.max(shake,[3,2,9][K]);
@@ -83,7 +83,7 @@ function tossStep(dt){for(const q of[...E.toss]){q.l-=dt;const ox=q.x,oy=q.y;q.x
     if(q.u<=.15||w||out||h)smash(q,q.by,w?ox:q.x,w?oy:q.y,q.ex)}}
 const ghosty2=o=>!o.pl&&ghosty(o);
 /* 砍到物件：木箱油罐會破，火藥桶往前飛 */
-function chop(o,f,R,arc,by,ex){for(const q of[...E.props]){if(Math.hypot(q.x-o.x,q.y-o.y)>R||arc<3&&Math.abs(wrap(Math.atan2(q.y-o.y,q.x-o.x)-f))>arc)continue;if(MAP.ray(o.x,o.y,q.x,q.y))continue;
+function chop(o,f,R,arc,by,ex){E.hitS&&E.hitS(o,f,R,arc,by);for(const q of[...E.props]){if(Math.hypot(q.x-o.x,q.y-o.y)>R||arc<3&&Math.abs(wrap(Math.atan2(q.y-o.y,q.x-o.x)-f))>arc)continue;if(MAP.ray(o.x,o.y,q.x,q.y))continue;
     if(q.K===2){drop(q.id);en('pk',{i:q.id});sfx.clang();const T=by==='me'&&p.tgo&&up_(p.tgo)&&dist(p.tgo,p)<9&&off(p,p.tgo)<.7?p.tgo:null;hurl(2,{x:q.x,y:q.y},T?ang(q,T):f,T?Math.max(1.6,dist(q,T)):4.6,1,ex,by);if(by==='me')say('把火藥桶打飛！','#ffe27a',0,30)}else smash(q,by,q.x,q.y,ex)}}
 
 /* ---------- 三、機關 ---------- */
@@ -93,7 +93,7 @@ function drumDo(i){const a=drums()[i];if(a===undefined||cool('d'+i,8))return 0;c
   for(const q of locals())if(dist(q,o)<3.3&&!ghosty(q)&&!(q.kx*q.kx+q.ky*q.ky>9)){if(harm(q,4,ang(o,q),{stag:.45,po:12})&&up_(q))knock(q,ang(o,q),1,E.src)}return 1}
 function bowlDo(i){const a=bowls()[i];if(a===undefined||cool('b'+i,15))return 0;const x=7.55*GS*Math.cos(a),y=7.55*GS*Math.sin(a);sfx.fire();sfx.brk();V3.spark({x:x*1.12,u:1,y:y*1.12},30,1.6);zone('fire',x,y,1.35,6,'b'+i+(clock|0));return 1}
 const drumGo=pair(drumDo,'dr'),bowlGo=pair(bowlDo,'fb');
-function bamDo(i,a){const q=MAP.obs()[i];if(!q||q.t!=='bam'||cool('m'+i,20))return 0;E.bam.push({q,a,t:0,h:0});sfx.crack();return 1}
+function bamDo(i,a){const q=MAP.obs()[i];if(!q||q.t!=='bam'||cool('m'+i,20))return 0;E.bam.push({q:{...q},a,t:0,h:0});sfx.crack();return 1}
 const bamGo=(i,a)=>{if(live()&&bamDo(i,a))en('bf',{i,a:R2(a)})},BL=5.2,BT=.85;
 function spikeDo(i){const s=SPIKE[i];if(!s||bgk!=='r'||cool('s'+i,9))return 0;E.spk[i]={t:0,h:new Set()};sfx.tick();sfx.clang();return 1}
 const spikeGo=pair(spikeDo,'sp');
@@ -105,7 +105,7 @@ function gearStep(dt){const L=locals(),far=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
       const on=o=>{const u=(o.x-b.q.x)*c+(o.y-b.q.y)*s,v=(o.y-b.q.y)*c-(o.x-b.q.x)*s;return u>0&&u<BL+.6&&Math.abs(v)<.75?v||.01:0};
       for(const o of L){const v=on(o);if(v&&harm(o,17,b.a,{stag:.9,po:22})){if(isMe(o))say('被倒下的竹子壓到','#ff9a5a',0,120);if(up_(o))knock(o,b.a+Math.sign(v)*1.57,.7,'')}}
       if(Net.state.host)for(const o of[...E.props])if(on(o))smash(o)}}E.bam=E.bam.filter(b=>b.t<4);
-  for(const r of E.rocks){const w=r.t;r.t+=dt;if(w<1.5&&r.t>=1.5){sfx.boom();V3.shock(r.x,r.y,1.7,'#ffe0a0');V3.dust(r.x,r.y,26,2.2);if(near8(r.x,r.y))shake=Math.max(shake,7);for(const o of L)if(far(o,r)<1.35){const a=ang(r,o);if(harm(o,18,a,{stag:.8,po:22})&&up_(o))knock(o,a,1.5,'')}if(Net.state.host)for(const o of[...E.props])if(far(o,r)<1.5)smash(o)}}E.rocks=E.rocks.filter(r=>r.t<2.6);
+  for(const r of E.rocks){const w=r.t;r.t+=dt;if(w<1.5&&r.t>=1.5){sfx.boom();V3.shock(r.x,r.y,1.7,'#ffe0a0');V3.dust(r.x,r.y,26,2.2);if(near8(r.x,r.y))shake=Math.max(shake,7);for(const o of L)if(far(o,r)<1.35){const a=ang(r,o);if(harm(o,18,a,{stag:.8,po:22})&&up_(o))knock(o,a,1.5,'')}if(Net.state.host)for(const o of[...E.props])if(far(o,r)<1.5)smash(o);if(Net.state.host&&E.blast)E.blast(3,r.x,r.y,'')}}E.rocks=E.rocks.filter(r=>r.t<2.6);
   for(const z of E.zones){z.t-=dt;if(z.k==='fire'){for(const o of L)if(far(o,z)<z.r-.1)ignite(o,2);for(const y of E.zones)if(y.k==='oil'&&far(y,z)<y.r+z.r-.2&&z.b<clock-.2&&z.t<5.6)light(y);
       if(Net.state.host)for(const q of E.props)if(q.K===2&&far(q,z)<z.r+.1){smash(q);break}}}E.zones=E.zones.filter(z=>z.t>0)}
 /* 房主：補物件、城堡投石 */
@@ -155,7 +155,7 @@ const wrapE=fn=>function(f,dt,M,t){const T=t||p;if(foeEnv(f,dt,T))return;const x
 stepE=wrapE(stepE);stepH=wrapE(stepH);stepA=wrapE(stepA);
 
 /* ---------- 四、隔著柱子砍不到，以及砍到場景 ---------- */
-const clank=(a,b,quiet)=>{const h=wallHit(a,b);if(!h)return 0;if(clock-(E.ck||-9)>.12){E.ck=clock;V3.spark({x:h.x,u:1.2,y:h.y},8);if(!quiet)sfx.clang()}const i=MAP.obs().indexOf(h.q);if(h.q.t==='bam'&&yes(.4))bamGo(i,ang(a,b));return 1};
+const clank=(a,b,quiet)=>{const h=wallHit(a,b);if(!h)return 0;if(clock-(E.ck||-9)>.12){E.ck=clock;if(a!==p&&a.owner===Net.me&&E.clk)E.clk(a,h.q,ang(a,b));V3.spark({x:h.x,u:1.2,y:h.y},8);if(!quiet)sfx.clang()}const i=MAP.obs().indexOf(h.q);if(h.q.t==='bam'&&yes(.4))bamGo(i,ang(a,b));return 1};
 {const h0=hitFoe;hitFoe=function(f,dir,k){if(!p.shotHit&&clank(p,f)){say('被柱子擋住','#b2b6c4');return false}const so=p.sko||{},v=dir==='S'?so.push||.6:so.push||(p.shotHit?0:wp.push)||0,s=E.src;E.src='me';const far=f.owner!==Net.me,r=h0(f,dir,k);if(r&&far&&v>=.45)en('pu',{i:f.id,a:R2(ang(p,f)),v:R2(v)});E.src=s;return r}}
 {const h0=hitPl;hitPl=function(m,dir,k,o){if(!p.shotHit&&clank(p,m))return false;return h0(m,dir,k,o)}}
 {const h0=hitP;hitP=function(f){if(f.w!=='bow'&&clank(f,p)){f.whiff=true;return}const s=E.src;E.src='';foeChop(f);if(f.type==='bash'){const x=p.kx,st=p.state;h0(f);if(alive()&&p.state==='stag'&&p.kx!==x)knock(p,ang(f,p),1.15,'')}else h0(f);E.src=s}}
