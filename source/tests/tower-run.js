@@ -8,7 +8,7 @@ const mk=async n=>{const c=await b.newContext({viewport:{width:net?640:1280,heig
 const end=async()=>{console.log('錯誤',er);console.log(bad?'FAIL 共 '+bad+' 項':'全部通過');await b.close();process.exit(er.length||bad?1:0)};
 const solo=q=>q.evaluate(()=>{duel.manual(true);duel.SET.crs=3;duel.SET.tower=0;duel.SET.tfl=1;duel.startSolo('s');
   /* 擺一個乾淨的場面：n 個敵人站在面前，G 是我的卡 */
-  window.setup=(G,o={})=>{const c=duel.coop,R=towerRun.R;R.Q.length=0;R.G=null;R.wait=0;c.over='';c.ph='fight';c.t=0;c.wave=o.w||1;c.ents.clear();duel.ENV.E.zones=[];duel.ENV.E.props=[];duel.ENV.E.rocks=[];duel.ENV.E.dropT=99;duel.bgk='s';
+  window.setup=(G,o={})=>{duel.BRK&&duel.BRK.reset();const c=duel.coop,R=towerRun.R;R.Q.length=0;R.G=null;R.wait=0;c.over='';c.ph='fight';c.t=0;c.wave=o.w||1;c.ents.clear();duel.ENV.E.zones=[];duel.ENV.E.props=[];duel.ENV.E.rocks=[];duel.ENV.E.dropT=99;duel.bgk='s';
     R.cards={...G};R.z=[];R.sure=0;R.kl=0;R.cd={};R.wt=0;const p=duel.s.p;Object.assign(p,{x:0,y:0,f:0,hp:100,max:100,st:60,po:40,sp:1,state:'ready',t:0,cut:0,hid:0,brk:0,rip:0,fin:false,feinted:false,shotHit:0,dgb:0,bs:0,cl:-9,perfect:false,vx:0,vy:0,kx:0,ky:0,pow:1,type:'swing',adir:'U'});duel.wield(o.wp||'kat');duel.wear('s');c.inv=0;
     return(o.at||[[1.5,0]]).map(([x,y],i)=>{const f=duel.mkFoe(o.k||'s','e'+(++window.N)+'w'+c.wave,x,y);f.f=Math.atan2(-y,-x);f.hp=f.max=o.hp||500;f.cool=99;f.guard='DL';if(o.bare)for(const k in f.arm)f.arm[k]=0;c.ents.set(f.id,f);return f})};window.N=0;
   window.parry=f=>{const p=duel.s.p;duel.coop.inv=0;p.state='block';p.perfect=true;f.state='strike';f.type='swing';f.adir='U';f.done=false;f.hv=0;duel.hitP(f)};

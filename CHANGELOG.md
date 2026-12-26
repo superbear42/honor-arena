@@ -4,6 +4,25 @@
 
 三個人要用同一個版本才能連線，更新後請都重新整理網頁。
 
+## v1.11.0（2026-12-27）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/169fe782ca24231d3ff37fea0bfe5090ad5a7f87)
+
+- 六張地圖都換成夜景祭典，各有自己的顏色和燈光。
+- 新增燈籠串、火盆、攤位等裝飾，以及螢火蟲、火星、雪、天燈、煙火。
+- 燈籠被打壞時，它的光也會熄掉。
+- 電腦跑不動時會自動減少粒子。
+- 只改畫面，場地大小、障礙物和戰鬥都沒有變。
+
+## v1.10.0（2026-12-27）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/65e4fe9e3adb098738eca3bf084837e5dc21c74c)
+
+- 場內的障礙物可以打壞：先出現裂痕，再碎掉。碎掉後可以走過去，也不能再拿來擋刀擋箭。
+- 石柱、松樹、竹叢會倒下砸人，倒下前地上有圈提示。
+- 各地圖新增攤子和木桶堆。
+- 每一波，或爬塔每一層開始時，障礙物會復原。
+
+給開發者：新增 `brk.js`（全域名稱 `BRK`），載入順序在 `env.js` 之後、`sandbox.js` 之前。它包住 `stepCoop`、`startCoop`、`endCoop`、`phase`、`coopEvent`、`readCoop`、`Net.set`、`MAP.bump`、`MAP.fade`、`V3.render`。連線多了 `ds` 事件和房主封包的 `w.d`。
+
 ## v1.9.0（2026-12-27）
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/be3b550e9e54487a9bf5416b557e55f68150cc8d)
 

@@ -65,6 +65,7 @@ npm test
 | `npm run test:env` | 三人連線的場景互動 |
 | `node tests/lobby.js 1` | 大廳、沙盒、鎖定方式（`0` 測闖關） |
 | `node tests/env-rules.js` | 場景互動逐項規則，印出數值，自己看 |
+| `node tests/break-rules.js`、`node tests/break-net.js` | 場景破壞：逐項規則、三人同步（後面加 `pvp` 測混戰），自己看輸出 |
 | `node tests/tower.js solo`、`boss`、`net` | 爬塔：單人五十層、BOSS 階段、三人連線 |
 | `node tests/tower-run.js cards`、`flow`、`net`、`drop` | 爬塔獎勵：每張卡、單人節奏、三人同步、發呆和斷線 |
 | `node tests/tower-path.js solo`、`net` | 爬塔路線、商店、事件、精英 |
@@ -110,6 +111,8 @@ git push -u origin my-feature
 | `hud.js`、`ui.js`、`ui.css` | 鏡頭、戰鬥介面、選單、大廳 |
 | `audio.js`、`glue.js` | 音樂音效、接到遊戲事件 |
 | `sandbox.js` | 大廳的自由沙盒、木人、陪練 |
+| `brk.js` | 場景破壞：障礙物耐久、碎裂、倒下 |
+| `scene-night.js` | 六張地圖的夜景、裝飾、粒子（只管外觀，接在 `art-scene.js` 後面） |
 | `lockon.js` | 沒鎖定時的三種面向方式 |
 | `motion.js` | 人形角色的動作和骨骼（只管外觀，由 `build.py` 插進 `view3.js`） |
 | `tower-run.js`、`tower-path.js`、`tower-meta.js` | 爬塔的獎勵、路線、局外成長（設計見 `tower-design.md`） |
