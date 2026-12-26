@@ -4,6 +4,12 @@
 
 三個人要用同一個版本才能連線，更新後請都重新整理網頁。
 
+## v1.6.1（2026-12-27）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/ee0a3a6d84faa2b02b273fad3dd33832d07d0f39)
+
+- 設定多了「沒鎖定時」，每個人可以自己選：角色面向敵人（預設）、鏡頭也跟著轉、自己轉視角（原本的方式）。
+- 設定頁的「完成」移到標題旁邊。
+
 ## v1.6.0（2026-12-27）
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/0c6aad4f01d39d25373130c93da4de0cfb0ae70a)
 

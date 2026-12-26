@@ -62,6 +62,8 @@ npm test
 | `node tests/classes.js` | 職業天賦、技能、絕技 |
 | `npm run test:net` | 三人連線：闖關、三人混戰、大混戰 |
 | `npm run test:env` | 三人連線的場景互動 |
+| `node tests/lobby.js 1` | 大廳、沙盒、鎖定方式（`0` 測闖關） |
+| `node tests/env-rules.js` | 場景互動逐項規則，印出數值，自己看 |
 | `node tests/tower.js solo`、`boss`、`net` | 爬塔：單人五十層、BOSS 階段、三人連線 |
 | `node tests/stealth.js pvp` | 忍者隱身 |
 | `node tests/duel-net.js` | 玩家互打；後面加 `old` 測版本不同的提示 |
@@ -104,6 +106,7 @@ git push -u origin my-feature
 | `hud.js`、`ui.js`、`ui.css` | 鏡頭、戰鬥介面、選單、大廳 |
 | `audio.js`、`glue.js` | 音樂音效、接到遊戲事件 |
 | `sandbox.js` | 大廳的自由沙盒、木人、陪練 |
+| `lockon.js` | 沒鎖定時的三種面向方式 |
 | `net.js` | 三人連線 |
 
 ## 7. 容易踩到的地方
