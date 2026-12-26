@@ -58,6 +58,7 @@ npm test
 | 指令 | 測什麼 |
 | --- | --- |
 | `node tests/rules.js` | 攻防規則 |
+| `node tests/passives.js` | 職業特長 |
 | `node tests/pacing.js` | 狂按格擋、分批進場、障礙物間距、道具刷新 |
 | `node tests/classes.js` | 職業天賦、技能、絕技 |
 | `npm run test:net` | 三人連線：闖關、三人混戰、大混戰 |
