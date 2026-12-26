@@ -112,6 +112,7 @@ git push -u origin my-feature
 | `audio.js`、`glue.js` | 音樂音效、接到遊戲事件 |
 | `sandbox.js` | 大廳的自由沙盒、木人、陪練 |
 | `brk.js` | 場景破壞：障礙物耐久、碎裂、倒下 |
+| `scene-night.js` | 六張地圖的夜景、裝飾、粒子（只管外觀，接在 `art-scene.js` 後面） |
 | `lockon.js` | 沒鎖定時的三種面向方式 |
 | `motion.js` | 人形角色的動作和骨骼（只管外觀，由 `build.py` 插進 `view3.js`） |
 | `tower-run.js`、`tower-path.js`、`tower-meta.js` | 爬塔的獎勵、路線、局外成長（設計見 `tower-design.md`） |
