@@ -26,18 +26,18 @@ await T('精英特性',()=>{const mk=a=>duel.mkFoe('s','e1'+(a?'x'+a:'')+'w12',2
 await q.close();const s=await mk('畫面');await s.evaluate(()=>{duel.SET.crs=3;duel.SET.tower=50;duel.SET.tfl=1;duel.startSolo('s');duel.coop.t=99;const R=towerRun.R;R.cards={zhen:2,huiq:1,xuez:1};R.ag=64;window.show=D=>{R.Q=[D];R.q=9;R.done=0;R.G=R.S={k:'room',q:9};R.wait=1;R.at=0};show(towerRun.hooks.build.path({n:2,o:['n','e','v']})[0])});
 const shot=async n=>{await s.waitForTimeout(500);await s.screenshot({path:path.join(TMP,n+'.png')})};await shot('path-way');await s.evaluate(()=>show(towerPath.shop()));await shot('path-shop');await s.evaluate(()=>show(towerPath.event(0)));await shot('path-event');return end()}
 /* ---------- 三人 ---------- */
-const P=await Promise.all(['甲','乙','丙'].map(mk)),[a,B,c]=P,W=(q,f,t=16000,x=null)=>q.waitForFunction(f,x,{timeout:t}),all=(f,L=P)=>Promise.all(L.map(q=>q.evaluate(f)));
-await all(()=>{duel.SET.pix=0;duel.fit()});await all(()=>{duel.V3.render=()=>true});await a.evaluate(()=>{duel.SET.tower=0;duel.SET.tfl=1});for(const q of P)await q.click('[data-a=net]');await a.fill('#nick','甲');await a.click('[data-a=host]');await W(a,()=>duel.scene==='room');const code=await a.evaluate(()=>duel.net.code);
-for(const[i,q]of[B,c].entries()){await q.fill('#nick','乙丙'[i]);await q.fill('#code',code);await q.press('#code','Enter');await W(q,()=>duel.scene==='room')}
-await a.click('[data-a="mode:4"]');for(const q of P)await q.click('[data-a=ready]');await a.waitForSelector('[data-a=start]:not(:disabled)');await a.click('[data-a=start]');for(const q of P)await W(q,()=>duel.coop&&duel.coop.ph==='fight',20000);
-await all(()=>{window.keep=setInterval(()=>{if(!duel.coop)return;duel.coop.inv=9;if(!window.kill)return;for(const f of duel.mine()){f.state='dead';f.hp=0;f.t=0}},120)});
+const P=await Promise.all(['甲','乙','丙'].map(mk)),[a,B,c]=P,W=(q,f,t=30000,x=null)=>q.waitForFunction(f,x,{timeout:t}),all=(f,L=P)=>Promise.all(L.map(q=>q.evaluate(f)));
+await all(()=>{duel.SET.pix=0;duel.fit()});await all(()=>{duel.V3.render=()=>true});await a.evaluate(()=>{duel.SET.tower=0;duel.SET.tfl=1});for(const q of P)await q.click('[data-a=net]');await a.fill('#nick','甲');await a.click('[data-a=host]');await W(a,()=>!!(duel.coop&&duel.coop.box));const code=await a.evaluate(()=>duel.net.code);
+for(const[i,q]of[B,c].entries()){await q.fill('#nick','乙丙'[i]);await q.fill('#code',code);await q.press('#code','Enter');await W(q,()=>!!(duel.coop&&duel.coop.box))}
+await a.evaluate(()=>duel.act('mode:4'));for(const q of P)await q.evaluate(()=>duel.act('ready'));await a.waitForSelector('[data-a=start]:not(:disabled)');await a.click('[data-a=start]');for(const q of P)await W(q,()=>duel.coop&&!duel.coop.box&&duel.coop.ph==='fight',60000);
+await all(()=>{window.keep=setInterval(()=>{if(!duel.coop)return;duel.coop.inv=9;if(!window.kill)return;if(duel.coop.que)duel.coop.que.length=0;for(const f of duel.mine()){f.state='dead';f.hp=0;f.t=0}},120)});
 const jump=async n=>{await a.evaluate(n=>{const c=duel.coop;c.ents.clear();c.ph='rest';c.wave=n-1;c.t=.1},n);for(const q of P)if(!q.isClosed()&&!q.left_)await W(q,n=>duel.coop.wave===n&&duel.coop.ph==='fight',15000,n)};
 const pass=async()=>{await all(()=>{window.kill=1},P.filter(q=>!q.left_));for(const q of P)if(!q.left_)await W(q,()=>duel.coop.ph==='rest',15000);await all(()=>{window.kill=0},P.filter(q=>!q.left_))};
 const stage=async(k,L=P)=>{for(const q of L)await W(q,k=>towerRun.R.S&&towerRun.R.S.k===k&&towerRun.R.Q.length>0,12000,k)};
 await pass();await stage('path');ok('第 1 層打完，三個人都拿 10 銀兩',(await all(()=>towerRun.R.ag)).join()==='10,10,10');
 await jump(2);await pass();await stage('pick');await all(()=>towerRun.choose(0));await stage('path');
 const o=await all(()=>towerRun.R.S.o.join(''));ok('三台看到一樣的路',o[0]===o[1]&&o[1]===o[2]&&o[0].length===3,o);
-await a.evaluate(()=>towerRun.choose(1));await B.evaluate(()=>towerRun.choose(1));await c.evaluate(()=>towerRun.choose(0));for(const q of P)await W(q,()=>duel.coop.wave===3&&duel.coop.ph==='fight'&&duel.upFoes().length>3,12000);
+await a.evaluate(()=>towerRun.choose(1));await B.evaluate(()=>towerRun.choose(1));await c.evaluate(()=>towerRun.choose(0));for(const q of P)await W(q,()=>duel.coop.wave===3&&duel.coop.ph==='fight'&&duel.upFoes().some(f=>f.af),14000);
 const e=await all(()=>duel.upFoes().filter(f=>f.af).map(f=>f.id+f.nm+Math.round(f.max)).join());ok('兩票對一票：走精英，三台敵人一樣',e[0]&&e[0]===e[1]&&e[1]===e[2],e);
 await pass();await stage('pick');ok('精英多一次獎勵',(await all(()=>towerRun.R.Q[0].t)).every(x=>x==='精英獎勵'));ok('精英給 20 銀兩',(await all(()=>towerRun.R.ag)).every(x=>x>=20),await all(()=>towerRun.R.ag));await all(()=>towerRun.choose(0));await stage('path');
 // 沒人投票：走普通

@@ -1,10 +1,10 @@
 /* ================= 爬塔的獎勵：節奏、三選一、三人同步 =================
-   獨立模組，放在 ENV 之後、UI 之前，全部用「包住原本函式」的方式接上，不改原檔。
+   獨立模組，放在 LOCKON 之後、UI 之前，全部用「包住原本函式」的方式接上，不改原檔。
    每個包裝都先看 on()：不是爬塔就直接走原本的函式，其他模式不受影響。
    連線：房主決定「階段」（G），放在封包 w.r；每個人把自己的卡和「選好了沒」放在 me.rn。
    敵人身上的效果由負責那個敵人的電腦結算，事件是 {k:'rg',t:…}。 */
 const RUN=(()=>{
-const on=()=>!!coop&&coop.md===4&&!coop.prac;
+const on=()=>!!coop&&coop.md===4&&!coop.prac&&!coop.box;
 /* ---------- 卡片 ----------
    s 流派、r 稀有度（0 普通 1 稀有 2 傳說）、d 說明。流派 c 是有代價的，x 是合體（nd 兩個流派各要兩張） */
 const SCH={p:['彈刀','彈','#ffe27a'],b:['流血','血','#ff5a4a'],f:['火焰','火','#ff9a3a'],h:['重擊','重','#c9a0ff'],e:['場景','場','#8fdc78'],c:['代價','危','#ff4a6a'],x:['合體','合','#7fe0ff']};
@@ -88,7 +88,7 @@ const build={
 /* ---------- 房主：開階段、等大家、往下走 ---------- */
 function open(k,o={},t=WAIT){R.G={q:R.q+1,k,n:coop.wave,...o};R.wait=1;R.late=0;R.t0=clock;coop.t=t;onStage(R.G);sendCoop()}
 function close(){R.wait=0;const G=R.G;if(hooks.next&&hooks.next(G))return;go()}
-function go(){coop.t=Math.max(2,4.5-(clock-(R.rest||0)))}
+function go(){coop.t=Math.max(2,(R.rl||4.5)-(clock-(R.rest||0)))}
 function hostRun(dt){if(!R.wait||coop.ph!=='rest'||coop.over)return;const M=mates(),all=R.done>=R.G.q&&M.every(m=>m.rn&&m.rn.q>=R.G.q);
   if(all)return close();
   if(!Net.on){coop.t=1;return}                                       // 單人不限時
@@ -96,10 +96,10 @@ function hostRun(dt){if(!R.wait||coop.ph!=='rest'||coop.over)return;const M=mate
 {const s0=startCoop;startCoop=function(prac){R=fresh();s0(prac);if(!on())return;hooks.begin&&hooks.begin();const x=towerTier(coop.wave+1);
   if(Net.state.host&&(x||hooks.startStage&&hooks.startStage()))open('start',{x},WAIT+10*Math.max(0,x-1))}}
 {const p0=phase;phase=function(ph){if(!on())return p0(ph);const hp=p.hp,up=alive(),n=coop.wave;if(ph!=='rest')finish();p0(ph);if(!on())return;
-  if(ph==='rest'&&n){R.rest=clock;R.z=[];if(up&&lv('sido')&&n%10)p.hp=Math.min(p.hp,hp);if(lv('qing'))p.ap=0;
+  if(ph==='rest'&&n){R.rest=clock;R.rl=coop.t;R.z=[];if(up&&lv('sido')&&n%10)p.hp=Math.min(p.hp,hp);if(lv('qing'))p.ap=0;
     if(Net.state.host){if(rewardOf(n)||R.x)open('pick',{x:R.x|0},WAIT+(R.x&&rewardOf(n)?10:0));else if(hooks.next)hooks.next({k:'pick',n,q:R.q})}}
   if(ph==='fight'){R.kl=0;R.z=[];if(alive()&&lv('sido'))p.sp=3;
-    const add=(K,m)=>{for(let i=0;i<m;i++){const a=rnd(0,6.28),x=clamp(p.x+1.3*Math.cos(a),-6,6),y=clamp(p.y+1.3*Math.sin(a),-6,6),id=(Net.me||'x').slice(-4)+'r'+coop.wave+K+i;ENV.addProp(K,x,y,id);Net.send({k:'en',t:'ad',i:id,K,x:R2(x),y:R2(y)})}};
+    const add=(K,m)=>{for(let i=0;i<m;i++){const a=rnd(0,6.28),x=clamp(p.x+1.3*Math.cos(a),-6*GS,6*GS),y=clamp(p.y+1.3*Math.sin(a),-6*GS,6*GS),id=(Net.me||'x').slice(-4)+'r'+coop.wave+K+i;ENV.addProp(K,x,y,id);Net.send({k:'en',t:'ad',i:id,K,x:R2(x),y:R2(y)})}};
     if(alive()){add(0,lv('jiao'));add(2,lv('huoy'))}}}}
 {const s0=stepCoop;stepCoop=function(dt){const c=coop;if(on()){if(Net.state.host)hostRun(dt);if(R.Q.length&&Net.on&&c.ph==='rest'&&c.t<=.6)finish();pre(dt)}s0(dt);if(coop===c&&on())post(dt)}}
 
@@ -107,16 +107,17 @@ function hostRun(dt){if(!R.wait||coop.ph!=='rest'||coop.over)return;const M=mate
 {const s0=Net.set;Net.set=function(d){if(d&&d.g&&on()){d.g.me.rn={q:R.done,v:R.v,c:Object.entries(R.cards).map(([id,l])=>[IDS.indexOf(id),l]),...(hooks.payload?hooks.payload():0)};if(d.g.w&&R.G)d.g.w.r=R.G}return s0.call(this,d)}}
 function okRn(a){if(!a||typeof a!=='object')return null;const c={};if(Array.isArray(a.c))for(const e of a.c.slice(0,IDS.length))if(Array.isArray(e)&&IDS[e[0]])c[IDS[e[0]]]=num(e[1],1,maxLv(IDS[e[0]]),1)|0;return{q:num(a.q,0,9999)|0,v:num(a.v,-1,9,-1)|0,b:num(a.b,0,1)|0,c}}
 const okG=G=>G&&typeof G==='object'&&typeof G.k==='string'?{q:num(G.q,0,9999)|0,k:G.k.slice(0,6),n:num(G.n,0,TTOP)|0,x:num(G.x,0,4)|0,o:Array.isArray(G.o)?G.o.slice(0,4).map(v=>String(v).slice(0,2)):[],r:String(G.r||'').slice(0,2),e:num(G.e,0,20)|0}:null;
-{const r0=readCoop;readCoop=function(id,raw,s){const o=r0(id,raw,s);if(o&&raw&&raw.me)o.me.rn=okRn(raw.me.rn);if(on()&&raw&&s.host&&raw.w&&!Net.state.host)onStage(okG(raw.w.r));return o}}
+{const r0=readCoop;readCoop=function(id,raw,s){const o=r0(id,raw,s);if(o&&raw&&raw.me)o.me.rn=okRn(raw.me.rn);if(o&&on()&&raw&&s.host&&raw.w&&!Net.state.host)onStage(okG(raw.w.r));return o}}
 {const e0=coopEvent;coopEvent=function(id,q){if(!q||q.k!=='rg'){if(q&&q.k==='poi'){fx++;try{return e0(id,q)}finally{fx--}}return e0(id,q)}
-  if(!on())return;const f=typeof q.i==='string'&&coop.ents.get(q.i),x=num(q.x,-10,10),y=num(q.y,-10,10),v=num(q.v,0,200);
+  if(!on())return;const f=typeof q.i==='string'&&coop.ents.get(q.i),x=num(q.x,-15,15),y=num(q.y,-15,15),v=num(q.v,0,200);
   if(q.t==='fz')fireZone(x,y,num(q.v,0,6),0);else if(q.t==='ar')areaDo(String(q.e),x,y,num(q.r,0,5),v,id);else if(f)oneDo(String(q.t),f,v,id)}}
 
 /* ---------- 對敵人的效果 ---------- */
 const burning=f=>f.bu>0||(ENV.E.fl.get(f.id)||0)>clock;
-/* 流血在每台電腦都記（要顯示、要判斷），只有負責的人扣血 */
+/* 流血在每台電腦都記（要顯示、要判斷），只有負責的人扣血。層數放 f.rb；f.bl 是職業招式原本的流血，不要共用 */
+const bled=f=>f.rb>0||!!f.bl;
 function oneDo(t,f,v,by){if(f.state==='dead'||f.ally)return;const own=f.owner===Net.me;
-  if(t==='bl'){f.bl=Math.min(5,(f.bl||0)+v);f.blL=4;if(!(f.blT>0))f.blT=.5;return}
+  if(t==='bl'){f.rb=Math.min(5,(f.rb||0)+v);f.rbL=4;if(!(f.rbT>0))f.rbT=.5;return}
   if(!own)return;
   if(t==='ig')ENV.ignite(f,Math.min(v,5));
   else if(t==='hu')hurt(f,v,by);
@@ -126,7 +127,7 @@ function one(t,f,v=0){oneDo(t,f,v,'me');if(t==='bl'||f.owner!==Net.me)Net.send({
 function hurt(f,dm,by){fx++;ENV.harm(f,dm,ang(p,f),{by});fx--}
 function areaDo(e,x,y,r,v,by){const o={x,y};for(const f of upFoes()){if(dist(o,f)>r+(f.boss?.4:0))continue;
     if(e==='bl')oneDo('bl',f,v,by);else if(e==='ig')oneDo('ig',f,v,by);
-    else if(e==='px'){if(f.bl>0){const d=f.bl*v;f.bl=0;V3.blood({x:f.x,u:1.2,y:f.y},16);if(f.owner===Net.me)hurt(f,d,by)}}
+    else if(e==='px'){if(f.rb>0){const d=f.rb*v;f.rb=0;V3.blood({x:f.x,u:1.2,y:f.y},16);if(f.owner===Net.me)hurt(f,d,by)}}
     else if(e==='bo'&&f.owner===Net.me){ENV.ignite(f,2.2);hurt(f,v,by)}}
   if(e==='bo'){V3.shock(x,y,r,'#ff9a3a');V3.spark({x,u:.8,y},22,1.3);sfx.fire()}else V3.shock(x,y,r,e==='ig'?'#ff9a3a':'#ff4a3a')}
 function area(e,o,r,v){areaDo(e,o.x,o.y,r,v,'me');Net.send({k:'rg',t:'ar',e,x:R2(o.x),y:R2(o.y),r,v:R2(v)})}
@@ -142,13 +143,13 @@ function pre(dt){// 記住這一刀按住多久
 function post(dt){const c=coop,fight=c.ph==='fight'&&!c.over;
   for(const z of R.z)z.t-=dt;R.z=R.z.filter(z=>z.t>0);if(!fight)return;
   if(lv('qing'))p.ap=0;
-  if(alive()&&lv('xing')&&upFoes().some(f=>f.bl>0&&dist(f,p)<5))p.st=Math.min(maxSt(p),p.st+maxSt(p)*[0,.1,.17][lv('xing')]*dt);
+  if(alive()&&lv('xing')&&upFoes().some(f=>bled(f)&&dist(f,p)<5))p.st=Math.min(maxSt(p),p.st+maxSt(p)*[0,.1,.17][lv('xing')]*dt);
   if(alive()&&lv('huob')&&p.state==='roll'&&(R.fz=(R.fz||0)-dt)<=0){R.fz=.15;const t=[0,2.4,4][lv('huob')];fireZone(p.x,p.y,t,1);Net.send({k:'rg',t:'fz',x:R2(p.x),y:R2(p.y),v:t})}
   for(const f of c.ents.values()){if(f.state==='dead'||f.ally)continue;const own=f.owner===Net.me;
     // 窄刃：只改自己電腦上的判定和提示，盾牌亮起的時間會一起變短，不會騙人
     if(own&&lv('zhai')&&!f.zr){f.zr=1;f.m={...f.m,win:f.m.win*.65}}
     if(own&&!(f.bu>0))for(const z of R.z)if(dist(f,z)<.8){ENV.ignite(f,1.8);if(z.m)f.mine=clock;break}
-    if(f.bl>0){if((f.blL-=dt)<=0){f.bl=0;continue}if((f.blT-=dt)<=0){f.blT=.5;V3.blood({x:f.x,u:1,y:f.y},3);if(own){f.hp-=.6*f.bl*scale();f.flash=.03;if(f.hp<=0)killFoe(f)}}}}}
+    if(f.rb>0){if((f.rbL-=dt)<=0){f.rb=0;continue}if((f.rbT-=dt)<=0){f.rbT=.5;V3.blood({x:f.x,u:1,y:f.y},3);if(own){f.hp-=.6*f.rb*scale();f.flash=.03;if(f.hp<=0)killFoe(f)}}}}}
 
 /* ---------- 接到戰鬥 ---------- */
 {const h0=hitP;hitP=function(f){if(!on())return h0(f);const b=stat.perfect;h0(f);if(stat.perfect>b&&alive())parried(f)}}
@@ -192,7 +193,7 @@ function parried(f){let l;const near=(r)=>upFoes().filter(o=>dist(o,p)<r+(o.boss
   if(crash&&lvOf(who,'feih')&&burning(f)&&!(f.fhT>clock)){f.fhT=clock+1;area('bo',f,2.4,14*scale())}
   if(f.state==='dead'||f.hp<=0)return;if(l)poise(f,l>1?30:18);if(lvOf(who,'huoy'))ENV.ignite(f,2.4)}}
 {const d0=foeDown;foeDown=function(f){d0(f);if(!on()||f.ally||clock-(f.mine||-99)>8)return;let l;
-  if((l=lv('xuer'))&&f.bl>0)area('bl',f,2.9,l>1?4:2);if((l=lv('liao'))&&burning(f))area('ig',f,2.9,l>1?3.6:2.2)}}
+  if((l=lv('xuer'))&&bled(f))area('bl',f,2.9,l>1?4:2);if((l=lv('liao'))&&burning(f))area('ig',f,2.9,l>1?3.6:2.2)}}
 
 /* ---------- 輸入：選單開著時，數字鍵先給選單 ---------- */
 const showing=()=>on()&&scene==='fight'&&!paused&&!coop.over&&R.Q.length>0;
@@ -213,7 +214,7 @@ function drawDlg(){const D=R.Q[0],big=D.o.filter(o=>!o.small),sm=D.o.filter(o=>o
 {const h0=hud;hud=function(){h0();if(!on()||scene!=='fight'||endT)return;const c=coop,rest=c.ph==='rest';
   // 我的卡：右上角一排小方塊
   const M=Object.keys(R.cards);M.forEach((id,i)=>{const S=SCH[CARD[id].s];chip(W-23-(i%8)*17,57+(i/8|0)*17,S[1],S[2],R.cards[id])});
-  for(const f of c.ents.values())if(f.bl>0&&f.state!=='dead'){const q=at(f,f.hg);if(q.x>0&&q.x<W)for(let i=0;i<Math.round(f.bl);i++)rect(q.x-12+i*5|0,clamp(q.y,40,H-60)-5|0,3,4,'#ff3a3a')}
+  for(const f of c.ents.values())if(f.rb>0&&f.state!=='dead'){const q=at(f,f.hg);if(q.x>0&&q.x<W)for(let i=0;i<Math.round(f.rb);i++)rect(q.x-12+i*5|0,clamp(q.y,40,H-60)-5|0,3,4,'#ff3a3a')}
   if(!rest||!R.S||!(R.wait||R.Q.length||R.S.k==='path'||R.done<R.q||mates().some(m=>m.rn&&m.rn.q<R.q)))return;
   const wait=mates().filter(m=>m.rn&&m.rn.q<R.q);
   mates().forEach((m,i)=>{if(m.rn){const no=m.rn.q<R.q;panel(122,12+i*31,no?46:32,17,.8);text(no?'選擇中':'好了',126,13+i*31,no?GOLD:JADE)}});

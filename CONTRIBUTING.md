@@ -1,5 +1,7 @@
 # 一起開發的說明
 
+接手整個專案的話，先讀 [HANDOFF.md](HANDOFF.md)。
+
 遊戲原始碼在 [`source/`](source/)。最外層的 `index.html` 是組好、給網站用的檔案，**請不要直接改它**。
 
 網站使用的分支是 `claude/project-thread-00xooq`，推上去就會立刻上線，所以**請不要直接推到這個分支**，改完一律另開分支送 Pull request（PR）。`main` 目前沒有遊戲內容，不用理它。
@@ -56,9 +58,12 @@ npm test
 | 指令 | 測什麼 |
 | --- | --- |
 | `node tests/rules.js` | 攻防規則 |
+| `node tests/pacing.js` | 狂按格擋、分批進場、障礙物間距、道具刷新 |
 | `node tests/classes.js` | 職業天賦、技能、絕技 |
 | `npm run test:net` | 三人連線：闖關、三人混戰、大混戰 |
 | `npm run test:env` | 三人連線的場景互動 |
+| `node tests/lobby.js 1` | 大廳、沙盒、鎖定方式（`0` 測闖關） |
+| `node tests/env-rules.js` | 場景互動逐項規則，印出數值，自己看 |
 | `node tests/tower.js solo`、`boss`、`net` | 爬塔：單人五十層、BOSS 階段、三人連線 |
 | `node tests/stealth.js pvp` | 忍者隱身 |
 | `node tests/duel-net.js` | 玩家互打；後面加 `old` 測版本不同的提示 |
@@ -80,7 +85,7 @@ git push -u origin my-feature
 3. 跑過哪些測試、結果如何。
 4. 圖片、音效、字體的來源和授權。只能用可以公開使用的素材。
 
-**接下來會怎樣：** 我們會看過內容、跑測試，再和正在開發的版本整合，編上新版本號後上線。會大改玩法的內容，請先跟 Clyde 講好再做。
+**接下來會怎樣：** 我們會看過內容、跑測試，再和正在開發的版本整合，編上新版本號後上線。會大改玩法的內容，請先跟專案主人講好再做。
 
 **比較好合併的做法：** 一個 PR 只做一件事，新內容盡量放在新檔案，不要順便重新排版別人的程式。
 
@@ -100,9 +105,12 @@ git push -u origin my-feature
 | `art-core.js`、`art-people.js`、`art-things.js`、`art-scene.js` | 三渲二美術：共用工具、人物、武器與野獸、場景 |
 | `hud.js`、`ui.js`、`ui.css` | 鏡頭、戰鬥介面、選單、大廳 |
 | `audio.js`、`glue.js` | 音樂音效、接到遊戲事件 |
+| `sandbox.js` | 大廳的自由沙盒、木人、陪練 |
+| `lockon.js` | 沒鎖定時的三種面向方式 |
 | `net.js` | 三人連線 |
 
-## 7. 兩個容易踩到的地方
+## 7. 容易踩到的地方
 
 - **連線：** `net.js` 的 `okState` 會過濾每個玩家傳來的資料。加新職業、武器、模式或欄位時要一起放行，不然別人的畫面看不到。
-- **難度：** 五級難度只靠敵人的 AI 行為區分，不調血量、傷害和數量。
+- **難度：** 五級難度只靠敵人的 AI 行為區分，不調血量、傷害和數量。只有爬塔例外，可以逐層提高數值。
+- **座標、體力和分批進場：** 場地座標要乘 `GS`，玩家體力上限用 `PST`，還沒進場的敵人在 `coop.que`。
