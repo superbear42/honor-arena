@@ -14,7 +14,7 @@ const P=await Promise.all(['甲','乙','丙'].map(mk)),[a,B,c]=P,W=(p,f,t=16000)
 await a.evaluate(()=>{duel.SET.tower=20;duel.SET.tfl=11});for(const p of P)await p.click('[data-a=net]');await a.fill('#nick','甲');await a.click('[data-a=host]');await W(a,()=>duel.scene==='room');const code=await a.evaluate(()=>duel.net.code);
 for(const p of[B,c]){await p.fill('#nick','友');await p.fill('#code',code);await p.press('#code','Enter');await W(p,()=>duel.scene==='room')}
 await a.click('[data-a="mode:4"]');await a.waitForTimeout(400);console.log('大廳起點',(await all(()=>duel.lobby.host().mode+'/'+duel.lobby.host().tf)).join());
-for(const p of P)await p.click('[data-a=ready]');await a.waitForSelector('[data-a=start]:not(:disabled)');await a.click('[data-a=start]');for(const p of P)await W(p,()=>{if(duel.coop&&duel.coop.ph==='rest')towerRun.finish();return duel.coop&&duel.coop.ph==='fight'},20000);await a.waitForTimeout(900);
+for(const p of P)await p.click('[data-a=ready]');await a.waitForSelector('[data-a=start]:not(:disabled)');await a.click('[data-a=start]');await Promise.all(P.map(p=>W(p,()=>{if(duel.coop&&duel.coop.ph==='rest')towerRun.finish();return duel.coop&&duel.coop.ph==='fight'},20000)));await a.waitForTimeout(900);
 const st=async t=>console.log(t,(await all(()=>[duel.coop.wave,duel.coop.ph,duel.coop.map,duel.upFoes().map(f=>f.id+(f.max|0)+(f.boss?f.nm:'')).sort().join('.'),'上限'+duel.s.p.max].join())).join(' | '));await st('開場');
 const kill=()=>all(()=>{duel.s.p.hp=100;duel.coop.inv=9;for(const f of duel.mine()){f.state='dead';f.hp=0;f.t=0}});
 await a.evaluate(()=>{duel.coop.ents.clear();duel.coop.wave=19;duel.coop.ph='rest';duel.coop.t=.1});await W(B,()=>duel.coop.wave===20&&duel.coop.ph==='fight');await a.waitForTimeout(1500);await st('第 20 層');
