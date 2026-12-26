@@ -20,12 +20,13 @@ await T('震退',()=>{const[a,b]=setup({zhen:1},{at:[[1.5,0],[0,1.8]]});parry(a)
 await T('回氣',()=>{const[a]=setup({huiq:1});parry(a);const p=duel.s.p;return p.st>75&&p.po<20});
 await T('以牙還牙：全力格擋也擋不住',()=>{let n=0;for(let i=0;i<30;i++){const[a]=setup({yiya:1});parry(a);a.brk=0;a.st=100;a.state='block';a.guard='U';a.m={...a.m,def:1,perf:1};a.see=1;if(slash(a))n++}return{ok:n===30,n}});
 await T('刀氣貫穿',()=>{const L=setup({daoq:1},{at:[[1.5,0],[3,0],[4.5,0]]});for(const f of L)f.m={...f.m,def:0};parry(L[0]);run(.6);return L.every(f=>f.hp<500)});
-await T('放血',()=>{const[a]=setup({fang:1},{bare:1});slash(a);const n=a.bl,h=a.hp;run(1.2);return n===1&&a.hp<h});
-await T('放血：打在盔甲上不流血',()=>{const[a]=setup({fang:1});slash(a);return!a.bl});
-await T('流血最多五層，會停',()=>{const[a]=setup({fang:2},{bare:1});for(let i=0;i<6;i++){a.state='recover';slash(a)}const n=a.bl;run(4.5);return n===5&&!a.bl});
-await T('血腥味',()=>{const f=g=>{const[a]=setup(g);a.bl=2;a.blL=4;duel.s.p.st=10;duel.s.p.rest=9;run(1);return duel.s.p.st};return f({xing:1})>f({})+5});
-await T('裂傷：背刺',()=>{const[a]=setup({lies:1});a.f=0;slash(a);return a.bl===2});
-await T('血染',()=>{const[a,b]=setup({xuer:1},{at:[[1.5,0],[2.5,1]]});a.bl=2;a.blL=4;a.mine=duel.s.clock;duel.killFoe(a);return b.bl===2});
+await T('放血',()=>{const[a]=setup({fang:1},{bare:1});slash(a);const n=a.rb,h=a.hp;run(1.2);return n===1&&a.hp<h});
+await T('放血：打在盔甲上不流血',()=>{const[a]=setup({fang:1});slash(a);return!a.rb});
+await T('流血最多五層，會停',()=>{const[a]=setup({fang:2},{bare:1});for(let i=0;i<6;i++){a.state='recover';slash(a)}const n=a.rb;run(4.5);return n===5&&!a.rb});
+await T('職業招式的流血和卡片的流血可以同時存在',()=>{const[a]=setup({fang:2},{bare:1});a.bl={t:3,d:2,n:.5};slash(a);const n=a.rb,h=a.hp;run(1.2);return n===2&&typeof a.bl==='object'&&a.hp<h-4&&Number.isFinite(a.hp)});
+await T('血腥味',()=>{const f=g=>{const[a]=setup(g);a.rb=2;a.rbL=4;duel.s.p.st=10;duel.s.p.rest=9;run(1);return duel.s.p.st};return f({xing:1})>f({})+5});
+await T('裂傷：背刺',()=>{const[a]=setup({lies:1});a.f=0;slash(a);return a.rb===2});
+await T('血染',()=>{const[a,b]=setup({xuer:1},{at:[[1.5,0],[2.5,1]]});a.rb=2;a.rbL=4;a.mine=duel.s.clock;duel.killFoe(a);return b.rb===2});
 await T('火步：燒敵人不燒自己',()=>{const[a]=setup({huob:1},{at:[[1.6,0]]});const p=duel.s.p;towerRun.t.rollGo(1,0);run(.8);const n=towerRun.R.z.length;p.x=1;return{ok:n>1&&(a.bu>0||a.hp<500)&&!(p.bu>0),n}});
 await T('淬火',()=>{const[a]=setup({cuih:1});a.state='recover';duel.s.p.fin=true;slash(a);return a.bu>0});
 await T('灼心',()=>{const f=g=>{const[a]=setup(g);a.bu=2;duel.poise(a,20);return a.po};return f({zhuo:1})>f({})*1.3});
@@ -43,8 +44,8 @@ await T('血債',()=>{const p=duel.s.p,f=g=>{const[a]=setup(g);const w=towerRun.
 await T('輕身',()=>{setup({qing:1});const p=duel.s.p,s=p.st;towerRun.t.rollGo(1,0);const r=p.st>=s;run(.1);return r&&p.ap===0});
 await T('窄刃：普通敵人直接破勢，BOSS 不會',()=>{const[a]=setup({zhai:1});const w=a.m.win;run(.05);const n=a.m.win<w;parry(a);const[c]=setup({zhai:1},{k:'B',w:20});parry(c);return{ok:n&&a.brk>0&&!(c.brk>0),n,a:a.brk,c:c.brk,cpo:c.po}});
 await T('死鬥',()=>{setup({sido:1});towerRun.t.phase('fight');const p=duel.s.p,s=p.sp;p.hp=50;towerRun.t.phase('rest');const h=p.hp;towerRun.finish();return s===3&&h===50});
-await T('火花、血刃',()=>{const[a,b]=setup({huhu:1,xure:1},{at:[[1.5,0],[0,1.8]]});parry(a);return b.bu>0&&b.bl===2});
-await T('引血',()=>{const[a,b]=setup({yinx:1},{at:[[1.5,0],[2.5,1]]});b.bl=5;b.blL=4;a.brk=1;a.state='stag';slash(a);return b.bl===0&&b.hp<485});
+await T('火花、血刃',()=>{const[a,b]=setup({huhu:1,xure:1},{at:[[1.5,0],[0,1.8]]});parry(a);return b.bu>0&&b.rb===2});
+await T('引血',()=>{const[a,b]=setup({yinx:1},{at:[[1.5,0],[2.5,1]]});b.rb=5;b.rbL=4;a.brk=1;a.state='stag';slash(a);return b.rb===0&&b.hp<485});
 await T('飛火',()=>{const[a,b]=setup({feih:1},{at:[[7.6,0],[7,1.2]]});a.bu=3;duel.ENV.E.fl.set(a.id,99999);duel.ENV.knock(a,0,1.6,'me');run(.3);return b.hp<500});
 await T('破城',()=>{const[a]=setup({poch:1});a.brk=1;a.state='stag';slash(a);return a.kx>5});
 await T('其他模式不受影響',()=>{const[a]=setup({xuez:1,zhen:1,fang:2});const w=towerRun.t.power(a);duel.coop.md=0;const v=towerRun.t.power(a);parry(a);const r=v<w&&!a.kx&&!towerRun.on();duel.coop.md=4;return r});
@@ -61,21 +62,21 @@ await q.close();const p2=await mk('畫面');await p2.evaluate(()=>{duel.SET.crs=
 await p2.keyboard.press('2');await p2.waitForTimeout(300);ok('按 2 選好，沒有變成表情動作',await p2.evaluate(()=>towerRun.R.Q.length===0&&duel.s.p.state!=='emote'));
 await p2.evaluate(()=>{towerRun.R.Q=[towerRun.cardDlg('boss')];towerRun.R.wait=1;towerRun.R.done=0});await p2.waitForTimeout(700);await p2.screenshot({path:path.join(TMP,'tower-boss.png')});console.log('截圖',path.join(TMP,'tower-pick.png'),path.join(TMP,'tower-boss.png'));return end()}
 /* ---------- 三人 ---------- */
-const P=await Promise.all(['甲','乙','丙'].map(mk)),[a,B,c]=P,W=(q,f,t=16000,x=null)=>q.waitForFunction(f,x,{timeout:t}),all=(f,L=P)=>Promise.all(L.map(q=>q.evaluate(f)));
-await all(()=>{duel.SET.pix=0;duel.fit()});await all(()=>{duel.V3.render=()=>true});await a.evaluate(()=>{duel.SET.tower=0;duel.SET.tfl=1});for(const q of P)await q.click('[data-a=net]');await a.fill('#nick','甲');await a.click('[data-a=host]');await W(a,()=>duel.scene==='room');const code=await a.evaluate(()=>duel.net.code);
-for(const[i,q]of[B,c].entries()){await q.fill('#nick','乙丙'[i]);await q.fill('#code',code);await q.press('#code','Enter');await W(q,()=>duel.scene==='room')}
-await a.click('[data-a="mode:4"]');for(const q of P)await q.click('[data-a=ready]');await a.waitForSelector('[data-a=start]:not(:disabled)');await a.click('[data-a=start]');for(const q of P)await W(q,()=>duel.coop&&duel.coop.ph==='fight',20000);
-await all(()=>{window.keep=setInterval(()=>{if(!duel.coop)return;duel.coop.inv=9;if(!window.kill)return;for(const f of duel.mine()){f.state='dead';f.hp=0;f.t=0}},120)});
+const P=await Promise.all(['甲','乙','丙'].map(mk)),[a,B,c]=P,W=(q,f,t=30000,x=null)=>q.waitForFunction(f,x,{timeout:t}),all=(f,L=P)=>Promise.all(L.map(q=>q.evaluate(f)));
+await all(()=>{duel.SET.pix=0;duel.fit()});await all(()=>{duel.V3.render=()=>true});await a.evaluate(()=>{duel.SET.tower=0;duel.SET.tfl=1});for(const q of P)await q.click('[data-a=net]');await a.fill('#nick','甲');await a.click('[data-a=host]');await W(a,()=>!!(duel.coop&&duel.coop.box));const code=await a.evaluate(()=>duel.net.code);
+for(const[i,q]of[B,c].entries()){await q.fill('#nick','乙丙'[i]);await q.fill('#code',code);await q.press('#code','Enter');await W(q,()=>!!(duel.coop&&duel.coop.box))}
+await a.evaluate(()=>duel.act('mode:4'));for(const q of P)await q.evaluate(()=>duel.act('ready'));await a.waitForSelector('[data-a=start]:not(:disabled)');await a.click('[data-a=start]');for(const q of P)await W(q,()=>duel.coop&&!duel.coop.box&&duel.coop.ph==='fight',60000);
+await all(()=>{window.keep=setInterval(()=>{if(!duel.coop)return;duel.coop.inv=9;if(!window.kill)return;if(duel.coop.que)duel.coop.que.length=0;for(const f of duel.mine()){f.state='dead';f.hp=0;f.t=0}},120)});
 const jump=async n=>{await a.evaluate(n=>{const c=duel.coop;c.ents.clear();c.ph='rest';c.wave=n-1;c.t=.1},n);for(const q of P)if(!q.isClosed()&&!q.left_)await W(q,n=>duel.coop.wave===n&&duel.coop.ph==='fight',15000,n)};
 const pass=async()=>{await all(()=>{window.kill=1},P.filter(q=>!q.left_));for(const q of P)if(!q.left_)await W(q,()=>duel.coop.ph==='rest',15000);await all(()=>{window.kill=0},P.filter(q=>!q.left_))};
 if(M==='net'){await jump(2);await pass();for(const q of P)await W(q,()=>towerRun.R.Q.length===1,5000);ok('第 2 層：三個人各有三張',(await all(()=>towerRun.R.Q[0].o.length)).join()==='3,3,3');await a.waitForTimeout(700);
  await a.keyboard.press('1');await B.keyboard.press('2');await a.waitForTimeout(1500);const w=await all(()=>[duel.coop.ph,duel.coop.wave,duel.coop.t>15].join());ok('還有人沒選，大家一起等',w.every(x=>x==='rest,2,true'),w);
- await c.keyboard.press('3');for(const q of P)await W(q,()=>duel.coop.wave===3&&duel.coop.ph==='fight',8000);await a.waitForTimeout(400);
+ await c.keyboard.press('3');for(const q of P)await W(q,()=>duel.coop.wave===3&&duel.coop.ph==='fight',14000);await a.waitForTimeout(400);
  const v=await all(()=>JSON.stringify([...duel.net.peers].map(([id,s])=>[s.name,id===duel.net.me?towerRun.R.cards:s.g.me.rn.c]).sort((x,y)=>x[0]<y[0]?-1:1)));ok('三台電腦看到的卡一致',v[0]===v[1]&&v[1]===v[2],v[0]===v[1]?v[0]:v);
  // 對別人負責的敵人也有效
- await a.evaluate(()=>{towerRun.R.cards={fang:2,dugu:1,yinx:1};});await a.waitForTimeout(300);const id=await a.evaluate(()=>{const f=duel.upFoes().find(f=>f.owner!==duel.net.me);if(!f)return'';towerRun.one('bl',f,3);return f.id});const same=async(k,v)=>{for(const q of P)await W(q,([i,k,v])=>{const f=duel.coop.ents.get(i);return f&&(v===null?f[k]>0:f[k]===v)},6000,[id,k,v]).catch(()=>{})};await same('bl',3);
- const bl=await all(`(()=>{const f=duel.coop.ents.get(${JSON.stringify(id)});return f?+(f.bl||0):-1})()`);ok('流血層數三台一致',id&&bl.every(x=>x===3),{id,bl});await a.evaluate(id=>{towerRun.one('cu',duel.coop.ents.get(id),1)},id);await same('cut',null);const ct=await all(`(()=>{const f=duel.coop.ents.get(${JSON.stringify(id)});return f?f.cut:-1})()`);ok('斷肢三台一致',ct.every(x=>x===ct[0]&&x!==0),ct);
- await jump(20);for(const q of P)await W(q,()=>duel.upFoes().filter(f=>f.id.endsWith('w20')).length===4,6000).catch(()=>{});const F=await all(()=>duel.upFoes().filter(f=>f.id.endsWith('w20')).map(f=>f.id+'/'+(f.max|0)).sort().join());ok('第 20 層敵人一致',F[0]===F[1]&&F[1]===F[2],F[0]===F[1]?'':F);await pass();for(const q of P)await W(q,()=>towerRun.R.Q.length===1&&towerRun.R.Q[0].o.length===4,5000);ok('BOSS 獎勵可跳過',true);await all(()=>towerRun.choose(3));for(const q of P)await W(q,()=>duel.coop.wave===21&&duel.coop.ph==='fight',12000);ok('BOSS 後到第 21 層',true);return end()}
+ await a.evaluate(()=>{towerRun.R.cards={fang:2,dugu:1,yinx:1};});await a.waitForTimeout(300);const id=await a.evaluate(()=>{const f=duel.upFoes().find(f=>f.owner!==duel.net.me);if(!f)return'';towerRun.one('bl',f,3);return f.id});const same=async(k,v)=>{for(const q of P)await W(q,([i,k,v])=>{const f=duel.coop.ents.get(i);return f&&(v===null?f[k]>0:f[k]===v)},6000,[id,k,v]).catch(()=>{})};await same('rb',3);
+ const bl=await all(`(()=>{const f=duel.coop.ents.get(${JSON.stringify(id)});return f?+(f.rb||0):-1})()`);ok('流血層數三台一致',id&&bl.every(x=>x===3),{id,bl});await a.evaluate(id=>{towerRun.one('cu',duel.coop.ents.get(id),1)},id);await same('cut',null);const ct=await all(`(()=>{const f=duel.coop.ents.get(${JSON.stringify(id)});return f?f.cut:-1})()`);ok('斷肢三台一致',ct.every(x=>x===ct[0]&&x!==0),ct);
+ await jump(20);await a.evaluate(()=>{duel.coop.qt=0});for(const q of P)await W(q,()=>duel.upFoes().filter(f=>f.id.endsWith('w20')).length===4,6000).catch(()=>{});const F=await all(()=>duel.upFoes().filter(f=>f.id.endsWith('w20')).map(f=>f.id+'/'+(f.max|0)).sort().join());ok('第 20 層敵人一致',F[0]===F[1]&&F[1]===F[2],F[0]===F[1]?'':F);await pass();for(const q of P)await W(q,()=>towerRun.R.Q.length===1&&towerRun.R.Q[0].o.length===4,5000);ok('BOSS 獎勵可跳過',true);await all(()=>towerRun.choose(3));for(const q of P)await W(q,()=>duel.coop.wave===21&&duel.coop.ph==='fight',24000);ok('BOSS 後到第 21 層',true);return end()}
 if(M==='drop'){await jump(2);await c.evaluate(()=>{duel.coop.inv=0;clearInterval(window.keep);duel.s.p.hp=1;duel.take(50,0,'')});await W(c,()=>duel.s.p.state==='dead');await a.waitForTimeout(300);
  // 丙負責的敵人會交給別人
  await all(()=>{window.kill=1},[a,B]);for(const q of P)await W(q,()=>duel.coop.ph==='rest',20000);await all(()=>{window.kill=0},[a,B]);ok('倒下的人過層後回來，也能選獎勵',await c.evaluate(()=>duel.s.p.state!=='dead'&&duel.s.p.hp>=40&&towerRun.R.Q.length===1));

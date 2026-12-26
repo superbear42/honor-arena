@@ -36,7 +36,7 @@ function maul(f,v,r,txt){let n=0;const v2=v*f.m.dmg*(1-.08*armLv(f));
 
 /* ---------- 野獸的行動 ---------- */
 function wild(f,st,dur,hv=1){f.t0k=clock;f.hld=0;f.told=false;f.hv=hv;f.hs=new Set();set(f,st,dur);if(hv){sfx.warn();icon(f,'heavy',dur)}}
-function bite(f,dir,type='swing',k=1){f.t0k=clock;f.hld=0;f.type=type;f.adir=dir;f.hv=0;f.feintAt=0;f.told=false;set(f,'wind',f.m.wind*k*rnd(.93,1.1)*(1+.08*armLv(f)));if((coop.hd>.5||coop.hpf>.5)&&!f.vs&&yes(DF().learn**2*.5))f.dur+=rnd(.15,.3)}
+function bite(f,dir,type='swing',k=1){f.t0k=clock;f.hld=0;f.type=type;f.adir=dir;f.hv=0;f.feintAt=0;f.told=false;set(f,'wind',f.m.wind*k*rnd(.93,1.1)*(1+.08*armLv(f)));f.dur=Math.max(.5,f.dur);if((coop.hd>.5||coop.hpf>.5)&&!f.vs&&yes(DF().learn**2*.5))f.dur+=rnd(.15,.3)}
 function stepA(f,dt,M,p){const m=f.m,K=f.K,D=dist(f,p),a=ang(f,p),df=DF(),nc=legsCut(f),mad=f.boss&&f.ph>1,leg=f.sp*(1-.1*legLv(f))*[1,.55,.35,.2,.2][nc],up=f.vs?1:alive(),near=dist(f,PL())<7;let go=0,side=0,face=a;
   f.t+=dt;f.dizzy=Math.max(0,f.dizzy-dt);f.cool-=dt*(mad?1.5:1);f.think-=dt;f.mad=Math.max(0,f.mad-dt);f.rage=mad||f.mad>0;
   const sig=p.state==='wind'&&off(p,f)<.8&&D<3.4;
@@ -46,7 +46,7 @@ function stepA(f,dt,M,p){const m=f.m,K=f.K,D=dist(f,p),a=ang(f,p),df=DF(),nc=leg
   switch(f.state){
     case'ready':{turn(f,a,(K==='g'?3.2:5.5)*dt);
       if(f.boss){const ph=f.hp<f.max*.33?2:f.hp<f.max*.66?1:0;if(ph>f.ph){f.ph=ph;set(f,'roar',1.5);sfx.bear(1,f);shake=8;icon(f,'anger',2);
-        if(ph===1)for(let i=0;i<2;i++){const w=rnd(0,6.28),o=mkFoe('w','c'+(Math.random()*1e6|0).toString(36),7.6*Math.cos(w),7.6*Math.sin(w));coop.ents.set(o.id,o);if(near)say('裂山把狼群叫來了','#ff9a5a',0,120)}break}}
+        if(ph===1)for(let i=0;i<2;i++){const w=rnd(0,6.28),o=mkFoe('w','c'+(Math.random()*1e6|0).toString(36),7.6*GS*Math.cos(w),7.6*GS*Math.sin(w));coop.ents.set(o.id,o);if(near)say('裂山把狼群叫來了','#ff9a5a',0,120)}break}}
       const hurtRun=!f.boss&&K==='w'&&f.hp<f.max*.4&&!f.scared&&M.length<2;if(hurtRun){f.scared=1;set(f,'fear',1.6);sfx.whine(f);break}
       const atk=f.role==='atk'||f.pun,soon=f.cool<.35,R={w:soon?2.4:3.4,b:soon?4.6:5.2,t:soon?3.3:4.4,g:soon?2.2:3}[K];
       go=D>R+1.4?3.4:D>R+.15?2:D<R-.5?(K==='g'?-.8:-2.1):0;if(nc)go=D>1.5?2:0;
@@ -55,7 +55,7 @@ function stepA(f,dt,M,p){const m=f.m,K=f.K,D=dist(f,p),a=ang(f,p),df=DF(),nc=leg
       for(const o of M)if(o!==f&&dist(o,f)<1.4){const w=ang(o,f);f.x+=Math.cos(w)*.7*dt;f.y+=Math.sin(w)*.7*dt}
       const busy=M.filter(o=>o!==f&&['wind','strike','charge','spin','spinning','scrape','rush','crouch','leap'].includes(o.state)).length,max=M.length>2?df.atk:Math.min(df.atk,df.sync>.6?2:1);
       if(p.st<20||p.state==='recover'&&p.whiff)f.cool-=dt*2*df.punish;
-      if(f.cool>0||busy>=max||clock-(p.lastAtk||-9)<df.gap*(K==='w'?.6:1)||!up||off(f,p)>.7||!(atk||f.role==='flank'||K==='w'))break;
+      if(f.cool>0||mercy(f)||busy>=max||clock-(p.lastAtk||-9)<df.gap*(K==='w'?.6:1)||!up||off(f,p)>.7||!(atk||f.role==='flank'||K==='w'))break;
       p.lastAtk=clock;f.pun=0;
       if(nc){if(D<1.9)bite(f,'U');break}
       if(K==='w'){if(yes(df.feint*.16)&&D<3.2){hop(f,a+f.orb*1.3);f.cool=.2;f.orb*=-1;break}if(D<4)bite(f,pick(['U','DL','DR']),'lunge');break}

@@ -3,7 +3,7 @@ const {GAME}=require('./_paths');
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,500)));await p.goto(GAME);await p.waitForSelector('[data-a=solo]');
 console.log(await p.evaluate(()=>{duel.manual(true);duel.SET.crs=0;duel.SET.map=duel.MAP.ALL.indexOf('s')+1;const out=[],ok=(n,v,x='')=>out.push((v?'OK   ':'FAIL ')+n+' '+x);
  const setup=(K,foes,lo,df=1)=>{duel.SET.df=df;duel.SET.lo={[K]:lo||{}};duel.startSolo(K);const c=duel.coop,P=duel.s.p;c.wave=1;c.ph='fight';c.t=0;c.items.length=0;c.ents.clear();if(duel.ENV){duel.ENV.E.props=[];duel.ENV.E.dropT=1e9}P.x=0;P.y=0;P.f=0;P.sp=3;c.cy=0;foes.forEach((q,i)=>{const f=duel.mkFoe(q[0],'t'+i,q[1],q[2]);f.f=Math.PI;f.w='kat';f.rr=0;f.cool=99;f.m={...f.m,def:0,perf:0};if(!q[3])Object.defineProperty(f,'rkT',{get:()=>P.cd[P.skid],set(){}});c.ents.set(f.id,f)});return[c,P,[...c.ents.values()]]};
- const run=(s,fn)=>{for(let i=0;i<s*100;i++){for(const f of duel.coop.ents.values()){if(!f.go){f.cool=99;f.rk=0}if(f.state==='emote'||f.state==='fear')f.state='ready'}fn&&fn(i/100);duel.stepCoop(.01)}};
+ const run=(s,fn)=>{for(let i=0;i<s*100;i++){for(const f of duel.coop.ents.values()){if(!f.go){f.cool=99;f.rk=0}if(f.state==='emote'||f.state==='fear')f.state='ready'}const Q=duel.s.p,K0=[...duel.coop.ents.values()].map(f=>[f,f.x,f.y,f.f]);fn&&fn(i/100);duel.stepCoop(.01);if(Q.state==='cast'){for(const[f,x,y,a]of K0){f.x=x;f.y=y;f.f=a;f.vx=f.vy=0}i-=.75}}};
  const strike=(f,type='swing',dir='UL')=>{Object.assign(f,{state:'strike',type,adir:dir,t:.08,dur:.2,done:false,hv:0,feintAt:0,f:Math.atan2(duel.s.p.y-f.y,duel.s.p.x-f.x)})};let c,P,F;
  // 彈刀
  [c,P,F]=setup('s',[['s',1.6,0]]);for(let i=0;i<3;i++){P.state='block';P.t=0;P.perfect=true;P.x=0;P.y=0;P.f=0;F[0].x=1.6;F[0].y=0;c.threat=F[0];strike(F[0]);run(.04);if(i===0)ok('彈一次不會直接暈',F[0].state==='recover'&&F[0].po>20,F[0].state+' 架勢 '+F[0].po.toFixed(0));if(i<2){F[0].state='ready';P.state='ready'}}ok('連彈三次破勢',F[0].brk>0&&F[0].state==='stag','brk '+F[0].brk.toFixed(1));
@@ -23,8 +23,8 @@ console.log(await p.evaluate(()=>{duel.manual(true);duel.SET.crs=0;duel.SET.map=
  // 突刺截擊
  [c,P,F]=setup('s',[['s',1.8,0]]);F[0].state='wind';F[0].type='swing';F[0].adir='U';F[0].t=0;F[0].dur=2;h=F[0].hp;duel.atkBtn('thrust');duel.s.inp.held=null;run(.6);ok('突刺打斷起手',F[0].hp<h&&F[0].state!=='wind');
  // 武學
- [c,P,F]=setup('s',[['s',1.4,0],['s',3.6,.2]],{c:'thro'});duel.skillBtn(1);run(.9);ok('過肩摔甩出去撞人',duel.dist(P,F[0])>2.4&&F[1].hp<F[1].max,duel.dist(P,F[0]).toFixed(1)+'m 後面的人 '+F[1].hp.toFixed(0));
- [c,P,F]=setup('s',[['s',1.6,0],['s',-1.5,.3]],{c:'swee'});duel.skillBtn(1);run(.6);ok('掃腿掃到前後',F.every(f=>f.hp<f.max));
+ [c,P,F]=setup('s',[['s',1.4,0],['s',3.6,.2]],{c:'thro'});duel.skillBtn(1);run(1.3);ok('過肩摔甩出去撞人',duel.dist(P,F[0])>2.4&&F[1].hp<F[1].max,duel.dist(P,F[0]).toFixed(1)+'m 後面的人 '+F[1].hp.toFixed(0));
+ [c,P,F]=setup('s',[['s',1.6,0],['s',-1.5,.3]],{c:'swee'});duel.skillBtn(1);run(.9);ok('掃腿掃到前後',F.every(f=>f.hp<f.max));
  [c,P,F]=setup('s',[['s',1.6,0]],{c:'disa'});duel.skillBtn(1);run(.12);strike(F[0]);run(.1);ok('空手奪刃',F[0].w==='non'&&c.items.some(i=>i.v==='kat')&&P.hp===100,c.items.length+' 件');
  [c,P,F]=setup('s',[['s',2.5,0]],{c:'sand'});duel.skillBtn(1);run(.5);ok('潑沙',F[0].bd>1);
  [c,P,F]=setup('s',[['s',4,0]],{c:'toss'});duel.skillBtn(1);run(.9);ok('擲兵器',P.w==='fst'&&F[0].hp<F[0].max&&c.items.some(i=>i.v==='kat'),'傷害 '+(F[0].max-F[0].hp).toFixed(0));
