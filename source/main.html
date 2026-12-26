@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>榮耀戰魂：亂世擂台</title>
+<meta name="description" content="第三人稱像素風冷兵器動作遊戲。自由走動、鎖定、包抄圍毆，五方向揮砍、突刺、完美格擋與表情動作，三人連線合作對抗武士、騎士、維京人。需要鍵盤和滑鼠。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+/*CSS*/
+</style></head><body>
+<canvas id="v" aria-hidden="true"></canvas>
+<canvas id="h" tabindex="0" role="application" aria-label="榮耀戰魂：第三人稱擂台對戰。WASD 走動，滑鼠轉視角與選方向，左鍵揮砍，右鍵突刺，Q 格擋，空白鍵閃避，Tab 鎖定，按住 T 做動作。"></canvas>
+<main id="ui"></main><div id="toast" role="status"></div>
+<script>/*PEERJS*/</script>
+<script>/*THREE*/</script>
+<script>
+{
+'use strict';
+const FONT='/*FONT*/';
+const IMGS=/*IMGS*/,IM={};for(const k in IMGS)IM[k]=new Image();
+const $=s=>document.querySelector(s),cv=$('#h'),g=cv.getContext('2d'),ui=$('#ui');
+let W=640,H=360,bgk='s';                       // 戰鬥介面的虛擬像素大小，隨視窗改變
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* ---------- 設定（存在自己的瀏覽器） ---------- */
+/* 版本號：每次更新都要往上加。連線時三個人的版本必須一樣 */
+const VER='1.3.1',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
+const SET={sens:100,vol:50,mus:80,shake:100,pix:1,inv:0,blood:1,limb:1,auto:1,name:'',char:'s',df:1,mode:0,crs:0,map:0,ff:1,trained:0,lo:{}};
+try{const o=JSON.parse(localStorage.getItem('honor-set')||'{}');for(const k in SET)if(typeof o[k]===typeof SET[k])SET[k]=o[k]}catch(e){}
+function save(){try{localStorage.setItem('honor-set',JSON.stringify(SET))}catch(e){}}
+const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v;
+
+
+/* ---------- 像素繪圖 ---------- */
+function rect(x,y,w,h,c){g.fillStyle=c;g.fillRect(x|0,y|0,w|0,h|0)}
+function poly(P,c){
+  g.fillStyle=c;let a=1e9,b=-1e9;for(const p of P){a=Math.min(a,p[1]);b=Math.max(b,p[1])}
+  a=Math.max(0,Math.floor(a));b=Math.min(H-1,Math.ceil(b));
+  for(let y=a;y<=b;y++){const X=[],Y=y+.5;
+    for(let i=0;i<P.length;i++){const p=P[i],q=P[(i+1)%P.length];if((p[1]<=Y)!==(q[1]<=Y))X.push(p[0]+(Y-p[1])/(q[1]-p[1])*(q[0]-p[0]))}
+    X.sort((m,n)=>m-n);for(let i=0;i+1<X.length;i+=2){const l=Math.round(X[i]),r=Math.round(X[i+1]);if(r>l)g.fillRect(l,y,r-l,1)}}
+}
+function star(x,y,r,n,col,rot=.2,inner=.22){const P=[];for(let k=0;k<n*2;k++){const t=Math.PI*k/n+rot,q=k%2?r*inner:(k%4?r*.65:r);P.push([x+q*Math.cos(t),y+q*Math.sin(t)])}poly(P,col)}
+function ring(x,y,r,w,c){g.fillStyle=c;const n=Math.max(12,r*7|0);for(let i=0;i<n;i++){const t=i/n*6.283;g.fillRect(Math.round(x+r*Math.cos(t)),Math.round(y+r*Math.sin(t)),w,w)}}
+
+const tcache=new Map(),mc=document.createElement('canvas').getContext('2d');
+const fnt=k=>12*k+'px Cubic,"Microsoft JhengHei","Noto Sans TC","PingFang TC",sans-serif';
+function tw(t,k=1){mc.font=fnt(1);return Math.ceil(mc.measureText(t).width)*k}
+/* 12px 點陣字，k 是整數倍放大，al：0 左 1 中 2 右 */
+function text(t,x,y,col='#f6ead0',k=1,al=0,sh='#0d0a18'){
+  t=String(t);const key=t+'|'+col+sh;let c=tcache.get(key);
+  if(!c){if(tcache.size>500)tcache.clear();const w=tw(t)+4,q=document.createElement('canvas');q.width=w;q.height=18;const m=q.getContext('2d',{willReadFrequently:true});m.font=fnt(1);m.textBaseline='alphabetic';m.fillStyle='#000';m.fillText(t,2,12);
+    const d=m.getImageData(0,0,w,18).data,on=(a,b)=>a>=0&&b>=0&&a<w&&b<18&&d[(b*w+a)*4+3]>110;c=document.createElement('canvas');c.width=w;c.height=18;const z=c.getContext('2d');
+    if(sh){z.fillStyle=sh;for(let b=0;b<18;b++)for(let a=0;a<w;a++)if(on(a,b))z.fillRect(a-1,b-1,3,3)}z.fillStyle=col;for(let b=0;b<18;b++)for(let a=0;a<w;a++)if(on(a,b))z.fillRect(a,b,1,1);tcache.set(key,c)}
+  const w=(c.width-4)*k;g.drawImage(c,Math.round(x-2*k-(al===1?w/2:al===2?w:0)),Math.round(y-2*k),c.width*k,18*k)}
+/* ---------- 音效（全部即時合成） ---------- */
+/*AUDIO*/
+/*AUDIOGLUE*/
+
+
+/* ---------- 狀態 ---------- */
+let scene='title',slow=0,stop_=0,shake=0,msgs=[],clock=0,clock_t=0,endT=0,stat,paused=false,beat=0,beatN=0,wheel=null;
+const inp={w:0,a:0,s:0,d:0,q:0,r:0,sh:0,held:null,atk:null,atkT:-9};
+let mv=[0,-20],locked=false;
+// y 小於 100：打鬥提示（準心上方）；其他：自己的狀態（畫面下方）
+function say(t,c='#f6ead0',x=0,y=46){const lo=y>=100;msgs=msgs.filter(m=>m.lo!==lo||m.l<.75&&m.t!==t).slice(-3);msgs.push({t,c,lo,l:1})}
+let ban=null;function banner(t,s='',c='#ffd75a'){ban={t,s,c,l:0}}
+function lock(){if(document.pointerLockElement===cv)return;try{const r=cv.requestPointerLock&&cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(x){}}
+function unlock(){try{if(document.pointerLockElement)document.exitPointerLock()}catch(x){}}
+/*MAPS*/
+/*VIEW*/
+/*CORE*/
+/*BEAST*/
+/*GEAR*/
+/*ARSENAL*/
+/*ARSENAL2*/
+/*DUEL*/
+/*HUD*/
+/*NET*/
+/*ENV*/
+/*UI*/
+/* ---------- 每一格 ---------- */
+/* 自動畫質：連續 2.5 秒跑不到約 40 張就降一級（先縮小陰影、再關陰影、最後降解析度） */
+let ql=0,qa_=[0,0];const QS=[1024,512,0,0];
+function quality(dt){if(!SET.auto||document.hidden)return;qa_[0]+=dt;qa_[1]++;if(qa_[0]>2.5){const slow=qa_[0]/qa_[1]>.0245;qa_=[0,0];if(slow&&ql<3&&coop){ql++;V3.shadow(QS[ql]);if(ql===3)fit();tell('電腦有點喘，已自動降低畫質')}}}
+function frame(rdt){
+  if(coop&&(scene==='fight'||scene==='end')&&!(paused&&!Net.on)){
+    let dt=rdt;if(stop_>0){stop_-=rdt;dt=Net.on?rdt*.35:0}else if(slow>0){slow-=rdt;dt*=.35}
+    if(scene==='fight')for(let n=Math.ceil(dt/.0085),i=0;i<n&&coop;i++)stepCoop(dt/n);
+    if(!coop){draw(rdt);return}
+    for(const m of msgs)m.l-=rdt*.8;msgs=msgs.filter(m=>m.l>0);if(ban&&(ban.l+=rdt)>1.9)ban=null;
+    shake=Math.max(0,shake-rdt*18);
+    
+    if(scene==='fight'&&endT&&(endT+=rdt)>2.4){scene='end';unlock();render()}
+    if(scene==='end'){clock+=rdt;p.t+=rdt;if((coop.out-=rdt)<=0){coop.out=.3;sendCoop()}}
+  }
+  audioTick(rdt);draw(rdt)}
+/* ---------- 啟動 ---------- */
+function fit(){const r=devicePixelRatio||1,w=innerWidth*r,h=innerHeight*r,S=Math.max(1,Math.min(Math.round(h/340),Math.floor(w/470)||1)),P=Math.max(1,Math.round(h/[190,270,400][SET.auto&&ql===3?0:SET.pix]));
+  W=Math.ceil(w/S);H=Math.ceil(h/S);cv.width=W;cv.height=H;cv.style.width=W*S/r+'px';cv.style.height=H*S/r+'px';document.documentElement.style.setProperty('--p',S/r+'px');
+  const a=Math.ceil(w/P),b=Math.ceil(h/P);V3.resize(a,b);const v=$('#v');v.style.width=a*P/r+'px';v.style.height=b*P/r+'px'}
+addEventListener('resize',fit);
+let last=0,manual=false;
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!manual){clock_t+=dt;quality(dt);frame(dt)}}
+window.duel={ENV,killFoe,VER,MAP,get bgk(){return bgk},set bgk(v){bgk=v},BST:1,get net(){return Net},get coop(){return coop},get scene(){return scene},SET,startCoop,startSolo,startPrac,lobby,stepCoop,tth,off,dist,ang,wrap,upFoes,mine,V3,act,emote,render,fit,get s(){return{p,clock,stat,inp,paused}},frame(d){clock_t+=d;frame(d)},draw3(d){clock_t+=d;draw(d)},manual(v){manual=v},aim(x,y){mv=[x,y]},atkBtn,blockBtn,dodgeBtn,ghost,onCut,DIFF,mkFoe,pickLock,toggleLock,skillBtn,grab,CLS,shoot,WPN,SK,wield,wear,hitP,take,poise,breakE,clash,get kit(){return kit},ULTS,ARTS,skOf,to(s){scene=s;render()}};
+const ff=new FontFace('Cubic','url('+FONT+')');
+Promise.all([ff.load().then(f=>document.fonts.add(f)).catch(()=>{}),...Object.keys(IMGS).map(k=>new Promise(r=>{IM[k].onload=IM[k].onerror=r;IM[k].src=IMGS[k]}))]).then(()=>{V3.init();fit();render();requestAnimationFrame(loop)});
+}
+</script></body></html>

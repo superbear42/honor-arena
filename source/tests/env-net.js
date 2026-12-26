@@ -1,0 +1,21 @@
+const {GAME}=require('./_paths');
+const {chromium}=require('playwright'),MODE=process.argv[2]||'',PORT=9960+(MODE?1:0);const {PeerServer}=require('peer');const E=(p,f,a)=>p.evaluate(f,a);
+(async()=>{PeerServer({port:PORT,host:'127.0.0.1',path:'/'});const b=await chromium.launch({args:['--disable-features=WebRtcHideLocalIpsWithMdns','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const mk=async n=>{const c=await b.newContext({viewport:{width:640,height:360}});const p=await c.newPage();p.er=[];p.on('pageerror',e=>p.er.push(n+':'+e.stack.slice(0,300)));await p.addInitScript(P=>{window.PEER_OPTS={host:'127.0.0.1',port:P,path:'/',config:{iceServers:[]}}},PORT);await p.goto(GAME);await p.waitForSelector('[data-a=net]');await E(p,()=>{duel.SET.pix=0;duel.fit()});await p.click('[data-a=net]');return p};
+const P=await Promise.all(['A','B','C'].map(mk)),[a,B,c]=P,W=(p,f,t=16000)=>p.waitForFunction(f,null,{timeout:t}),all=f=>Promise.all(P.map(p=>E(p,f))),Z=t=>a.waitForTimeout(t);
+await a.fill('#nick','甲');await a.click('[data-a=host]');await W(a,()=>duel.scene==='room');const code=await E(a,()=>duel.net.code);for(const[i,n]of[[1,'乙'],[2,'丙']]){await P[i].fill('#nick',n);await P[i].fill('#code',code);await P[i].press('#code','Enter');await W(P[i],()=>duel.scene==='room')}
+await a.click('[data-a="rmap:3"]');if(MODE==='pvp')await E(a,()=>duel.net.set({mode:1}));await Z(400);for(const p of P)await p.click('[data-a=ready]');await a.waitForSelector('[data-a=start]:not(:disabled)');await a.click('[data-a=start]');await W(a,()=>duel.coop);
+await W(a,()=>duel.coop.ph==='fight',15000);await all(()=>{duel.ENV.E.dropT=99;window.god=setInterval(()=>{if(duel.coop){duel.s.p.hp=100;for(const f of duel.mine())f.cool=9}},50)});await Z(700);
+const L=()=>all(()=>duel.ENV.E.props.map(q=>q.id+q.K+Math.round(q.x*9)).sort().join());const same=x=>new Set(x).size===1;
+let l=await L();console.log(MODE||'合作','地圖',(await all(()=>duel.bgk)).join(),'物件一致',same(l),l[0].split(',').length);
+// 乙丟、甲看：乙旁邊放一個桶子
+for(const[who,nm]of[[B,'乙'],[a,'甲'],[c,'丙']]){await E(a,()=>{for(const q of[...duel.ENV.E.props])duel.ENV.smash(q)});await Z(300);await all(()=>{window.sn=[];if(!duel.net._w){duel.net._w=1;const g=duel.net.gotEvent;duel.net.gotEvent=function(i,d){if(d.k==='en')sn.push(d.t);return g.call(this,i,d)}}});
+ await E(who,()=>{const p=duel.s.p,V=duel.ENV;V.addProp(2,p.x+.8,p.y,'tst'+Math.random().toString(36).slice(2,6),0);const q=V.E.props.at(-1);duel.net.send({k:'en',t:'ad',i:q.id,K:2,x:q.x,y:q.y});V.use()});await Z(1500);console.log(nm+'丟桶，各台收到',(await all(()=>sn.join('+'))).join(' | '),'剩',(await all(()=>duel.ENV.E.props.length)).join())}
+// 把別人負責的敵人撞飛
+if(MODE!=='pvp'){const r=await E(B,()=>{const f=duel.upFoes().find(f=>f.owner!==duel.net.me);if(!f)return'無';duel.net.send({k:'en',t:'pu',i:f.id,a:Math.atan2(-f.y,-f.x),v:2});window.ff_=f;return[f.id,f.x.toFixed(1),f.y.toFixed(1)].join()});await Z(700);console.log('撞飛別人的敵人',r,'→',await E(B,()=>window.ff_&&ff_.x.toFixed(1)+','+ff_.y.toFixed(1)))}
+else{const h=await E(B,()=>{clearInterval(god);duel.s.p.hp=100;duel.s.p.ap=0;duel.s.p.x=0;duel.s.p.y=0;return 100});await E(a,()=>{const V=duel.ENV;V.addProp(0,1,0,'pv1',0);V.smash(V.E.props.find(q=>q.id==='pv1'),'me')});await Z(600);console.log('甲的木箱打到乙，乙血',h,'→',await E(B,()=>duel.s.p.hp|0))}
+await E(c,()=>{duel.ENV.spikeGo(1)});await Z(250);console.log('地刺三台同步',(await all(()=>!!duel.ENV.E.spk[1])).join());
+await E(a,()=>{for(let i=0;i<5;i++){const a=i*1.2+.2;duel.ENV.addProp(i%3,3.4*Math.cos(a),3.4*Math.sin(a))}});await all(()=>{clearInterval(god);duel.ENV.E.dropT=1;god=setInterval(()=>{duel.s.p.hp=100;if(Math.random()<.3)duel.ENV.use();if(Math.random()<.3){duel.atkBtn('swing');duel.s.inp.held=null}duel.s.inp.w=Math.random()<.6?1:0;duel.coop&&(duel.coop.cy+=Math.random()-.5)},200)});
+for(let i=0;i<3;i++){await Z(6000);l=await L();await Z(0);console.log('亂打中，物件',l.map(x=>x?x.split(',').length:0).join(),'波',(await all(()=>duel.coop&&duel.coop.wave+duel.coop.ph)).join())}
+await all(()=>{clearInterval(god)});await Z(1300);l=await L();console.log('停手後一致',same(l),'座標正常',(await all(()=>[duel.s.p.x,duel.s.p.hp].every(Number.isFinite))).join());
+console.log('錯誤',P.flatMap(p=>p.er));await b.close();process.exit(0)})().catch(e=>{console.log(String(e).slice(0,500));process.exit(1)})
