@@ -30,16 +30,35 @@ gl_FragColor.a=kd==5.?1.:clamp(vK.y,0.,.95);
 class Cel extends T.MeshToonMaterial{constructor(p){super(p);this.onBeforeCompile=celPatch;this.customProgramCacheKey=()=>'cel1'}}
 mat=function(c,tex,k){const key=c+(tex||'')+'|'+(k??'');let m=mats.get(key);if(!m){m=new Cel({color:C(c),map:tex?TX[tex]:null});m.userData={k:k??kindOf(c),id:tex?.31:nid()};mats.set(key,m)}return m};
 vmat=function(tx){let m=vmats.get(tx);if(!m){m=new Cel({vertexColors:true,map:tx||null});m.userData={k:0,id:0};vmats.set(tx,m)}return m};
+/* ---- 精簡模型 ----
+   和原模型共用頂點，只是把格子狀的頂點往隔壁併，另外排一份三角形接在索引後面，所以之後改頂點位置也會跟著動。
+   thin(g) 回傳精簡的三角形；bake 把它放在索引的後半段，畫之前用 drawRange 選前半或後半。 */
+const near=(n,k)=>{const P=Array.from({length:k+1},(_,i)=>Math.round(i*n/k)),o=[];for(let i=0;i<=n;i++)o.push(P.reduce((a,b)=>Math.abs(b-i)<Math.abs(a-i)?b:a));return o},half=(n,k)=>near(n,Math.min(n,Math.max(k,Math.ceil(n/2))));
+/* 小於 3.5 公分的零件（鉚釘、繩結）在精簡模型裡省略 */
+const tiny=(P,v,n)=>{for(let k=0;k<3;k++){let a=9,b=-9;for(let i=v;i<v+n;i++){const x=P[i*3+k];if(x<a)a=x;if(x>b)b=x}if(b-a>.035)return false}return true};
+function thin(g){const q=g.parameters||{},n=g.attributes.position.count;let f;if(!g.index)return null;
+  if(g.loft){const{K,n:c}=g.loft,m=c+1,R_=half(K,2),S=half(c,4),e=(K+1)*m;f=v=>v>=e?v:R_[v/m|0]*m+S[v%m]}
+  else if(g.type==='SphereGeometry'){const w=q.widthSegments,m=w+1,S=half(w,5),R_=half(q.heightSegments,3);if(n!==m*(q.heightSegments+1))return null;f=v=>R_[v/m|0]*m+S[v%m]}
+  else if(g.type==='LatheGeometry'){const s=q.segments,m=q.points.length,S=half(s,q.phiLength>6?5:2);if(n!==m*(s+1))return null;const R_=m>7?half(m-1,4):null;f=v=>S[v/m|0]*m+(R_?R_[v%m]:v%m)}
+  else if(g.type==='CylinderGeometry'){const s=q.radialSegments,m=s+1,e=m*(q.heightSegments+1),S=half(s,4);if(q.openEnded||s<6)return null;f=v=>{if(v<e)return(v/m|0)*m+S[v%m];const u=(v-e)%(s+m);return u<s?v:v-u+s+S[u-s]}}
+  else if(g.type==='BoxGeometry'&&q.widthSegments===3)f=v=>{const u=v%16,x=u%4,y=u>>2;return v-u+(y>1?12:0)+(x>1?3:0)};
+  else return null;
+  const I=g.index.array,o=[],p=g.attributes.position.array,eq=(a,b)=>a===b||p[a*3]===p[b*3]&&p[a*3+1]===p[b*3+1]&&p[a*3+2]===p[b*3+2];for(let i=0;i<I.length;i+=3){const a=f(I[i]),b=f(I[i+1]),c=f(I[i+2]);if(!eq(a,b)&&!eq(b,c)&&!eq(a,c))o.push(a,b,c)}return o}
+/* 人和野獸的陰影一律用精簡模型，場景物件（prop）的陰影維持原樣；畫面上，觀眾和遠景在像素模式用精簡的；其他東西離鏡頭 LODD 公尺以上才用。自動畫質降到第 2 級後全部用精簡的 */
+const LODD=5,pick_=(g,lo)=>{const n=g.hi;if(n)g.setDrawRange(lo?n:0,lo?g.index.count-n:n)};
+T.Mesh.prototype.onBeforeShadow=function(){pick_(this.geometry,!this.geometry.prop)};T.Mesh.prototype.onAfterShadow=function(){pick_(this.geometry,false)};
+T.Mesh.prototype.onBeforeRender=function(r,s,c){const g=this.geometry;if(!g.hi)return;const e=this.matrixWorld.elements,p=c.matrixWorld.elements,far=(e[12]-p[12])**2+(e[13]-p[13])**2+(e[14]-p[14])**2>LODD*LODD;pick_(g,SET.auto&&ql>=2||!clean&&(this.isInstancedMesh||g.big||far&&!g.prop))};
 /* 併成一個網格：保留每個零件的顏色、材質種類、編號 */
 bake=function(G,keep=[]){const by=new Map();for(const m of G.children)if(m.isMesh&&!m.isInstancedMesh&&!keep.includes(m)&&m.material.isMeshToonMaterial&&!m.material.vertexColors&&m.visible&&!m.children.length){const k=m.material.map||null;if(!by.has(k))by.set(k,[]);by.get(k).push(m)}
-  for(const[k,Q]of by){let nv=0,ni=0;for(const m of Q){const g=m.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
+  for(const[k,Q]of by){let nv=0,ni=0;const lo=[];for(const m of Q){const g=m.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
     const P=new Float32Array(nv*3),N_=new Float32Array(nv*3),U=new Float32Array(nv*2),Cc=new Float32Array(nv*3),K_=new Float32Array(nv*2),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni),n3=new T.Matrix3();let v=0,i=0;
     for(const m of Q){m.updateMatrix();n3.getNormalMatrix(m.matrix);const g=m.geometry,a=g.attributes,c=m.material.color,u=m.material.userData,id=m.userData.id??nid(),n=a.position.count,e=m.matrix.elements,ne=n3.elements,p=a.position.array,q=a.normal.array,uv=a.uv&&a.uv.array,vc_=a.color&&a.color.array,vk=a.aK&&a.aK.array;
       for(let j=0;j<n;j++){const x=p[j*3],y=p[j*3+1],z=p[j*3+2],s=(v+j)*3;P[s]=e[0]*x+e[4]*y+e[8]*z+e[12];P[s+1]=e[1]*x+e[5]*y+e[9]*z+e[13];P[s+2]=e[2]*x+e[6]*y+e[10]*z+e[14];const X=q[j*3],Y=q[j*3+1],Z=q[j*3+2],A=ne[0]*X+ne[3]*Y+ne[6]*Z,B_=ne[1]*X+ne[4]*Y+ne[7]*Z,D=ne[2]*X+ne[5]*Y+ne[8]*Z,l=Math.hypot(A,B_,D)||1;N_[s]=A/l;N_[s+1]=B_/l;N_[s+2]=D/l;
         Cc[s]=c.r;Cc[s+1]=c.g;Cc[s+2]=c.b;if(vc_&&m.material.vertexColors){Cc[s]=vc_[j*3];Cc[s+1]=vc_[j*3+1];Cc[s+2]=vc_[j*3+2]}K_[(v+j)*2]=u.k||0;K_[(v+j)*2+1]=id;if(uv){U[(v+j)*2]=uv[j*2];U[(v+j)*2+1]=uv[j*2+1]}}
       const flip=m.matrix.determinant()<0;if(g.index){const ix=g.index.array;for(let j=0;j<ix.length;j+=3){I[i++]=ix[j]+v;I[i++]=ix[j+(flip?2:1)]+v;I[i++]=ix[j+(flip?1:2)]+v}}else for(let j=0;j<n;j+=3){I[i++]=v+j;I[i++]=v+j+(flip?2:1);I[i++]=v+j+(flip?1:2)}
+      const small=g.type!=='ShapeGeometry'&&g.type!=='CircleGeometry'&&tiny(P,v,n),th=small?[]:thin(g)||(g.index?g.index.array:Array.from({length:n},(_,j)=>j));for(let j=0;j<th.length;j+=3)lo.push(th[j]+v,th[j+(flip?2:1)]+v,th[j+(flip?1:2)]+v);
       v+=n;G.remove(m);g.dispose()}
-    const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(P,3));ge.setAttribute('normal',new T.BufferAttribute(N_,3));ge.setAttribute('uv',new T.BufferAttribute(U,2));ge.setAttribute('color',new T.BufferAttribute(Cc,3));ge.setAttribute('aK',new T.BufferAttribute(K_,2));ge.setIndex(new T.BufferAttribute(I,1));
+    const ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(P,3));ge.setAttribute('normal',new T.BufferAttribute(N_,3));ge.setAttribute('uv',new T.BufferAttribute(U,2));ge.setAttribute('color',new T.BufferAttribute(Cc,3));ge.setAttribute('aK',new T.BufferAttribute(K_,2));const J=new I.constructor(ni+lo.length);J.set(I);J.set(lo,ni);ge.setIndex(new T.BufferAttribute(J,1));ge.hi=ni;ge.setDrawRange(0,ni);
     const r=new T.Mesh(ge,vmat(k));r.castShadow=Q[0].castShadow;r.receiveShadow=Q[0].receiveShadow;r.baked=1;G.add(r)}return G};
 /* ---- 花紋：高解析，乾淨的線 ---- */
 function stex(n,fn,rx=1,ry=1){const c=document.createElement('canvas');c.width=c.height=n;const q=c.getContext('2d');fill(q,'#fff',0,0,n,n);q.scale(n/8,n/8);fn(q);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=4;return t}
@@ -76,7 +95,7 @@ function loft(P,R,c,t,{n=8,w=1,h=1,sub=3,ref,k}={}){n=Math.min(n,14);sub=Math.mi
   for(const e of[0,K]){const o=p.length/3;d.subVectors(q[e?K:1],q[e?K-1:0]).normalize().multiplyScalar(e?1:-1);p.push(q[e].x,q[e].y,q[e].z);nm.push(d.x,d.y,d.z);uv.push(.5,e?1:0);for(let j=0;j<n;j++)e?ix.push(e*m+j,e*m+j+1,o):ix.push(e*m+j+1,e*m+j,o)}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(nm,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
   {const a=ix[0]*3,b=ix[1]*3,e=ix[2]*3,x1=p[b]-p[a],y1=p[b+1]-p[a+1],z1=p[b+2]-p[a+2],x2=p[e]-p[a],y2=p[e+1]-p[a+1],z2=p[e+2]-p[a+2];if((y1*z2-z1*y2)*nm[a]+(z1*x2-x1*z2)*nm[a+1]+(x1*y2-y1*x2)*nm[a+2]<0)for(let i=0;i<ix.length;i+=3){const z=ix[i];ix[i]=ix[i+1];ix[i+1]=z}}
-  g.setIndex(ix);return M_(g,c,t,k)}
+  g.setIndex(ix);g.loft={K,n};return M_(g,c,t,k)}
 /* 刀刃：中線＋兩側寬度，菱形剖面，刀背和刀鋒兩種顏色。刀鋒朝 +X（f=1 時朝前） */
 function blade(P,wb,we,th,cb='#b9c6d6',ce='#e0e9f5',f=0){const n=P.length,G=new T.Group();for(const e of[0,1]){const v=[],C_=i=>{const a=P[Math.max(0,i-1)],b=P[Math.min(n-1,i+1)],x=b[0]-a[0],y=b[1]-a[1],l=Math.hypot(x,y)||1,s=e?we[i]:-wb[i],h=th/2*Math.min(1,(wb[i]+we[i])/.012);return[[P[i][0],P[i][1],h],[P[i][0]+y/l*s,P[i][1]-x/l*s,0],[P[i][0],P[i][1],-h]]};
     for(let i=0;i<n-1;i++){const a=C_(i),b=C_(i+1),tri=(...q)=>{for(const z of e?q:[q[0],q[2],q[1]])v.push(...z)};tri(a[0],a[1],b[1]);tri(a[0],b[1],b[0]);tri(a[2],b[1],a[1]);tri(a[2],b[2],b[1])}
