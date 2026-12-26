@@ -40,7 +40,8 @@ label{color:var(--paper);text-shadow:var(--p) var(--p) 0 var(--ink)}
 .seg button[aria-pressed=true]{background:var(--gold);color:var(--ink);text-shadow:none}
 .seg button:not([aria-pressed=true]):hover:not(:disabled),.seg button:not([aria-pressed=true]):focus-visible{color:var(--gold)}
 .sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,calc(var(--p)*400));max-height:96vh;overflow:auto;scrollbar-width:thin}
-.set{display:grid;grid-template-columns:calc(var(--p)*92) 1fr;gap:calc(var(--p)*7) calc(var(--p)*12);align-items:center;margin-bottom:calc(var(--p)*10)}
+.set{display:grid;grid-template-columns:calc(var(--p)*92) 1fr;gap:calc(var(--p)*5) calc(var(--p)*12);align-items:center;margin-bottom:calc(var(--p)*2)}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:calc(var(--p)*5)}.shead h2,.shead .btn{margin:0}
 input[type=range]{appearance:none;width:calc(var(--p)*150);height:calc(var(--p)*12);background:linear-gradient(var(--steel),var(--steel)) center/100% calc(var(--p)*2) no-repeat;margin:0;cursor:pointer;vertical-align:middle}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:calc(var(--p)*6);height:calc(var(--p)*12);background:var(--gold)}
 input[type=range]::-moz-range-thumb{border:0;border-radius:0;width:calc(var(--p)*6);height:calc(var(--p)*12);background:var(--gold)}

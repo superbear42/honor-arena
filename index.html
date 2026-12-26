@@ -46,7 +46,8 @@ label{color:var(--paper);text-shadow:var(--p) var(--p) 0 var(--ink)}
 .seg button[aria-pressed=true]{background:var(--gold);color:var(--ink);text-shadow:none}
 .seg button:not([aria-pressed=true]):hover:not(:disabled),.seg button:not([aria-pressed=true]):focus-visible{color:var(--gold)}
 .sheet{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,calc(var(--p)*400));max-height:96vh;overflow:auto;scrollbar-width:thin}
-.set{display:grid;grid-template-columns:calc(var(--p)*92) 1fr;gap:calc(var(--p)*7) calc(var(--p)*12);align-items:center;margin-bottom:calc(var(--p)*10)}
+.set{display:grid;grid-template-columns:calc(var(--p)*92) 1fr;gap:calc(var(--p)*5) calc(var(--p)*12);align-items:center;margin-bottom:calc(var(--p)*2)}
+.shead{display:flex;justify-content:space-between;align-items:center;margin-bottom:calc(var(--p)*5)}.shead h2,.shead .btn{margin:0}
 input[type=range]{appearance:none;width:calc(var(--p)*150);height:calc(var(--p)*12);background:linear-gradient(var(--steel),var(--steel)) center/100% calc(var(--p)*2) no-repeat;margin:0;cursor:pointer;vertical-align:middle}
 input[type=range]::-webkit-slider-thumb{appearance:none;width:calc(var(--p)*6);height:calc(var(--p)*12);background:var(--gold)}
 input[type=range]::-moz-range-thumb{border:0;border-radius:0;width:calc(var(--p)*6);height:calc(var(--p)*12);background:var(--gold)}
@@ -4533,8 +4534,8 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 版本號：每次更新都要往上加。連線時三個人的版本必須一樣 */
 /* 場地比第一版大幾倍；所有位置都乘這個數，改這裡就全部跟著變 */
 const GS=1.3;
-const VER='1.6.0',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
-const SET={sens:100,vol:50,mus:80,shake:100,pix:1,inv:0,blood:1,limb:1,auto:1,name:'',char:'s',df:1,mode:0,crs:0,map:0,ff:1,trained:0,lo:{},tower:0,tfl:1};
+const VER='1.6.1',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
+const SET={sens:100,vol:50,mus:80,shake:100,pix:1,inv:0,lk:0,blood:1,limb:1,auto:1,name:'',char:'s',df:1,mode:0,crs:0,map:0,ff:1,trained:0,lo:{},tower:0,tfl:1};
 try{const o=JSON.parse(localStorage.getItem('honor-set')||'{}');for(const k in SET)if(typeof o[k]===typeof SET[k])SET[k]=o[k]}catch(e){}
 function save(){try{localStorage.setItem('honor-set',JSON.stringify(SET))}catch(e){}}
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -7653,6 +7654,38 @@ function balloon(t,x,y){const w=tw(t)+16;x|=0;y|=0;rect(x-w/2-2,y-20,w+4,20,INK)
   if(wheel)drawWheel()}}
 {const d0=draw;draw=function(dt){if(boxed())lobby.tick(dt);d0(dt)}}
 
+/* ================= 鎖定方式 =================
+   放在 env.js（和 sandbox.js）之後、ui.js 之前。LK.mode（就是設定 SET.lk，存在各自的電腦）：
+   0 A：沒鎖定時角色自動面朝最近的敵人，鏡頭慢慢跟
+   1 B：沒鎖定時鏡頭也一起轉
+   2 C：舊方式，滑鼠轉視角，出刀才自動瞄準
+   LK.id 是自動面向的目標；coop.lock 是按 Tab 固定的目標，優先。
+   ui.js 的滑鼠處理要改用 freeLook() 判斷能不能轉視角（見 apply-lock.py）。 */
+const LK={get mode(){return SET.lk|0},set mode(v){SET.lk=v},id:null,t:-9,mid:0,TURN:4.2,FAR:7,DROP:8.5,CONE:1.9,NEARER:1.1,HOLD:.35,OFF:12};
+const LKBUSY=['wind','strike','cast','skill','block'];      // 出招和格擋中不換目標
+const softT=()=>{if(!coop||LK.mode===2||L_()||!LK.id)return null;const f=coop.ents.get(LK.id)||(coop.pvp&&coop.mp.get(LK.id));return f&&f.state!=='dead'&&!f.hd&&!f.ally?f:null};
+/* 滑鼠可以轉視角嗎 */
+const freeLook=()=>!alive()||p.state==='emote'||!L_()&&(p.run||!!LK.mid||!softT());
+function pickSoft(){const c=coop;if(LK.mode===2||L_()||p.run||!alive()){LK.id=null;return}
+  let T=softT();if(T&&(dist(T,p)>LK.DROP||off(p,T)>BACK+.5&&!LKBUSY.includes(p.state)))T=null;if(!T)LK.id=null;if(LKBUSY.includes(p.state)||T&&clock-LK.t<LK.HOLD)return;
+  // 只看身體或鏡頭前面的人，繞到背後的不會被抓到
+  let b=null,bd=LK.FAR;for(const f of lockable()){if(f.ally||f.hd||f.state==='dead')continue;const D=dist(f,p);if(D<bd&&(off(p,f)<LK.CONE||Math.abs(wrap(ang(p,f)-c.cy))<1.1)){bd=D;b=f}}
+  if(b&&(!T||b.id!==T.id&&bd<dist(T,p)-LK.NEARER)){LK.id=b.id;LK.t=clock}}
+{const s0=stepP;stepP=function(dt){const L=coop.lock&&L_();if(L&&dist(L,p)>LK.OFF)coop.lock=null;pickSoft();const f0=p.f,s=p.state;s0(dt);if(!coop||LK.mode===2)return;const T=softT();if(!T||p.run)return;
+  if(p.state==='ready'&&s!=='roll'){p.f=f0;turn(p,ang(p,T),LK.TURN*dt)}
+  else if(p.state==='block'&&s==='block'){p.f=f0;if(!coop.threat||coop.threat.id===T.id)turn(p,ang(p,T),LK.TURN*dt)}
+  if(!LK.mid&&p.state!=='emote')coop.cy=wrap(coop.cy+wrap(ang(p,T)-coop.cy)*(1-Math.exp(-(LK.mode===1?5.5:1.1)*dt)))}}
+/* 出刀、放招都打自動面向的那個人 */
+{const a0=aimAt;aimAt=function(R){const T=softT();a0(R);if(T){p.face=ang(p,T);const on=dist(T,p)<R+wp.reach;p.tg=on?T.id:null;p.tgo=on?T:null}}}
+{const a0=aimFar;aimFar=function(R){const T=softT();a0(R);if(T&&dist(T,p)<R){p.face=ang(p,T);p.tg=T.id;p.tgo=T}}}
+/* Tab：先固定正在面對的人；目標倒下就解除，不自動換下一個 */
+{const t0=toggleLock;toggleLock=function(){const T=softT();if(!T)return t0();coop.lock=T.id;coop.lockT=clock;sfx.tick()}}
+{const d0=foeDown;foeDown=function(f){const w=coop.lock===f.id;d0(f);if(w&&LK.mode!==2)coop.lock=null}}
+/* 準心畫在自動面向的人身上，看得到自己選的方向 */
+{const r0=reticle;reticle=function(){const T=softT();if(!T)return r0();coop.lock=T.id;try{r0()}finally{coop.lock=null}}}
+{const r0=V3.render;V3.render=function(L,cm,dt){const T=coop&&softT();if(T&&cm.rings)cm.rings.push(['soft',T.x,T.y,T.boss?.8:.6,'#ffffff']);return r0(L,cm,dt)}}
+addEventListener('mousedown',e=>{if(e.button===1&&coop){LK.mid=1;e.preventDefault()}});addEventListener('mouseup',e=>{if(e.button===1)LK.mid=0});addEventListener('blur',()=>{LK.mid=0});
+
 /* ================= 選單介面（網頁元素） ================= */
 const MODES=[0,3,2,1,4],SAY=['來戰！','等我一下','手下留情','再來一場'];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -7694,7 +7727,7 @@ const PAGES={
   title:()=>`<div class="col"><h1>榮耀戰魂</h1>${nav([['net','三人連線'],['solo','單人'],['prac','練習場']],'big')}<div class="mini"><button data-a="set">設定</button><button data-a="help">操作說明</button></div>${touch?'<p>這個遊戲需要滑鼠和鍵盤</p>':SET.trained?'':'<p>第一次玩，先進練習場</p>'}<span class="ver">v${VER}</span></div>`,
   net:()=>`<div class="col"><h2>三人連線</h2><label for="nick">你的名字</label><input type="text" id="nick" maxlength="8" autocomplete="off" placeholder="取個名字" value="${esc(SET.name)}"${busy?' disabled':''}><div class="duo"><button class="btn main" data-a="host"${busy?' disabled':''}>開新房間</button></div><label for="code">朋友給的房號</label><div class="row"><input type="text" id="code" maxlength="4" autocomplete="off" spellcheck="false" placeholder="四個字"${busy?' disabled':''}><button class="btn" data-a="join"${busy?' disabled':''}>加入</button></div><p id="nmsg" role="status" style="color:${busy?'var(--steel)':'#ff9a7a'}">${esc(netMsg)}</p><div class="mini"><button data-a="title">返回</button></div></div>`,
   set:()=>{const R=(k,t,a,b,s,u)=>`<label for="s-${k}">${t}</label><div><input type="range" id="s-${k}" data-k="${k}" min="${a}" max="${b}" step="${s}" value="${SET[k]}"> <output>${SET[k]}${u}</output></div>`;
-    return`<div class="sheet"><h2>設定</h2><div class="set">${R('sens','滑鼠靈敏度',30,250,10,'%')}${R('vol','音量',0,100,5,'%')}${R('mus','音樂',0,100,5,'%')}${R('shake','畫面晃動',0,100,10,'%')}<label>像素大小</label>${seg('pix',['粗','標準','細','清晰'],SET.pix)}<label>上下視角</label>${seg('inv',['一般','反轉'],SET.inv)}<label>受傷效果</label>${seg('blood',['火花','濺血'],SET.blood)}<label>自動畫質</label>${seg('auto',['關','開'],SET.auto)}<label>斷肢效果</label>${seg('limb',['關','開'],SET.limb)}</div><button class="btn main" data-a="back">完成</button></div>`},
+    return`<div class="sheet"><div class="shead"><h2>設定</h2><button class="btn main" data-a="back">完成</button></div><div class="set">${R('sens','滑鼠靈敏度',30,250,10,'%')}${R('vol','音量',0,100,5,'%')}${R('mus','音樂',0,100,5,'%')}${R('shake','畫面晃動',0,100,10,'%')}<label>像素大小</label>${seg('pix',['粗','標準','細','清晰'],SET.pix)}<label>沒鎖定時</label>${seg('lk',['角色面向敵人','鏡頭也跟著轉','自己轉視角'],SET.lk|0)}<label>上下視角</label>${seg('inv',['一般','反轉'],SET.inv)}<label>受傷效果</label>${seg('blood',['火花','濺血'],SET.blood)}<label>自動畫質</label>${seg('auto',['關','開'],SET.auto)}<label>斷肢效果</label>${seg('limb',['關','開'],SET.limb)}</div></div>`},
   help:()=>`<div class="sheet help"><h2>操作說明</h2>${seg('hp',HELP.map(h=>h[0]),hp_)}<div class="hb">${HELP[hp_][1]()}</div><button class="btn main" data-a="back">返回</button></div>`,
   pause:()=>`<div class="sheet slim"><h2>${Net.on?'選單':'暫停'}</h2>${nav([['resume','繼續'],['set','設定'],['help','操作說明'],['quit',Net.on?'離開房間':'離開']])}</div>`,
   menu:()=>`<div class="sheet slim"><h2>選單</h2>${nav([['back','繼續'],['set','設定'],['help','操作說明'],['quit',Net.on?'離開房間':'回主選單']])}</div>`,
@@ -7743,7 +7776,7 @@ function rule(d){if(!Net.state.host||lobby.goT)return;for(const k in d)if(k in S
 function act(a){audio();const[k,v]=a.split(':');
   const F={title(){Net.close();busy=false;scene='title';sub_=''},net(){scene='net';netMsg=''},solo(){soloBox()},prac(){startPrac()},set(){sub_='set'},menu(){sub_='menu';boxCtl(0)},hp(){hp_=clamp(+v,0,HELP.length-1)},pn(){BOX.pn=v===BOX.pn?'':v||'';BOX.tip='';boxCtl(0)},kit(){BOX.pn='kit';boxCtl(0)},wp(){if(boxed())boxWpn(+v?WID[(WID.indexOf(p.w)+ +v+WID.length)%WID.length]:CW[Net.state.char])},spar(){boxSpar(+v)},kc(){setKit('c',v);if(boxed()&&SK[v])BOX.tip=SK[v].tip},kv(){setKit('v',v);if(boxed())BOX.tip=SK[v].tip},help(){sub_='help'},back(){const m=sub_;sub_=boxed()&&m!=='menu'?'menu':''},
     ch(){boxed()?boxChar(v):(SET.char=v,save());BOX.tip=''},limb(){SET.limb=+v;save()},auto(){SET.auto=+v;ql=0;V3.shadow(1024);save();fit()},go(){startSolo(SET.char)},again(){const c=SET.char;endCoop();startSolo(c)},
-    pix(){SET.pix=+v;save();fit()},inv(){SET.inv=+v;save()},blood(){SET.blood=+v;save()},
+    pix(){SET.pix=+v;save();fit()},inv(){SET.inv=+v;save()},lk(){SET.lk=+v;LK.id=null;save()},blood(){SET.blood=+v;save()},
     host(){enter(true)},join(){enter(false)},copy(){(navigator.clipboard?navigator.clipboard.writeText(Net.code):Promise.reject()).then(()=>tell('房號已複製'),()=>tell('請直接把房號唸給朋友'))},
     leave(){Net.close();lobby.goT=0;scene='net';netMsg=''},rdf(){BOX.tip='';rule({df:+v})},mode(){const m=MODES[+v];BOX.tip='';if(!Net.on)SET.crs=Math.max(0,[0,3,2,4].indexOf(m));if(Net.on)rule({mode:m});else{save();Net.set({mode:m});sfx.ui()}},tfl(){SET.tfl=+v;rule({tf:+v})},rmap(){rule({map:+v})},ff(){rule({ff:+v})},sw(){swap(+v)},em(){emote(+v)},
     say(){if(!SAY[+v])return;Net.send({k:'say',n:+v});lobby.bub.set(Net.me,{t:SAY[+v],l:2.5});sfx.ui()},ready(){if(!lobby.goT){Net.set({ready:!Net.state.ready});sfx.drum(.7)}},start(){if(Net.state.host&&lobby.can()&&!lobby.goT){Net.set({phase:'play',ready:true});lobby.go()}},
@@ -7760,7 +7793,7 @@ function pause(){if(boxed()){if(coop.ctl)boxCtl(0);return}if(playing()&&!endT){p
 addEventListener('mousemove',e=>{if(!playing())return;const x=clamp(e.movementX,-150,150),y=clamp(e.movementY,-150,150);
   if(wheel){wheel.x+=x;wheel.y+=y;const L=Math.hypot(wheel.x,wheel.y);if(L>60){wheel.x*=60/L;wheel.y*=60/L}const n=wheel.say?SAY.length:8;wheel.i=L>16?Math.round((Math.atan2(wheel.x,-wheel.y)/6.283+1)*n)%n:-1;return}if(coop.box&&!coop.ctl)return;
   mv[0]+=x;mv[1]+=y;const L=Math.hypot(...mv),R=46;if(L>R){mv[0]*=R/L;mv[1]*=R/L}
-  if(!L_()||!alive()||p.state==='emote'){const s=SET.sens/100;coop.cy=wrap(coop.cy+x*.0032*s);coop.cp=clamp(coop.cp+y*.0022*s*(SET.inv?-1:1),-.35,.75)}});
+  if(freeLook()){const s=SET.sens/100;coop.cy=wrap(coop.cy+x*.0032*s);coop.cp=clamp(coop.cp+y*.0022*s*(SET.inv?-1:1),-.35,.75)}});
 cv.addEventListener('mousedown',e=>{audio();if(!playing())return;e.preventDefault();cv.focus();if(coop.box&&!coop.ctl){BOX.ct=clock;boxCtl(1);return}if(document.pointerLockElement!==cv)lock();if(wheel||endT||!alive())return;if(e.button===0)atkBtn('swing');if(e.button===2)atkBtn('thrust')});
 addEventListener('mouseup',e=>{if(e.button===0||e.button===2)inp.held=null});
 addEventListener('wheel',e=>{if(playing()&&clock-(coop.lockT||0)>.2)pickLock(e.deltaY>0?1:-1)},{passive:true});
@@ -7810,7 +7843,7 @@ function fit(){const r=devicePixelRatio||1,w=innerWidth*r,h=innerHeight*r,S=Math
 addEventListener('resize',fit);
 let last=0,manual=false;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!manual){clock_t+=dt;quality(dt);frame(dt)}}
-window.duel={BOX,startBox,soloBox,boxChar,boxWpn,boxSpar,boxCtl,get pn(){return BOX.pn},ENV,killFoe,VER,MAP,towerList,towerDF,TBOSS,get bgk(){return bgk},set bgk(v){bgk=v},BST:1,get net(){return Net},get coop(){return coop},get scene(){return scene},SET,startCoop,startSolo,startPrac,lobby,stepCoop,tth,off,dist,ang,wrap,upFoes,mine,V3,act,emote,render,fit,get s(){return{p,clock,stat,inp,paused}},frame(d){clock_t+=d;frame(d)},draw3(d){clock_t+=d;draw(d)},manual(v){manual=v},aim(x,y){mv=[x,y]},atkBtn,blockBtn,dodgeBtn,ghost,onCut,DIFF,mkFoe,pickLock,toggleLock,skillBtn,grab,CLS,shoot,WPN,SK,wield,wear,hitP,take,poise,breakE,clash,get kit(){return kit},ULTS,ARTS,skOf,to(s){scene=s;render()}};
+window.duel={LK,softT,freeLook,pickSoft,BOX,startBox,soloBox,boxChar,boxWpn,boxSpar,boxCtl,get pn(){return BOX.pn},ENV,killFoe,VER,MAP,towerList,towerDF,TBOSS,get bgk(){return bgk},set bgk(v){bgk=v},BST:1,get net(){return Net},get coop(){return coop},get scene(){return scene},SET,startCoop,startSolo,startPrac,lobby,stepCoop,tth,off,dist,ang,wrap,upFoes,mine,V3,act,emote,render,fit,get s(){return{p,clock,stat,inp,paused}},frame(d){clock_t+=d;frame(d)},draw3(d){clock_t+=d;draw(d)},manual(v){manual=v},aim(x,y){mv=[x,y]},atkBtn,blockBtn,dodgeBtn,ghost,onCut,DIFF,mkFoe,pickLock,toggleLock,skillBtn,grab,CLS,shoot,WPN,SK,wield,wear,hitP,take,poise,breakE,clash,get kit(){return kit},ULTS,ARTS,skOf,to(s){scene=s;render()}};
 const ff=new FontFace('Cubic','url('+FONT+')');
 Promise.all([ff.load().then(f=>document.fonts.add(f)).catch(()=>{}),...Object.keys(IMGS).map(k=>new Promise(r=>{IM[k].onload=IM[k].onerror=r;IM[k].src=IMGS[k]}))]).then(()=>{V3.init();fit();render();requestAnimationFrame(loop)});
 }
