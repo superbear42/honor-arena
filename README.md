@@ -4,7 +4,7 @@
 
 **直接玩：https://superbear42.github.io/honor-arena/**
 
-每一版改了什麼：[更新紀錄](CHANGELOG.md)
+每一版改了什麼：[更新紀錄](CHANGELOG.md)。想一起開發：[開發說明](CONTRIBUTING.md)，原始碼在 [`source/`](source/)。
 
 - 需要電腦、鍵盤和滑鼠，建議用 Chrome 或 Edge。
 - 連線：一個人開房間，把四個字的房號給朋友，朋友輸入房號就能加入。

@@ -1,0 +1,106 @@
+# 一起開發的說明
+
+遊戲原始碼在 [`source/`](source/)。最外層的 `index.html` 是組好、給網站用的檔案，**請不要直接改它**。
+
+網站使用的分支是 `claude/project-thread-00xooq`，推上去就會立刻上線，所以**請不要直接推到這個分支**，改完一律另開分支送 Pull request（PR）。`main` 目前沒有遊戲內容，不用理它。
+
+## 1. 準備工具
+
+- [Git](https://git-scm.com/)、[Python 3](https://www.python.org/)、[Node.js](https://nodejs.org/) 18 以上、Chrome 或 Edge。
+- 這個專案是公開的，提交紀錄會帶出你的信箱。不想公開的話，先到 [GitHub 信箱設定](https://github.com/settings/emails) 打開 **Keep my email addresses private**，再把那一頁給你的 `noreply` 信箱設成 `git config user.email`。
+
+## 2. 拿到程式
+
+```
+git clone -b claude/project-thread-00xooq https://github.com/superbear42/honor-arena.git
+cd honor-arena
+git switch -c my-feature
+```
+
+`my-feature` 換成這次要做的東西，例如 `new-map-desert`。每次開始新的內容前，先拿最新版再開分支：
+
+```
+git switch claude/project-thread-00xooq
+git pull
+git switch -c 下一個分支名稱
+```
+
+## 3. 建置和試玩
+
+```
+cd source
+pip install fonttools brotli
+python build.py
+```
+
+用瀏覽器打開產生的 `source/index.html` 就能玩。改完程式要重新執行 `python build.py` 才會生效。Mac 或 Linux 的指令可能是 `python3`、`pip3`。
+
+`fonttools` 用來補上新用到的中文字；`build.py` 如果更新了 `cubic.woff2`，請一起提交。
+
+## 4. 測試
+
+第一次先安裝（在 `source/` 裡）：
+
+```
+npm install
+npx playwright install chromium
+```
+
+之後每次改完：
+
+```
+python build.py
+npm test
+```
+
+| 指令 | 測什麼 |
+| --- | --- |
+| `node tests/rules.js` | 攻防規則 |
+| `node tests/classes.js` | 職業天賦、技能、絕技 |
+| `npm run test:net` | 三人連線：闖關、三人混戰、大混戰 |
+| `npm run test:env` | 三人連線的場景互動 |
+| `node tests/stealth.js pvp` | 忍者隱身 |
+| `node tests/duel-net.js` | 玩家互打；後面加 `old` 測版本不同的提示 |
+
+連線測試最後要出現 `errors []` 或 `錯誤 []`。規則和職業測試請看有沒有 `FAIL`：有 `FAIL` 時指令也不會報錯，要自己看輸出。職業測試帶有亂數，偶爾會冒出一兩項 `FAIL`；重跑三次都是同一項失敗，才算真的壞掉。
+
+## 5. 送 Pull request
+
+```
+git add 你改的檔案
+git commit -m "新增沙漠地圖"
+git push -u origin my-feature
+```
+
+再打開 `https://github.com/superbear42/honor-arena/compare/claude/project-thread-00xooq...my-feature`（`my-feature` 換成你的分支名稱），按 **Create pull request**。如果從別的地方開 PR，**base 選 `claude/project-thread-00xooq`**（預設會是 `main`，要改），**compare 選你的分支**。內容請寫：
+
+1. 加了或改了什麼，玩家會看到什麼。
+2. 怎麼試。
+3. 跑過哪些測試、結果如何。
+4. 圖片、音效、字體的來源和授權。只能用可以公開使用的素材。
+
+**接下來會怎樣：** 我們會看過內容、跑測試，再和正在開發的版本整合，編上新版本號後上線。會大改玩法的內容，請先跟 Clyde 講好再做。
+
+**比較好合併的做法：** 一個 PR 只做一件事，新內容盡量放在新檔案，不要順便重新排版別人的程式。
+
+請不要改 `index.html`（最外層）、`CHANGELOG.md` 和 `VER` 版本號，這些由上線時統一更新。
+
+## 6. 檔案在哪裡
+
+| 檔案 | 內容 |
+| --- | --- |
+| `main.html`、`build.py` | 頁面骨架、組合成單一檔案。新增檔案要在這兩個檔案都接上 |
+| `core.js` | 戰鬥、人形敵人 AI、流程、難度 |
+| `duel.js` | 架勢、鬥志、絕技與招式 |
+| `beast.js` | 野獸 AI、陣營、選目標 |
+| `gear.js`、`arsenal.js`、`classes.js` | 武器、技能、護甲、職業 |
+| `maps.js`、`env.js` | 地圖、場景互動與機關 |
+| `view3.js`、`classes-view.js`、`duel-view.js` | 3D 模型、姿勢、特效 |
+| `hud.js`、`ui.js`、`ui.css` | 鏡頭、戰鬥介面、選單、大廳 |
+| `audio.js`、`glue.js` | 音樂音效、接到遊戲事件 |
+| `net.js` | 三人連線 |
+
+## 7. 兩個容易踩到的地方
+
+- **連線：** `net.js` 的 `okState` 會過濾每個玩家傳來的資料。加新職業、武器、模式或欄位時要一起放行，不然別人的畫面看不到。
+- **難度：** 五級難度只靠敵人的 AI 行為區分，不調血量、傷害和數量。

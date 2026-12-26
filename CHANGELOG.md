@@ -4,6 +4,13 @@
 
 三個人要用同一個版本才能連線，更新後請都重新整理網頁。
 
+## v1.3.1（2026-12-27）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/2b1d4841fa4ff88bbca19cf76cf0770cf8eceddd)
+
+- 修好敵人死掉後會閃爍的問題，屍體現在會慢慢沉進地面。
+- 快要消失的地上裝備不再一閃一閃，改成輕輕縮放。
+- 開始公開原始碼（`source/`）。
+
 ## v1.3.0（2026-12-27）
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/d33b2e4983bf0876dd4ec488cb00ba75652fd038)
 
