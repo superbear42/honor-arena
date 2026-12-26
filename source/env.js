@@ -245,8 +245,7 @@ if(V3&&V3.raw){let S=null,T,pool,pm=new Map(),zm=new Map(),fm=[],deb=[],sp=null,
     if(on&&cm.rings){SPIKE.forEach((s,i)=>{if(ar&&E.spk[i]&&E.spk[i].t<.55)cm.rings.push(['sk'+i,s.x,s.y,SPR+.05,'#ff5a2a'])});for(const b of E.bam)if(!b.h)for(let i=1;i<5;i++)cm.rings.push(['bm'+b.q.x+i,b.q.x+Math.cos(b.a)*i*1.25,b.q.y+Math.sin(b.a)*i*1.25,.62,'#ffb04a']);const q=alive()&&scene==='fight'&&nearP();if(q)cm.rings.push(['px',q.x,q.y,.5,'#ffffff',1])}
     for(let i=deb.length;i--;){const d=deb[i],m=d.m;d.t-=dt;if(d.t<=0||!on){S.remove(m);if(d.own)m.geometry.dispose();deb.splice(i,1);continue}if(d.boom){const k=1-d.t/d.boom;m.scale.setScalar((.5+1.3*Math.sqrt(k))*(k>.6?(1-k)/.4+.01:1));continue}d.v[1]-=11*dt;m.position.x+=d.v[0]*dt;m.position.y=Math.max(.05,m.position.y+d.v[1]*dt);m.position.z+=d.v[2]*dt;if(m.position.y<=.05){d.v[0]*=.8;d.v[2]*=.8;d.v[1]*=-.3}else{m.rotation.x+=d.r[0]*dt;m.rotation.z+=d.r[1]*dt}}}
   const r0=V3.render;V3.render=function(L,cm,dt){sync(cm,dt);return r0(L,cm,dt)}}
-/* 提示：旁邊有東西能丟就寫出來，否則顯示肩撞 */
-const h0=hud;hud=function(){h0();if(!coop||scene!=='fight'||endT||!alive()||wheel)return;const q=nearP(),cd=p.cd.shov||0,x=296,Y=H-60;panel(x,Y,84,17,.8);const no=!q&&(cd>0||p.st<10);rect(x+1,Y+1,15,15,no?'#3a3252':q?'#ffffff':GOLD);text('X',x+8,Y+2,no?STEEL:INK,1,1,'');text(q?'丟'+PN[q.K]:cd>0?'肩撞 '+Math.ceil(cd):'肩撞',x+20,Y+1,no?'#8d86a6':q?GOLD:PAPER)};
+/* X 鍵的提示由 skillRow 畫 */
 /* 每張地圖的提示：第一次進到這張圖時說一次 */
 const TIP={s:'把人打向場邊的戰鼓，鼓聲會震倒旁邊的人',k:'城外在投石，看到紅圈快走開',v:'場邊的火盆打得翻，把人撞進去',j:'竹叢砍兩刀就會倒，壓到的人都會受傷',n:'中間是冰面，被撞到會滑很遠',r:'地上有刺板，踩到就會彈出來，把人推上去'},told=new Set();
 {const p1=phase;phase=function(ph){p1(ph);if(ph==='fight'&&!coop.prac&&!told.has(bgk)){told.add(bgk);const k=bgk;E.lat.push({t:2.2,f:()=>say(TIP[k]||'','#a8f0ff',0,120)})}}}
