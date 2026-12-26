@@ -24,7 +24,7 @@ function ways(t){const R=rm(),m=t%10;if(R.zt!==tierOf(t)){R.zt=tierOf(t);R.nc=0}
   if(m===0||m===1)return['n'];if(m===5)return['e'];if(m===9)return['n','r','s'];return m<8&&!R.nc?['n','e',pick(['r','s','v'])]:['n','e']}
 function votes(G){const R=rm(),N=G.o.map(()=>0),add=v=>{if(v>=0&&v<N.length)N[v]++};add(R.v);for(const m of mates())if(m.rn&&m.rn.q===G.q)add(m.rn.v);const mx=Math.max(...N);return mx?pick(N.map((v,i)=>v===mx?i:-1).filter(i=>i>=0)):0}
 function goWay(t){const R=rm();R.nx=t;if(!quiet(t)){RUN.go();return}
-  R.nc=(R.nc||0)+1;R.nx='n';coop.wave++;RUN.open('room',{r:t,e:Math.random()*EV.length|0},t==='s'?45:30)}
+  R.nc=(R.nc||0)+1;R.nx='n';coop.wave++;RUN.open('room',{r:t,e:pick(H.evs?H.evs():[...EV.keys()])},t==='s'?45:30)}
 function toPath(){const R=rm(),L=ways(coop.wave+1);if(R.force){R.force=0;if(L.includes('e')){R.nx='e';RUN.go();return}}if(L.length<2){R.nx=L[0];RUN.go();return}RUN.open('path',{o:L},14)}
 H.next=G=>{const R=rm();if(G.k==='start')return false;
   if(G.k==='path'){goWay(G.o[votes(G)]);return true}

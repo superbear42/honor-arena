@@ -79,7 +79,7 @@ function choose(i){const D=R.Q[0],o=D&&D.o[i];if(!o)return;if(o.no){sfx.no();ret
 function after(){if(!R.Q.length&&R.done<R.q){R.done=R.q;sendCoop()}}
 function finish(){while(R.Q.length){const D=R.Q.shift();D.auto&&D.auto()}after()}
 /* 每個人收到新階段：準備自己的選單。選單在輪到時才抽卡，前一張選了什麼會影響後一張 */
-function onStage(G){if(!G||G.q<=R.q)return;if(R.Q.length)finish();R.q=G.q;R.v=-1;R.S=G;const B=build[G.k]||hooks.build[G.k];R.Q=(B?B(G):[]).filter(Boolean);R.at=clock_t,R.ms=performance.now();if(R.Q.length)sfx.gong();after()}
+function onStage(G){if(!G||G.q<=R.q)return;if(R.Q.length)finish();R.q=G.q;R.v=-1;R.S=G;const B=hooks.build[G.k]||build[G.k];R.Q=(B?B(G):[]).filter(Boolean);R.at=clock_t,R.ms=performance.now();if(R.Q.length)sfx.gong();after()}
 const lazy=(kind,t)=>{let D=null;const get=()=>D||(D=cardDlg(kind,t)||{t:'',o:[{n:'繼續',d:'',c:STEEL,f(){}}],auto(){}});return{get t(){return get().t},get o(){return get().o},auto(){get().auto()}}};
 const build={
   pick:G=>{const k=rewardOf(G.n);return[k&&lazy(k),...Array(G.x|0).fill(0).map(()=>lazy([45,45,10],'精英獎勵'))]},
@@ -222,7 +222,7 @@ function drawDlg(){const D=R.Q[0],big=D.o.filter(o=>!o.small),sm=D.o.filter(o=>o
 /* 火步的火焰 */
 if(V3&&V3.raw){const P=[];let G1,M1;const r0=V3.render;V3.render=function(L,cm,dt){const S=V3.raw.scene,Z=on()?R.z:[];if(S&&Z.length>P.length&&P.length<18){G1=G1||new THREE.ConeGeometry(.3,.75,5);M1=M1||new THREE.MeshBasicMaterial({color:'#ff8a2a',fog:false});while(P.length<Math.min(18,Z.length)){const m=new THREE.Mesh(G1,M1);S.add(m);P.push(m)}}
   P.forEach((m,i)=>{const z=Z[i];m.visible=!!z;if(z){const k=Math.min(1,z.t*2)*(.85+.25*Math.sin(clock_t*17+i*2));m.position.set(z.x,.36*k,z.y);m.scale.set(1,k,1)}});return r0(L,cm,dt)}}
-return{on,CARD,IDS,SCH,RAR,ODDS,rewardOf,hooks,offer,open,close,go,choose,finish,gainCard,cardDlg,cardOpt,lazy,upable,count,lv,lvOf,maxLv,scale,area,one,chip,wrapT,showing,get R(){return R},
+return{on,build,CARD,IDS,SCH,RAR,ODDS,rewardOf,hooks,offer,open,close,go,choose,finish,gainCard,cardDlg,cardOpt,lazy,upable,count,lv,lvOf,maxLv,scale,area,one,chip,wrapT,showing,get R(){return R},
   /* 給測試用 */
   t:{hitFoe:(...a)=>hitFoe(...a),power:f=>power(f),spend:(f,c)=>spend(f,c),rollGo:(x,y)=>rollGo(x,y),push:(f,a,v)=>shove(f,a,v),burning,phase:k=>phase(k),okRn,okG}}})();
 window.towerRun=RUN;
