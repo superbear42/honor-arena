@@ -283,37 +283,7 @@ function emotePose(n,t,shield){const S=Math.sin,e=Math.min(1,t*4),P={g:[.36,.95,
 const A=new T.Vector3(),B=new T.Vector3(),M=new T.Vector3(),N=new T.Vector3(),el=new T.Euler(),qa=new T.Quaternion();
 function ik(S,Hn,a,b,pole,out){A.subVectors(Hn,S);let D=A.length();const mx=(a+b)*.995;if(D>mx){Hn.copy(S).addScaledVector(A,mx/D);D=mx}A.normalize();const k=(a*a-b*b+D*D)/(2*D),h=Math.sqrt(Math.max(0,a*a-k*k));M.copy(pole).addScaledVector(A,-pole.dot(A)).normalize();out.copy(S).addScaledVector(A,k).addScaledVector(M,h)}
 const lerpV=(v,a,k)=>{v.x+=(a[0]-v.x)*k;v.y+=(a[1]-v.y)*k;v.z+=(-a[2]-v.z)*k};
-function animate(o,a,dt){const{x,y,f,st,ad,t,dur}=a;let sp=0,fw=0,rt_=0;
-  if(o.px!==null&&dt>0){const dx=x-o.px,dy=y-o.py;sp=Math.hypot(dx,dy)/dt;if(sp>9)sp=0;fw=(dx*Math.cos(f)+dy*Math.sin(f))/dt;rt_=(-dx*Math.sin(f)+dy*Math.cos(f))/dt}
-  o.px=x;o.py=y;o.sp+=(sp-o.sp)*Math.min(1,dt*10);const run=(st==='ready'&&o.sp>3.6);o.ph+=dt*Math.min(o.sp,5)*3.1;
-  const P=pose(run?'run':st,ad,t,dur||1,a.mir,!!o.shield,o.wid),k=Math.min(1,dt*P.k);lerpV(o.g,P.g,k);lerpV(o.d,P.d,k);lerpV(o.sg,P.sg,k);o.lean+=(P.lean-o.lean)*Math.min(1,dt*12);o.tw+=(P.tw-o.tw)*Math.min(1,dt*14);o.cr+=(P.cr-o.cr)*Math.min(1,dt*10);o.free+=((P.free||0)-o.free)*Math.min(1,dt*12);o.sit=(o.sit||0)+((P.sit||0)-(o.sit||0))*Math.min(1,dt*7);o.sway=(o.sway||0)+((P.sway||0)-(o.sway||0))*Math.min(1,dt*20);o.hdp=(o.hdp||0)+((P.hd||0)-(o.hdp||0))*Math.min(1,dt*12);o.hrl=(o.hrl||0)+((P.hr||0)-(o.hrl||0))*Math.min(1,dt*12);
-  const bob=o.sp>.4?Math.abs(Math.sin(o.ph))*.035:Math.sin(clock_t*2.2+x)*.008,dead=st==='dead';o.fall+=((dead?1:0)-o.fall)*Math.min(1,dt*(dead?5:8));
-  o.root.position.set(x,0,y);o.root.position.y=(P.hop||0)+(a.lf>0?1.5*Math.sin(Math.min(1,a.lf/.7)*3.14):0);o.root.rotation.set(0,-f-Math.PI/2+(st==='spinning'?-t*26:st==='skill'&&P.spin?-t*(P.spin>1?P.spin:ad==='swp'?11:15):0),0);const kneel=dead&&a.knee,drop=(kneel?.42:0)*o.fall+o.cr+.55*o.sit+.4*(o.lm||0);
-  if(dead&&!a.knee){o.root.rotation.order='YXZ';o.root.rotation.x=o.fall*1.45;o.root.position.y=.12*o.fall}
-  if(st==='roll'){const q=clamp(t/(dur*.86),0,1),th=-6.283*(q*q*(3-2*q)),h=.5;o.root.rotation.order='YXZ';o.root.rotation.x=th;const s=h*Math.sin(-th),c=h*Math.cos(th);o.root.position.set(x-Math.cos(f)*s,h-c-.16*Math.sin(q*3.14),y-Math.sin(f)*s);o.rl=1}else if(o.rl&&!dead){o.rl=0;o.root.rotation.x=0}
-  const lame=!!(o.cut>0&&o.cut&24)&&!dead;o.lm=(o.lm||0)+((lame?1:0)-(o.lm||0))*Math.min(1,dt*7);
-  const lean=o.lean+(kneel?.45*o.fall:0);o.up.position.set(o.sway,bob-drop,0);
-  // 以腰為軸前傾、扭轉
-  el.set(-lean,-o.tw,o.rol=(o.rol||0)+((P.rl||0)-(o.rol||0))*Math.min(1,dt*12),'YXZ');qa.setFromEuler(el);o.up.quaternion.copy(qa);B.set(0,.95,0);A.copy(B).applyQuaternion(qa);o.up.position.add(B).sub(A);
-  o.hd.rotation.set(lean*.6-o.hdp,o.tw*.7+(a.look||0),o.hrl);
-  const sh=(i,v)=>{v.set(i?-.25:.25,1.42,0).applyQuaternion(qa).add(o.up.position);return v};
-  const d=N.copy(o.d).normalize(),gp=new T.Vector3(o.g.x,o.g.y-drop+bob,o.g.z),h0=gp.clone(),sgp=new T.Vector3(o.sg.x,o.sg.y-drop+bob,o.sg.z),h1=o.shield?sgp:gp.clone().addScaledVector(d,o.hold).lerp(sgp,o.free);if(o.off){h1.set(-gp.x-.04,gp.y-.02,gp.z+.03);if(o.free>.3)h1.lerp(sgp,o.free)}if(o.sit>.02){gp.y+=.45*o.sit;h0.y+=.45*o.sit;h1.y+=.45*o.sit}
-  const S=new T.Vector3(),E=new T.Vector3(),pole=new T.Vector3(),ct=o.cut>0?o.cut:0;if(ct&2&&o.wid!=='non')h1.copy(gp);
-  for(let i=0;i<2;i++){let hi=i?h1:h0;sh(i,S);pole.set(i?-.8:.8,-.7,.35);ik(S,hi,.31,.31,pole,E);if(ct&(i?4:2)){hi.set(S.x+(i?-.1:.1),S.y-.5,S.z-.05);ik(S,hi,.31,.31,pole,E);E.lerp(S,.25);o.cap[i?'r':'l'].position.copy(E)}span(o.ua[i],S,E);span(o.fa[i],E,hi);o.hand[i].position.copy(hi)}if(ct&1)o.cap.h.position.set(0,1.5,0).applyQuaternion(o.up.quaternion).add(o.up.position);
-  o.wp.position.copy(h0);qa.setFromUnitVectors(UP,d);o.wp.quaternion.copy(qa);
-  o.wp.visible=!(ct&2)&&!(P.gone);if(o.wid==='ton')o.wp.rotateY(1.57);
-  if(o.axe){M.set(P.tw||.01,0,-1).applyQuaternion(qa.clone().invert());o.wp.rotateY(Math.atan2(-(-1),0)-0+(st==='strike'||st==='wind'?(side(ad)*a.mir>=0?Math.PI:0):0))}
-  if(o.off){o.off.position.copy(h1);const V_=o.odv||(o.odv=new T.Vector3(0,1,0));if(P.od)lerpV(V_,P.od,k);else V_.set(-d.x,d.y,d.z);M.copy(V_).normalize();if(o.str){el.set(P.up?0:.4,0,P.tilt||.12);o.off.quaternion.setFromEuler(el);for(let i=0;i<2;i++){const z=i?-1:1;S.set(0,z*.72,.17).applyQuaternion(o.off.quaternion).add(h1);o.str[i].visible=!(ct&4);if(P.draw)E.copy(h0);else E.set(0,0,.17).applyQuaternion(o.off.quaternion).add(h1);span(o.str[i],S,E)}}else{qa.setFromUnitVectors(UP,M);o.off.quaternion.copy(qa)}}
-  if(o.shield){o.shield.position.copy(h1).add(new T.Vector3(0,0,-.07));o.shield.rotation.set(0,-(h1.x)*.9,0)}
-  // 腿
-  const hp=.86-drop+bob;o.lg=(o.lg||0)+((P.lg||0)-(o.lg||0))*Math.min(1,dt*(st==='strike'?26:9));{const z=st==='wind'||st==='strike'?1.2:1;o.big=(o.big||1)+(z-(o.big||1))*Math.min(1,dt*10);o.wp.scale.setScalar(o.big)}const mv=Math.min(1,o.sp/2),stp=(run?.34:.24)*mv,df=o.sp>.2?fw/o.sp:0,dr=o.sp>.2?rt_/o.sp:0;
-  for(let i=0;i<2;i++){const s=i?-1:1,ph=o.ph+(i?Math.PI:0),sw=Math.sin(ph)*stp,lift=Math.max(0,Math.cos(ph))*.14*mv;S.set(s*.11,hp,0);const kf=kneel?o.fall:0,F=L(s*(.15+.03*(1-mv)+.13*o.sit)+sw*dr+(P.step?.05*P.step:0),.09+lift+(P.step&&P.step*s>0?.1*Math.abs(P.step):0),(i?.1:-.1)*(1-mv)*(1.4-1.4*o.sit)+sw*df+(i?1:-1)*o.lg*(1-.5*mv)-(i?0:.35)*kf+.42*o.sit);pole.set(s*(.15+.9*o.sit),.5*o.sit,-1);ik(S,F,.43,.42,pole,E);if(ct&(i?16:8)){E.lerp(S,.3);o.cap[i?'tr':'tl'].position.copy(E)}span(o.th[i],S,E);span(o.sh[i],E,F);o.foot[i].position.copy(F).add(new T.Vector3(0,-.04,-.05))}
-  if(a.arm)for(const q in o.gear)o.gear[q].visible=a.arm[q]>0;
-  {const ex=a.ex||(dead?'dead':st==='hit'||st==='stag'?'pain':st==='strike'||st==='roar'||st==='charge'||st==='spinning'||st==='skill'?'shout':st==='wind'||st==='block'||a.rage?'angry':st==='fear'||a.tired?'scared':st==='emote'?({taunt:'smug',cheer:'happy',laugh:'laugh',clap:'happy',dance:'happy',point:'shout',sit:'calm',bow:'dead'})[ad]:'calm');setFace(o,ex,dt);
-    if(o.slit){const c=ex==='angry'||ex==='shout'?1.5:ex==='pain'||ex==='dead'?.25:ex==='happy'||ex==='laugh'?.6:1;for(const q of o.slit){q.scale.y=o.bl<0?.1:c;q.visible=!dead}}}
-  if(st!==o.lst){if(st==='wind'&&a.id!=='me'&&!a.gh&&o.wid!=='non'){o.glT=.1}o.lst=st}if(o.glT>0&&(o.glT-=dt)<=0&&st==='wind'){o.root.updateMatrixWorld();const c=o.wp.localToWorld(new T.Vector3(0,o.len*.9,0));star3({x:c.x,u:c.y,y:c.z},a.boss?1.1:.8,.24)}
-  if((st==='strike'||st==='wind'&&t<.26&&ad!=='T'||st==='spinning'||st==='skill'&&!NOTR.has(ad)&&!(ad==='iai'&&t<.2)&&!(ad==='leap'&&t<.4)&&!(ad==='quake'&&t<.4))&&ad!=='S'&&o.wid!=='non'&&!(o.wp.visible===false)&&!(ad==='T'&&RNG.has(o.wid))&&o.wid!=='fst'){o.root.updateMatrixWorld();const b=o.wp.localToWorld(new T.Vector3(0,o.len*.36,0)),c=o.wp.localToWorld(new T.Vector3(0,o.len,0));trail(o,b,c,a.hv?2:a.foe)}
-}
+/*MOTION*/
 const NOTR=new Set(['coun','bash','wall','step','rage','guar','net','rain','back','burst','pier','fan','hook','hurl','bang','hund','eye','holy','bers','smok','heal','dule','houn','inst']),RNG=new Set(['bow','xbw','knf','kus']);
 function trail(o,b,c,foe){let t=o.tr;if(!t||t.done){const n=14,ge=new T.BufferGeometry();ge.setAttribute('position',new T.BufferAttribute(new Float32Array(n*6),3));const ix=[];for(let i=0;i<n-1;i++)ix.push(i*2,i*2+1,i*2+2,i*2+1,i*2+3,i*2+2);ge.setIndex(ix);
     t=o.tr={pts:[],m:new T.Mesh(ge,new T.MeshBasicMaterial({color:foe===2?'#c060ff':foe?'#ffb04a':'#ffffff',side:T.DoubleSide,transparent:true,opacity:.6})),n};t.m.frustumCulled=false;scene3.add(t.m);trails.push(t)}
