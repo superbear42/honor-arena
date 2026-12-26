@@ -59,6 +59,7 @@ npm test
 | `node tests/classes.js` | 職業天賦、技能、絕技 |
 | `npm run test:net` | 三人連線：闖關、三人混戰、大混戰 |
 | `npm run test:env` | 三人連線的場景互動 |
+| `node tests/tower.js solo`、`boss`、`net` | 爬塔：單人五十層、BOSS 階段、三人連線 |
 | `node tests/stealth.js pvp` | 忍者隱身 |
 | `node tests/duel-net.js` | 玩家互打；後面加 `old` 測版本不同的提示 |
 
@@ -96,6 +97,7 @@ git push -u origin my-feature
 | `gear.js`、`arsenal.js`、`classes.js` | 武器、技能、護甲、職業 |
 | `maps.js`、`env.js` | 地圖、場景互動與機關 |
 | `view3.js`、`classes-view.js`、`duel-view.js` | 3D 模型、姿勢、特效 |
+| `art-core.js`、`art-people.js`、`art-things.js`、`art-scene.js` | 三渲二美術：共用工具、人物、武器與野獸、場景 |
 | `hud.js`、`ui.js`、`ui.css` | 鏡頭、戰鬥介面、選單、大廳 |
 | `audio.js`、`glue.js` | 音樂音效、接到遊戲事件 |
 | `net.js` | 三人連線 |
