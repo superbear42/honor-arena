@@ -64,13 +64,13 @@
 ## 5. 改程式要知道的事
 
 - 全部 JS 會併成一支 script，**全域名稱不能重複**。
-- `env.js`、`brk.js`、`sandbox.js`、`lockon.js` 和五個 `tower-*.js` 用「包住前面函式」的方式接上，**載入順序不能動**：`net.js`、`env.js`、`brk.js`、`sandbox.js`、`lockon.js`、`tower-run.js`、`tower-path.js`、`tower-meta.js`、`tower-arms.js`、`tower-scene.js`、`ui.js`。新增檔案時，`main.html` 和 `build.py`（有兩份檔名清單）都要加。
+- `env.js`、`brk.js`、`sandbox.js`、`lockon.js` 和六個 `tower-*.js` 用「包住前面函式」的方式接上，**載入順序不能動**：`net.js`、`env.js`、`brk.js`、`sandbox.js`、`lockon.js`、`tower-run.js`、`tower-path.js`、`tower-meta.js`、`tower-arms.js`、`tower-scene.js`、`tower-boss.js`、`ui.js`。新增檔案時，`main.html` 和 `build.py`（有兩份檔名清單）都要加。
 - **誰負責計算：** 敵人由牠鎖定的玩家的電腦算；玩家互打由被打的人判定；箭由射的人判定；物品、波次、地圖由房主管；場景事件每台各算自己負責的人。
 - `net.js` 的 `okState` 和 `core.js` 的 `readCoop` 會過濾收到的欄位與範圍。加職業、武器、模式、數值上限時要一起放行。
 - 大廳現在是 `coop.box=1` 的特別場次，不是獨立畫面。判斷「正式開打了沒」用 `duel.coop&&!duel.coop.box`。
 - `window.duel` 是測試用的入口，可以在瀏覽器主控台直接操作。
 - 爬塔在 `core.js`：`TTOP`、`TFLOOR`、`TBOSS`、`towerUp`、`towerRest`、`towerGrow`、`towerIntro`、`towerList`。
-- 爬塔的獎勵、路線、局外成長、神兵、樓層場面在 `tower-run.js`、`tower-path.js`、`tower-meta.js`、`tower-arms.js`、`tower-scene.js`，設計和數值見 `tower-design.md`。進度存在瀏覽器的 `honor-tower`。結算按鈕呼叫 `ui.js` 的 `act('again')`、`act('lobby')`，改名要一起改。
+- 爬塔的獎勵、路線、局外成長、神兵、樓層場面、BOSS 招式在 `tower-run.js`、`tower-path.js`、`tower-meta.js`、`tower-arms.js`、`tower-scene.js`、`tower-boss.js`，設計和數值見 `tower-design.md`。進度存在瀏覽器的 `honor-tower`。結算按鈕呼叫 `ui.js` 的 `act('again')`、`act('lobby')`，改名要一起改。
 
 ## 6. 還沒做完的
 
