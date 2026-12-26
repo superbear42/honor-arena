@@ -21,12 +21,12 @@ const PAL={'#bd3530':['#bd3530','#3b4f8f','#46424f','#3f6e4c'],'#47589a':['#4758
   '#2c55a8':['#2c55a8','#9a2f36','#3c7050','#5b4180'],'#d02a2a':['#d02a2a','#e8dcc0','#e0a02a','#d02a2a'],
   '#4f8560':['#4f8560','#7a4a3a','#5a6284','#6a6248'],'#df7a2e':['#df7a2e','#d8b45a','#4a3a38','#a8432a'],'#b24c22':['#b24c22','#b08a3a','#2e2428','#7a2c1c']};
 const vc=c=>PAL[c]?PAL[c][VAR]:c;
-const box=(w,h,d,c,t)=>new T.Mesh(new T.BoxGeometry(w,h,d),mat(vc(c),t));
-const cyl=(a,b,h,c,t,n=8)=>new T.Mesh(new T.CylinderGeometry(a,b,h,n),mat(vc(c),t));
-const ball=(r,c,t,n=8)=>new T.Mesh(new T.SphereGeometry(r,n,Math.max(4,n*.7|0)),mat(vc(c),t));
+let box=(w,h,d,c,t)=>new T.Mesh(new T.BoxGeometry(w,h,d),mat(vc(c),t));
+let cyl=(a,b,h,c,t,n=8)=>new T.Mesh(new T.CylinderGeometry(a,b,h,n),mat(vc(c),t));
+let ball=(r,c,t,n=8)=>new T.Mesh(new T.SphereGeometry(r,n,Math.max(4,n*.7|0)),mat(vc(c),t));
 const at=(m,r,u,f,rx=0,ry=0,rz=0)=>{m.position.copy(L(r,u,f));m.rotation.set(rx,ry,rz);return m};
 const grp=(...m)=>{const o=new T.Group();m.forEach(x=>o.add(x));return o};
-const bone=(a,b,c,t)=>{const m=cyl(a,b,1,c,t,7);return m};      // 長度 1，之後拉到兩點之間
+let bone=(a,b,c,t)=>{const m=cyl(a,b,1,c,t,7);return m};      // 長度 1，之後拉到兩點之間
 const UP=new T.Vector3(0,1,0),tv=new T.Vector3();
 function span(m,a,b){tv.subVectors(b,a);const l=tv.length()||.01;m.position.addVectors(a,b).multiplyScalar(.5);m.scale.set(1,l,1);m.quaternion.setFromUnitVectors(UP,tv.divideScalar(l))}
 function face(skin,hair,iris,o){const F={eye:[],brow:[],mouth:null};o.face=F;const q=grp(at(ball(.135,skin),0,0,0),at(ball(.143,hair),0,.032,-.032),at(box(.035,.05,.04,skin),0,-.012,.135));
@@ -383,7 +383,7 @@ function render(list,cm,dt){if(!init())return false;if(theme!==bgk){setTheme(bgk
   stepFx(dt,cm);items(cm.items||[],dt);projs(cm.proj||[]);stepTmp(dt);
   stepTrails(dt);stepDeb(dt);{const c=props.crowd,M4=new T.Matrix4(),ex=cm.hype||0;c.d.forEach((q,i)=>{const j=Math.max(0,Math.sin(clock_t*(4+q.v*3)+q.ph))*(.05+.34*ex*q.v);M4.setPosition(q.x,q.y+1.5+j,q.z);c.h.setMatrixAt(i,M4);M4.setPosition(q.x,q.y+.98+j,q.z);c.b.setMatrixAt(i,M4)});c.h.instanceMatrix.needsUpdate=c.b.instanceMatrix.needsUpdate=true}if(props.fires)for(const q of props.fires)q.scale.set(1,.85+.25*Math.sin(clock_t*17+q.id),1);
   const sk=(cm.sk||0)*.012;cam.position.set(cm.x+rnd(-sk,sk),cm.h+rnd(-sk,sk),cm.y+rnd(-sk,sk));cam.lookAt(cm.tx,cm.th,cm.ty);cam.rotateZ(rnd(-sk,sk)*.3);const U=post.material.uniforms;hurt+=((cm.hurt||0)-hurt)*Math.min(1,dt*10);grey+=((cm.grey||0)-grey)*Math.min(1,dt*3);U.hurt.value=hurt;U.grey.value=grey;cam.updateMatrixWorld();if(cm.fov!==cam.fov){cam.fov=cm.fov;cam.updateProjectionMatrix()}
-  R.setRenderTarget(rt);R.render(scene3,cam);R.setRenderTarget(null);R.render(post.sc,post.cam);return true}
+  R.setRenderTarget(rt);R.render(scene3,cam);present();return true}
 const white=new T.MeshBasicMaterial({color:'#ffe680'});
 /* 自己隱身時看自己是半透明的；別人的畫面完全不畫 */
 const ghm=new Map(),ghMat=m=>{let q=ghm.get(m);if(!q){q=m.clone();q.transparent=true;q.opacity=.32;q.depthWrite=false;ghm.set(m,q)}return q};
@@ -411,4 +411,5 @@ const its=new Map();function items(L,dt){const c=clock_t;for(const i of L){let m
 function clear(){for(const o of rigs.values()){free(o.root);scene3.remove(o.root)}rigs.clear();if(!ok)return;for(const q of tmp)scene3.remove(q.m);tmp.length=0;for(const q of deb)scene3.remove(q.w);deb.length=0}
 /*VIEW2*/
 /*VIEW3*/
-return{...XFX,get raw(){return{scene:scene3}},get info(){return R.info.render},has:id=>rigs.has(id),shadow(n){if(!ok)return;R.shadowMap.enabled=n>0;sun.castShadow=n>0;if(n){sun.shadow.mapSize.set(n,n);if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}},render,project,dropGear,sever,clear,init,resize,spark,blood,dust,shock,star3,smoke,chain,net,rain,slash}})();
+/*ART*/
+return{...XFX,get raw(){return{scene:scene3}},get info(){return R.info.render},get mem(){return R.info.memory},has:id=>rigs.has(id),shadow(n){if(!ok)return;shadowQ(n)},render,project,dropGear,sever,clear,init,resize,spark,blood,dust,shock,star3,smoke,chain,net,rain,slash}})();

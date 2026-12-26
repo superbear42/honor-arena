@@ -12,7 +12,7 @@ const CLS={
 const CKEY=Object.keys(CLS),cls=k=>Net.state.char===k,CSK=new Set(CKEY.map(k=>CLS[k].sk));
 for(const k of CKEY)CW[k]=CLS[k].w;
 /* 傷害加成：天賦與絕技一起算 */
-function power(f){let m=1;if(cls('v'))m*=1+.35*(1-p.hp/p.max);if(cls('h')&&f.an)m*=1.3;if(p.du&&p.du.t>0&&p.du.id===f.id)m*=1.35;if(wp.id==='fst')m*=1+.04*Math.min(10,p.hc||0);return m}
+function power(f){let m=1;if(cls('v'))m*=1+.35*(1-p.hp/p.max);if(cls('h')&&f.an)m*=1.3;if(p.du&&p.du.t>0&&p.du.id===f.id)m*=1.35;if(wp.id==='fst')m*=1+.04*Math.min(10,p.hc||0);if(coop.md===4)m*=1+.08*towerTier(coop.wave);return m}
 /* 打中之後：吸血、連擊數 */
 function landed(dm){if(p.ls>0)p.hp=Math.min(p.max,p.hp+dm*.25);p.hc=clock-(p.hcT||-9)<2?(p.hc||0)+1:1;p.hcT=clock}
 function buffs(dt){for(const k of['eye','holy','ls','hid','load'])p[k]=Math.max(0,(p[k]||0)-dt);if(p.du&&(p.du.t-=dt)<=0)p.du=null;

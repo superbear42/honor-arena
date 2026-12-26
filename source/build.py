@@ -12,5 +12,6 @@ if os.path.exists(H+'cubic-full.ttf'):
 for k,f in (('AUDIO','audio.js'),('AUDIOGLUE','glue.js'),('CSS','ui.css'),('VIEW','view3.js'),('VIEW2','classes-view.js'),('VIEW3','duel-view.js'),('GEAR','gear.js'),('MAPS','maps.js'),('ARSENAL','arsenal.js'),('ARSENAL2','classes.js'),('DUEL','duel.js'),('CORE','core.js'),('BEAST','beast.js'),('HUD','hud.js'),('NET','net.js'),('ENV','env.js'),('UI','ui.js')):t=t.replace(f'/*{k}*/',rd(f))
 im={'bg_'+k:'data:image/png;base64,'+base64.b64encode(open(H+f'bg/bg_{k}.png','rb').read()).decode() for k in 'skv'}
 safe=lambda s:s.replace('</script','<\\/script')
+t=t.replace('/*ART*/','\n'.join(rd(f) for f in ['art-core.js', 'art-people.js', 'art-things.js', 'art-scene.js']))
 for k,v in (('FONT','data:font/woff2;base64,'+base64.b64encode(open(H+'cubic.woff2','rb').read()).decode()),('IMGS',json.dumps(im)),('PEERJS',safe(rd('peerjs.min.js'))),('THREE',safe(rd('three.min.js')))):t=t.replace(f'/*{k}*/',v)
 open(H+'index.html','w',encoding='utf8').write(t);print('index.html',len(t.encode()))
