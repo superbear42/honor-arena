@@ -118,6 +118,7 @@ git push -u origin my-feature
 | `scene-night.js` | 六張地圖的夜景、裝飾、粒子（只管外觀，接在 `art-scene.js` 後面） |
 | `lockon.js` | 沒鎖定時的三種面向方式 |
 | `motion.js` | 人形角色的動作和骨骼（只管外觀，由 `build.py` 插進 `view3.js`） |
+| `motion2.js` | 野獸的動作和十二種絕技的姿勢（只管外觀，要在 `motion.js` 後面） |
 | `tower-run.js`、`tower-path.js`、`tower-meta.js`、`tower-arms.js`、`tower-scene.js`、`tower-boss.js` | 爬塔的獎勵、路線、局外成長、神兵、樓層場面、BOSS 招式（設計見 `tower-design.md`） |
 | `net.js` | 三人連線 |
 
