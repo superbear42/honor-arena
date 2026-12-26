@@ -66,6 +66,9 @@ npm test
 | `node tests/lobby.js 1` | 大廳、沙盒、鎖定方式（`0` 測闖關） |
 | `node tests/env-rules.js` | 場景互動逐項規則，印出數值，自己看 |
 | `node tests/tower.js solo`、`boss`、`net` | 爬塔：單人五十層、BOSS 階段、三人連線 |
+| `node tests/tower-run.js cards`、`flow`、`net`、`drop` | 爬塔獎勵：每張卡、單人節奏、三人同步、發呆和斷線 |
+| `node tests/tower-path.js solo`、`net` | 爬塔路線、商店、事件、精英 |
+| `node tests/tower-meta.js solo`、`net` | 爬塔塔印、開局方式、結算 |
 | `node tests/stealth.js pvp` | 忍者隱身 |
 | `node tests/duel-net.js` | 玩家互打；後面加 `old` 測版本不同的提示 |
 
@@ -108,6 +111,7 @@ git push -u origin my-feature
 | `audio.js`、`glue.js` | 音樂音效、接到遊戲事件 |
 | `sandbox.js` | 大廳的自由沙盒、木人、陪練 |
 | `lockon.js` | 沒鎖定時的三種面向方式 |
+| `tower-run.js`、`tower-path.js`、`tower-meta.js` | 爬塔的獎勵、路線、局外成長（設計見 `tower-design.md`） |
 | `net.js` | 三人連線 |
 
 ## 7. 容易踩到的地方
