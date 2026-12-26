@@ -10,7 +10,7 @@ const on=RUN.on,H=RUN.hooks,rm=()=>RUN.R,sc=()=>RUN.scale();
 const ARM={
   lei:{n:'聽雷',b:'kat',s:'p',c:'#8ad4ff',mx:3,d:'彈刀存一道雷，下一刀全部劈出去',w:'不彈刀就沒有雷',A:['連鎖','每道雷再跳一個人'],B:['驚蟄','存滿時彈刀，周圍一起落雷']},
   zsh:{n:'鎮山',b:'sns',s:'p',c:'#ffd75a',mx:4,d:'格擋存力，右鍵刺出時震飛前方',w:'挨一刀，力就散掉一半',A:['反震','彈刀直接存滿'],B:['鐵壁','存滿時，格擋不耗體力']},
-  yan:{n:'燕雙飛',b:'dul',s:'p',c:'#a8f0ff',mx:2,d:'閃過攻擊後，影子從背後跟著你砍',w:'影子只跟兩次',A:['群燕','影子跟四次'],B:['換位','閃過就繞到他背後']},
+  yan:{n:'燕雙飛',b:'dul',s:'d',c:'#a8f0ff',mx:2,d:'閃過攻擊後，影子從背後跟著你砍',w:'影子只跟兩次',A:['群燕','影子跟四次'],B:['換位','閃過就繞到他背後']},
   duan:{n:'斷嶽',b:'ham',s:'h',c:'#ffb04a',mx:3,d:'每砸中一下留一道裂縫，第三道全部炸開',w:'裂縫二十秒後消失',A:['餘震','每道裂縫炸兩次'],B:['借山','把人撞上東西也留裂縫']},
   long:{n:'龍膽',b:'spr',s:'h',c:'#ff8a5a',mx:0,d:'用槍尖刺中，傷害加六成，更快破勢',w:'貼太近會很鈍',A:['穿雲','槍尖貫穿後面一排人'],B:['回馬','閃步後第一槍必中槍尖']},
   xing:{n:'連星',b:'bow',s:'b',c:'#c9a0ff',mx:0,d:'箭在敵人身上留星，近身一砍全部引爆',w:'每人最多三顆星',A:['流星','帶星的人倒下，星飛給旁邊'],B:['星雨','留下第三顆星，其他帶星的人也中箭']},
@@ -133,8 +133,9 @@ function lock_(f){const L=[f,...foes(f,5).filter(o=>o!==f).sort((a,b)=>dist(a,f)
 {const a0=startAtk;startAtk=function(t){a0(t);if(tm('jie')&&p.state==='wind'&&clock-A.rt<.5)A.jw=1}}
 {const s0=set;set=function(f,s,d){const w=f===p&&s==='strike'&&p.state==='wind';const r=s0(f,s,d);if(w&&A.jw){A.jw=0;if(tm('jie')&&!p.shot){A.rt=clock;A.ds=.17;V3.dust(p.x,p.y,8,1.3);sfx.dodge()}}return r}}
 /* 彈刀、格擋、挨打 */
+function parry_(f){if(!act_())return;if(A.id==='lei'){if(A.n>=3&&wk('B')){A.n=0;zapSnd();for(const o of foes(p,4.2)){fx('l',o.x,o.y,o.x,o.y,ARM.lei.c);zap(o,14,26)}say('驚蟄！',ARM.lei.c,0,30)}else charge()}else if(A.id==='zsh')charge(wk('A')?4:1);else if(A.id==='gui'&&wk('B')&&A.mk.size)sheath(2)}
 {const h0=hitP;hitP=function(f){if(!act_())return h0(f);const pf=stat.perfect,tk=stat.taken,b=p.state==='block';h0(f);if(!alive())return;
-  if(stat.perfect>pf){if(A.id==='lei'){if(A.n>=3&&wk('B')){A.n=0;zapSnd();for(const o of foes(p,4.2)){fx('l',o.x,o.y,o.x,o.y,ARM.lei.c);zap(o,14,26)}say('驚蟄！',ARM.lei.c,0,30)}else charge()}else if(A.id==='zsh')charge(wk('A')?4:1);else if(A.id==='gui'&&wk('B')&&A.mk.size)sheath(2)}
+  if(stat.perfect>pf)parry_(f);
   else if(b&&!f.whiff&&stat.taken===tk&&A.id==='zsh'&&coop.inv<=0)charge()}}
 {const t0=take;take=function(v,a,by){if(act_()&&v>0){if(A.id==='bud'){A.n=0;if(wk('B'))v*=1.2}else if(A.id==='zsh')A.n>>=1}return t0(v,a,by)}}
 {const s0=spend;spend=function(f,c){if(f===p&&p.state==='block'&&act_('zsh')&&wk('B')&&A.n>=4)c=0;return s0(f,c)}}
@@ -156,7 +157,7 @@ function lock_(f){const L=[f,...foes(f,5).filter(o=>o!==f).sort((a,b)=>dist(a,f)
 if(V3&&V3.raw){const r0=V3.render;V3.render=function(L,cm,dt){for(const b of bolts){b.t-=dt;const v=Math.max(0,b.t*5);for(const m of b.G.children)m.material.opacity=v;if(b.t<=0){b.S.remove(b.G);b.g.dispose();for(const m of b.G.children)m.material.dispose()}}for(let i=bolts.length;i--;)if(bolts[i].t<=0)bolts.splice(i,1);
   if(on()&&cm&&cm.rings){for(const k of A.ck)cm.rings.push(['ck'+k.i,k.x,k.y,.55,ARM.duan.c]);if(act_()&&alive())cm.rings.push(['arm',p.x,p.y,.5+(cap()&&A.n>=cap()?.06*Math.sin(clock*12):0),cur().c]);for(const m of mates())if(m.ar&&m.ar.on&&m.st!=='dead'){const v=coop.mp.get(m.id);if(v)cm.rings.push(['arm'+m.id,v.x,v.y,.5,ARM[m.ar.id].c])}}
   return r0(L,cm,dt)}}
-return{ARM,AID,TMP,TID,LOCK,setArm,wake,addT,newDlg,wakeDlg,temperDlg,cap,blast,zap,fx,silver,active:act_,get A(){return A},
+return{parried:parry_,ARM,AID,TMP,TID,LOCK,setArm,wake,addT,newDlg,wakeDlg,temperDlg,cap,blast,zap,fx,silver,active:act_,get A(){return A},
   /* 給測試用 */
   t:{swing:()=>swing(),evaded:()=>evaded(),take:(...a)=>take(...a),clash:f=>clash(f),startAtk:t=>startAtk(t),set:(f,s,d)=>set(f,s,d),readCoop:(...a)=>readCoop(...a)}}})();
 window.towerArms=ARMS;

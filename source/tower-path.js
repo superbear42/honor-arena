@@ -4,7 +4,7 @@
 const PATH=(()=>{
 const on=RUN.on,H=RUN.hooks,rm=()=>RUN.R;
 const WAY={n:['普通','戰','#b8c4dc','照常打，10 銀兩'],e:['精英','強','#ff7a4a','有強敵，多一次獎勵'],r:['休息','息','#8fdc78','不打，回血或升級卡片'],s:['商店','商','#ffd75a','不打，花銀兩買東西'],v:['事件','？','#7fe0ff','不打，有得有失']};
-const quiet=t=>'rsv'.includes(t);
+H.rooms=['r','s','v'];const quiet=t=>'rsv'.includes(t)||H.rooms.includes(t);
 const gold=n=>{const R=rm();R.ag=Math.max(0,(R.ag|0)+n);if(n>0)say('銀兩 +'+n,GOLD,0,120)};
 const heal=k=>{if(alive())p.hp=Math.min(p.max,p.hp+p.max*k)},bleed=k=>{p.hp=Math.max(1,p.hp-p.max*k);sfx.hurt('kat','');coop.hurt=.8};
 const cost=()=>Object.keys(rm().cards).filter(id=>RUN.CARD[id].s==='c');
@@ -21,7 +21,7 @@ let mark='';
 /* ---------- 房主：決定下一步 ---------- */
 const tierOf=n=>towerTier(n);
 function ways(t){const R=rm(),m=t%10;if(R.zt!==tierOf(t)){R.zt=tierOf(t);R.nc=0}
-  if(m===0||m===1)return['n'];if(m===5)return['e'];if(m===9)return['n','r','s'];return m<8&&!R.nc?['n','e',pick(['r','s','v'])]:['n','e']}
+  if(m===0||m===1)return['n'];if(m===5)return['e'];if(m===9)return['n','r','s'];return m<8&&!R.nc?['n','e',pick(H.rooms)]:['n','e']}
 function votes(G){const R=rm(),N=G.o.map(()=>0),add=v=>{if(v>=0&&v<N.length)N[v]++};add(R.v);for(const m of mates())if(m.rn&&m.rn.q===G.q)add(m.rn.v);const mx=Math.max(...N);return mx?pick(N.map((v,i)=>v===mx?i:-1).filter(i=>i>=0)):0}
 function goWay(t){const R=rm();R.nx=t;if(!quiet(t)){RUN.go();return}
   R.nc=(R.nc||0)+1;R.nx='n';coop.wave++;RUN.open('room',{r:t,e:pick(H.evs?H.evs():[...EV.keys()])},t==='s'?45:30)}
@@ -36,7 +36,7 @@ H.begin=()=>{const R=rm();R.ag=40*towerTier(coop.wave+1);R.nx='n'};
 
 /* ---------- 每個人的選單 ---------- */
 H.build.path=G=>[{t:'第 '+(G.n+1)+' 層',o:G.o.filter(t=>WAY[t]).map((t,i)=>{const W_=WAY[t];return plain(W_[0],W_[3],W_[2],()=>{rm().v=i})}),auto(){}}];
-H.build.room=G=>{towerRecord(G.n);const R=rm();R.el=0;return[(G.r==='s'?shop:G.r==='v'?()=>event(G.e):rest)()]};
+H.build.room=G=>{towerRecord(G.n);const R=rm();R.el=0;return[(H.room&&H.room[G.r]?H.room[G.r]:G.r==='s'?shop:G.r==='v'?()=>event(G.e):rest)()]};
 const upDlg=()=>{const U=RUN.upable().sort(()=>Math.random()-.5).slice(0,3);return{t:'升到貳',o:U.map(id=>RUN.cardOpt(id)),auto(){this.o[0]&&this.o[0].f()}}};
 function rest(){const no=!RUN.upable().length;return{t:'休息',o:[plain('養傷','回復一半血量','#8fdc78',()=>{heal(.5);for(const k in p.inj)p.inj[k]=0}),plain('磨練',no?'沒有可以升級的卡':'選一張卡升到貳','#ffb03a',()=>{rm().Q.splice(1,0,upDlg())},{no})],auto(){this.o[0].f()}}}
 const PRICE=[20,35,60];
@@ -61,5 +61,5 @@ function event(i){const[t,d,o]=(EV[i]||EV[0])();return{t:t+'：'+d,o:[o,plain('�
 /* ---------- 畫面 ---------- */
 {const h0=hud;hud=function(){h0();if(!on()||scene!=='fight'||endT)return;const R=rm(),rows=Math.ceil(Object.keys(R.cards).length/8);text('銀兩 '+(R.ag|0),W-8,58+rows*17,GOLD,1,2);
   for(const f of coop.ents.values())if(f.af&&f.state!=='dead'){const q=at(f,f.hg);if(q.x>6&&q.x<W-6)text(AFX[f.af][0],q.x,clamp(q.y,40,H-60)-20,'#ff9a5a',1,1)}}}
-return{ways,votes,AFX,EV,WAY,shop,rest,event,toPath}})();
+return{gold,heal,bleed,drop,plain,ways,votes,AFX,EV,WAY,shop,rest,event,toPath}})();
 window.towerPath=PATH;
