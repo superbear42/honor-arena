@@ -6,10 +6,10 @@ t=rd('main.html')
 # 字體：從完整的 Cubic 11 挑出遊戲用到的字，再加上原本就有的常用字
 if os.path.exists(H+'cubic-full.ttf'):
     from fontTools import subset;from fontTools.ttLib import TTFont
-    use={ord(c) for f in ('main.html','gear.js','maps.js','env.js','brk.js','arsenal.js','classes.js','duel.js','core.js','beast.js','hud.js','net.js','sandbox.js','ui.js','tower-run.js','tower-path.js','tower-meta.js','tower-arms.js','tower-scene.js') for c in rd(f)};old=set(TTFont(H+'cubic.woff2').getBestCmap())
+    use={ord(c) for f in ('main.html','gear.js','maps.js','env.js','brk.js','arsenal.js','classes.js','duel.js','core.js','beast.js','hud.js','net.js','sandbox.js','ui.js','tower-run.js','tower-path.js','tower-meta.js','tower-arms.js','tower-scene.js','tower-boss.js') for c in rd(f)};old=set(TTFont(H+'cubic.woff2').getBestCmap())
     if (use-old)&set(TTFont(H+'cubic-full.ttf').getBestCmap()):
         o=subset.Options();o.flavor='woff2';f=subset.load_font(H+'cubic-full.ttf',o);s=subset.Subsetter(o);s.populate(unicodes=use|old);s.subset(f);subset.save_font(f,H+'cubic.woff2',o);print('font updated')
-for k,f in (('AUDIO','audio.js'),('AUDIOGLUE','glue.js'),('CSS','ui.css'),('VIEW','view3.js'),('VIEW2','classes-view.js'),('VIEW3','duel-view.js'),('GEAR','gear.js'),('MAPS','maps.js'),('ARSENAL','arsenal.js'),('ARSENAL2','classes.js'),('DUEL','duel.js'),('CORE','core.js'),('BEAST','beast.js'),('HUD','hud.js'),('NET','net.js'),('ENV','env.js'),('BRK','brk.js'),('SANDBOX','sandbox.js'),('LOCKON','lockon.js'),('TOWERRUN','tower-run.js'),('TOWERPATH','tower-path.js'),('TOWERMETA','tower-meta.js'),('TOWERARMS','tower-arms.js'),('TOWERSCENE','tower-scene.js'),('UI','ui.js')):t=t.replace(f'/*{k}*/',rd(f))
+for k,f in (('AUDIO','audio.js'),('AUDIOGLUE','glue.js'),('CSS','ui.css'),('VIEW','view3.js'),('VIEW2','classes-view.js'),('VIEW3','duel-view.js'),('GEAR','gear.js'),('MAPS','maps.js'),('ARSENAL','arsenal.js'),('ARSENAL2','classes.js'),('DUEL','duel.js'),('CORE','core.js'),('BEAST','beast.js'),('HUD','hud.js'),('NET','net.js'),('ENV','env.js'),('BRK','brk.js'),('SANDBOX','sandbox.js'),('LOCKON','lockon.js'),('TOWERRUN','tower-run.js'),('TOWERPATH','tower-path.js'),('TOWERMETA','tower-meta.js'),('TOWERARMS','tower-arms.js'),('TOWERSCENE','tower-scene.js'),('TOWERBOSS','tower-boss.js'),('UI','ui.js')):t=t.replace(f'/*{k}*/',rd(f))
 im={'bg_'+k:'data:image/png;base64,'+base64.b64encode(open(H+f'bg/bg_{k}.png','rb').read()).decode() for k in 'skv'}
 t=t.replace('/*MOTION*/',rd('motion.js'))
 safe=lambda s:s.replace('</script','<\\/script')

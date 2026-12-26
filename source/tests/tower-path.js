@@ -38,7 +38,7 @@ await pass();await stage('path');ok('第 1 層打完，三個人都拿 10 銀兩
 await jump(2);await pass();await stage('pick');await all(()=>towerRun.choose(0));await stage('path');
 const o=await all(()=>towerRun.R.S.o.join(''));ok('三台看到一樣的路',o[0]===o[1]&&o[1]===o[2]&&o[0].length===3,o);
 await a.evaluate(()=>towerRun.choose(1));await B.evaluate(()=>towerRun.choose(1));await c.evaluate(()=>towerRun.choose(0));for(const q of P)await W(q,()=>duel.coop.wave===3&&duel.coop.ph==='fight'&&duel.upFoes().some(f=>f.af),14000);
-const e=await all(()=>duel.upFoes().filter(f=>f.af).map(f=>f.id+f.nm+Math.round(f.max)).join());ok('兩票對一票：走精英，三台敵人一樣',e[0]&&e[0]===e[1]&&e[1]===e[2],e);
+const e=await all(()=>duel.upFoes().filter(f=>f.af).map(f=>f.id+f.nm+(f.max|0)).join());ok('兩票對一票：走精英，三台敵人一樣',e[0]&&e[0]===e[1]&&e[1]===e[2],e);
 await pass();await stage('pick');ok('精英多一次獎勵',(await all(()=>towerRun.R.Q[0].t)).every(x=>x==='精英獎勵'));ok('精英給 20 銀兩',(await all(()=>towerRun.R.ag)).every(x=>x>=20),await all(()=>towerRun.R.ag));await all(()=>towerRun.choose(0));await stage('arms');await all(()=>towerRun.choose(0));await stage('path');
 // 沒人投票：走普通
 await a.evaluate(()=>{duel.coop.t=3});for(const q of P)await W(q,()=>duel.coop.wave===4&&duel.coop.ph==='fight',15000);ok('沒人投票：時間到走普通',!(await a.evaluate(()=>duel.upFoes().some(f=>f.af))));

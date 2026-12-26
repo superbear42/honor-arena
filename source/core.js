@@ -54,7 +54,8 @@ const TBOSS={
   40:{list:'Bww',nm:'血斧狂王',K:'v',w:'axe',hp:1.15,sum:'ww',tip:'快倒下時會發狂，留一手翻滾',m:{wind:.88,combo:.3,cool:[.55,1.2]}},
   50:{list:'B',nm:'塔主 天下無雙',K:'s',w:'odc',hp:2.3,dm:1.2,arm:1.3,sum:'skn',chg:1,tip:'最後一層，旋風斬和衝撞都不能擋',m:{wind:.76,feint:.45,combo:.55,cool:[.45,1],def:.8,perf:.12,poise:40}}};
 const floorOf=id=>+(/^[et]\w*w(\d+)$/.exec(id)||[])[1]||coop.wave||1;
-const towerUp=n=>{const u=n-1;return{hp:1+u*.028,arm:1+u*.012,dm:1+u*.015,wind:1-u*.004}};
+/* 血量每區像鋸齒：剛打倒 BOSS 的前幾層喘口氣，越接近下一個 BOSS 越硬。第一區起伏較小 */
+const towerUp=n=>{const u=n-1;return{hp:(1+u*.028)*(1+.02*(u%10-4)*Math.min(1,u/10)),arm:1+u*.012,dm:1+u*.015,wind:1-u*.004}};
 /* 敵人的頭腦：第 1 層是新手，第 50 層是修羅，中間一層一層漸進 */
 const tdf=[];
 function towerDF(n){n=clamp(n|0||1,1,TTOP);if(tdf[n])return tdf[n];const L=(n-1)/(TTOP-1)*(DIFF.length-1),i=Math.min(DIFF.length-2,L|0),t=L-i,a=DIFF[i],b=DIFF[i+1],o={nm:'爬塔'};for(const k in a)if(typeof a[k]==='number')o[k]=a[k]+(b[k]-a[k])*t;o.atk=Math.round(o.atk);return tdf[n]=o}
