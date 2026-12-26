@@ -384,5 +384,6 @@ const its=new Map();function items(L,dt){const c=clock_t;for(const i of L){let m
 function clear(){for(const o of rigs.values()){free(o.root);scene3.remove(o.root)}rigs.clear();if(!ok)return;for(const q of tmp)scene3.remove(q.m);tmp.length=0;for(const q of deb)scene3.remove(q.w);deb.length=0}
 /*VIEW2*/
 /*VIEW3*/
+/*MOTION2*/
 /*ART*/
 return{...XFX,get raw(){return{scene:scene3}},get info(){return R.info.render},get mem(){return R.info.memory},has:id=>rigs.has(id),shadow(n){if(!ok)return;shadowQ(n)},render,project,dropGear,sever,clear,init,resize,spark,blood,dust,shock,star3,smoke,chain,net,rain,slash}})();

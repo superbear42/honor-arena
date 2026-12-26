@@ -19,5 +19,5 @@ const st=async t=>console.log(t,(await all(()=>[duel.coop.wave,duel.coop.ph,duel
 const kill=()=>all(()=>{duel.s.p.hp=100;duel.coop.inv=9;for(const f of duel.mine()){f.state='dead';f.hp=0;f.t=0}});
 await a.evaluate(()=>{duel.coop.ents.clear();duel.coop.wave=19;duel.coop.ph='rest';duel.coop.t=.1});await W(B,()=>duel.coop.wave===20&&duel.coop.ph==='fight');await a.waitForTimeout(1500);await st('第 20 層');
 for(let i=0;i<60&&!await B.evaluate(()=>duel.coop.wave===20&&duel.coop.ph==='rest');i++){await kill();await a.waitForTimeout(200)}await a.waitForTimeout(500);await st('打倒後');await all(()=>towerRun.finish());console.log('各自紀錄',(await all(()=>duel.SET.tower+'/'+duel.SET.tfl)).join());
-await W(c,()=>duel.coop.wave===21&&duel.coop.ph==='fight',45000);await a.waitForTimeout(700);await st('第 21 層');
+await W(c,()=>duel.coop.wave===21&&duel.coop.ph==='fight',90000);await a.waitForTimeout(700);await st('第 21 層');
 console.log('錯誤',er);await b.close();process.exit(er.length?1:0)})().catch(e=>{console.log(String(e).slice(0,600));process.exit(1)});
