@@ -71,6 +71,7 @@ npm test
 | `node tests/tower-path.js solo`、`net` | 爬塔路線、商店、事件、精英 |
 | `node tests/tower-meta.js solo`、`net` | 爬塔塔印、開局方式、結算 |
 | `node tests/tower-arms.js arms`、`flow`、`net` | 爬塔神兵、覺醒、淬鍊 |
+| `node tests/tower-scene.js unit`、`flow`、`net` | 爬塔場面、宿敵、人物、新流派 |
 | `node tests/stealth.js pvp` | 忍者隱身 |
 | `node tests/duel-net.js` | 玩家互打；後面加 `old` 測版本不同的提示 |
 
@@ -116,7 +117,7 @@ git push -u origin my-feature
 | `scene-night.js` | 六張地圖的夜景、裝飾、粒子（只管外觀，接在 `art-scene.js` 後面） |
 | `lockon.js` | 沒鎖定時的三種面向方式 |
 | `motion.js` | 人形角色的動作和骨骼（只管外觀，由 `build.py` 插進 `view3.js`） |
-| `tower-run.js`、`tower-path.js`、`tower-meta.js`、`tower-arms.js` | 爬塔的獎勵、路線、局外成長、神兵（設計見 `tower-design.md`） |
+| `tower-run.js`、`tower-path.js`、`tower-meta.js`、`tower-arms.js`、`tower-scene.js` | 爬塔的獎勵、路線、局外成長、神兵、樓層場面（設計見 `tower-design.md`） |
 | `net.js` | 三人連線 |
 
 ## 7. 容易踩到的地方
