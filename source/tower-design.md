@@ -187,3 +187,13 @@
 - Slay the Spire：[遺物](https://slay-the-spire.fandom.com/wiki/Relics)、[休息點](https://slaythespire.wiki.gg/wiki/Rest_Sites)、[二代路線規劃](https://bossdown.com/guides/slay-the-spire-2-map-pathing-guide/)、[二代合作](https://blast.tv/gaming/news/slay-the-spire-2-co-op-explained)
 - Dead Cells：[評測一](https://www.pcgamer.com/uk/dead-cells-review)、[評測二](https://techraptor.net/content/dead-cells-review)
 - 多人選獎勵：[Rogue Core 指南](https://games.gg/deep-rock-galactic-rogue-core/guides/deep-rock-galactic-rogue-core-negotiations-guide/)
+
+## 神兵、覺醒、淬鍊（tower-arms.js）
+
+- 神兵＝某一種武器＋一套專屬機制，不是新的武器種類。拿著那種武器才有效，換成地上的武器時失效，下一層開打會自己回到手上。
+- 節奏：3、13、23、33、43 層各一次。沒有神兵就三選一（一定有一把是手上那種武器）；有了就二選一覺醒；已覺醒可以換新的，30 層後可以拿第二種覺醒。打倒 BOSS 後三選一淬鍊，最多兩種。從高樓開始會補一次神兵。
+- 選單插在原本的獎勵和選路中間：包住 `RUN.hooks.next`，先把原本的階段收起來，`arms`、`forge` 階段結束後再交還。
+- 每人只算自己的神兵，對敵人的效果走 `RUN.one`、`poise`、`push`，會轉給負責那個敵人的電腦。封包 `me.ar` 只有編號、有沒有拿著、覺醒，給隊友看。
+- 神兵算一張同流派的卡（`hooks.extra`），所以會影響合體卡的條件和抽卡傾向。
+- 新增神兵：在 `ARM` 加一筆，機制寫在 `hitFoe`、`hitP`、`evaded` 等包裝裡；要用塔印解鎖就在 `LOCK` 加編號。
+- 測試：`node tests/tower-arms.js arms`、`flow`、`net`、`shot`。

@@ -60,7 +60,7 @@ const css=document.createElement('style');css.textContent=`
 const box=document.createElement('div');box.id='tw';document.body.append(box);let html='',tip='';
 const chips=C=>Object.keys(C).map(id=>{const K=RUN.CARD[id],S=RUN.SCH[K.s];return`<i style="background:${S[2]}"${C[id]>1?' class="u"':''} title="${K.n}${C[id]>1?'・貳':''}：${K.d}">${S[1]}</i>`}).join('')||'<span style="color:var(--steel)">沒拿到獎勵</span>';
 /* 主要流派：張數最多的那個，至少兩張 */
-const style=C=>{const s='pbfhe'.split('').map(s=>[s,RUN.count(s,C)]).sort((a,b)=>b[1]-a[1])[0];return s[1]>1?RUN.SCH[s[0]][0]+'流':'混搭'};
+const style=C=>{const s='pbfhe'.split('').map(s=>[s,RUN.count(s,C)]).sort((a,b)=>b[1]-a[1])[0];return(H.tagOf?H.tagOf(C):'')+(s[1]>1?RUN.SCH[s[0]][0]+'流':'混搭')};
 function page(){const c=coop,R=rm(),w=c.over==='win',rec=(w?TTOP:c.wave)>0&&(SET.tower|0)>(R.b0|0),me=[Net.peers.get(Net.me)?.name||'你',R.cards,[stat.kills,Math.round(stat.dmg),stat.perfect]],P=[me,...mates().map(m=>[m.name,m.rn?m.rn.c:{},m.s])],L=left().sort((a,b)=>a.c-b.c);
   return`<div class="b"><h2 style="color:${w?'var(--gold)':'#ff7a5a'}">${w?'登上塔頂':'倒在第 '+c.wave+' 層'}<small>最高過了 ${SET.tower|0} 層${rec?'　<span style="color:var(--gold)">新紀錄</span>':''}</small></h2>
 ${P.map(([n,C,s])=>`<div class="p"><b>${esc(n)}</b><span>${style(C)}　倒${s[0]}　彈${s[2]}</span><div class="k">${chips(C)}</div></div>`).join('')}

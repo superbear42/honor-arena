@@ -50,7 +50,7 @@ let R=fresh(),fx=0;
 const lv=id=>on()?R.cards[id]|0:0,mateRn=id=>{const s=Net.peers.get(id);return s&&s.g&&s.g.me&&s.g.me.rn};
 /* 某個人（'me' 或玩家編號）的卡片等級 */
 const lvOf=(who,id)=>!on()||!who?0:who==='me'||who===Net.me?R.cards[id]|0:(mateRn(who)?.c||{})[id]|0;
-const count=(s,C=R.cards)=>Object.keys(C).filter(id=>CARD[id].s===s).length;
+const count=(s,C=R.cards)=>Object.keys(C).filter(id=>CARD[id].s===s).length+(C===R.cards&&hooks.extra?hooks.extra(s):0);
 const scale=()=>towerUp(Math.max(1,coop.wave)).hp;                  // 效果傷害跟著樓層的敵人血量長
 function gainCard(id){if(!CARD[id])return;R.cards[id]=Math.min(maxLv(id),(R.cards[id]|0)+1);if(id==='qing'){p.ap=0}sendCoop()}
 const upable=()=>Object.keys(R.cards).filter(id=>R.cards[id]<maxLv(id));
