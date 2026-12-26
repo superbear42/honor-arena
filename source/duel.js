@@ -45,14 +45,14 @@ const ULTS={s:['eye','dule','azur'],k:['holy','tmop','bers'],v:['bers','tmop','h
 const kit=(k=Net.state.char||SET.char)=>{const q=(SET.lo||{})[k]||{},U=ULTS[k]||[CLS[k].sk];return{c:ARTS.includes(q.c)?q.c:'',v:U.includes(q.v)?q.v:U[0]}};
 const skOf=n=>n===2?kit().v:n===1&&kit().c||wp.sk[n],costOf=n=>free_()||n<2&&p.fr>0?0:n===2?3:1,cdOf=(id,n)=>Math.max(n===2?6:1.6,SK[id].cd*.3);
 /* 起手多久（秒）；沒列到的 0.28。反擊架式幾乎立刻，重招式本身動作就慢 */
-const CAST={coun:.05,guar:.06,disa:.05,brea:.06,leap:.12,quake:.14,rage:.16,bang:.14,line:.12,moon:.08,hurl:.14,rain:.16,back:.1,pier:.12,bash:.22,wall:.22,swp:.24,lift:.24,hook:.24,net:.26,drag:.08,laso:.2,gall:.18,pnce:.2,kick:.24,bann:.18,reap:.14,thro:.2,swee:.2,sand:.18,toss:.2};
+const CAST={coun:.05,guar:.06,disa:.05,brea:.06,leap:.3,quake:.32,rage:.16,bang:.32,line:.12,moon:.08,hurl:.14,rain:.16,back:.1,pier:.12,bash:.6,wall:.55,swp:.38,lift:.36,hook:.58,net:.58,drag:.16,laso:.5,gall:.28,pnce:.34,kick:.6,bann:.4,reap:.22,thro:.55,swee:.34,sand:.32,toss:.2,whirl:.55};
 const NOHIT=new Set(['coun','guar','disa','brea','rage','bann','rain','gall','net','laso','hook','sand','toss','burst','fan','pier','back','hurl','step',...CSK]);
 {const L=['leap','wall','quake','rage','whirl','mill','bang','line','bers','holy','kick','phal','drag','azur','jagu','tmop','bann'];ARMORED.length=0;ARMORED.push(...L)}
-function castGo(id,n){const S=SK[id],c=costOf(n);p.sp-=c;p.cs=c;p.cd[id]=cdOf(id,n);spend(p,S.st*.6);p.skid=id;p.n=0;p.pow=1;p.fast=false;p.feinted=false;p.adir='UR';p.landed=false;set(p,'cast',CAST[id]??.28);V3.star3({x:p.x+.3*Math.cos(p.f),u:1.75,y:p.y+.3*Math.sin(p.f)},n===2?1.1:.7,.22)}
+function castGo(id,n){const S=SK[id],c=costOf(n);p.sp-=c;p.cs=c;p.cd[id]=cdOf(id,n);spend(p,S.st*.6);p.skid=id;p.n=0;p.pow=1;p.fast=false;p.feinted=false;p.adir='UR';p.landed=false;set(p,'cast',CAST[id]??.38);V3.star3({x:p.x+.3*Math.cos(p.f),u:1.75,y:p.y+.3*Math.sin(p.f)},n===2?1.1:.7,.22)}
 function castStop(){if(p.state!=='cast')return;p.sp=Math.min(3,(p.sp||0)+(p.cs||0)*.5);p.cd[p.skid]=1;p.skid='';p.feinted=true;say('收招','#b2b6c4',0,132)}
 /* 敵人看到你起手：搶刺打斷、閃開，或先擺好架勢 */
 function readCast(f,D,a){const df=DF();if(p.state==='cast'){if(f.rkT===p.cd[p.skid]||f.state!=='ready'||f.vs||off(f,p)>1.1||D>4.2)return;f.rkT=p.cd[p.skid];if(!yes(df.see*.3+df.read*.55))return;
-    if(D<2.4+f.rr&&f.st>16&&!(f.cut&2)&&yes(.5)){attackE(f,'T',0,.42);return}if(!f.boss&&!(f.cut&24)&&D<3.4&&yes(.6)){evade(f,a);return}f.rk=1}
+    if(D<2.4+f.rr&&f.st>16&&!(f.cut&2)&&yes(.5)){attackE(f,'T',0,.42);return}if(!f.boss&&!(f.cut&24)&&D<3.4&&yes(UNB.has(p.skid)?.9:.6)){evade(f,a);return}if(!UNB.has(p.skid))f.rk=1}      // 不能擋的招只能閃
   else if(p.state!=='skill')f.rk=0}
 /* 繳械 */
 function dropW(w,x,y){if(!WPN[w]||w==='fst')return;if(Net.state.host)addItem('w',w,x,y);else Net.send({k:'drop',w,x:R2(x),y:R2(y)})}
@@ -74,10 +74,11 @@ function blindE(f){if(f.an&&f.boss)return;f.bd=2.6;f.see=0;f.hv=0;f.feintAt=0;if
 
 /* ---------- 每一步 ---------- */
 function duelTick(dt){const c=coop;for(const f of c.ents.values()){if(f.owner!==Net.me)continue;if(f.brk>0&&((f.brk-=dt)<=0||f.state!=='stag'))f.brk=0;f.bd=Math.max(0,(f.bd||0)-dt);if(f.po>0&&clock-(f.poT||0)>1.5)f.po=Math.max(0,f.po-dt*11)}
-  if(p.brk>0&&((p.brk-=dt)<=0||p.state!=='stag'))p.brk=0;p.noP=Math.max(0,(p.noP||0)-dt);p.fr=Math.max(0,(p.fr||0)-dt);if(p.po>0&&clock-(p.poT||0)>1.2)p.po=Math.max(0,p.po-dt*(p.state==='block'?9:17)*(cls('m')?1.4:1));if(c.ph==='fight'&&alive())p.sp=Math.min(3,(p.sp||0)+dt*.02);if(free_())p.sp=3}
+  if(p.brk>0&&((p.brk-=dt)<=0||p.state!=='stag')){p.brk=0;if(p.state!=='hit')p.shU=clock+.9}      // 破勢站起來有一小段不會再被連
+  p.noP=Math.max(0,(p.noP||0)-dt);p.fr=Math.max(0,(p.fr||0)-dt);if(p.po>0&&clock-(p.poT||0)>1.2)p.po=Math.max(0,p.po-dt*(p.state==='block'?9:17)*(cls('m')?1.4:1));if(c.ph==='fight'&&alive())p.sp=Math.min(3,(p.sp||0)+dt*.02);if(free_())p.sp=3}
 function duelEvent(id,q){const f=coop.ents.get(q.id);
   if(q.k==='po'){if(q.to===Net.me&&(coop.pvp||coop.ff)&&alive()&&!ghost())poise(p,num(q.v,0,60))}
   else if(q.k==='poi'){if(f&&f.owner===Net.me)poise(f,num(q.v,0,80))}
   else if(q.k==='snd'){if(q.to===Net.me){if((coop.pvp||coop.ff)&&alive()&&!ghost()&&!(p.state==='block'&&p.t<.3)){p.dizzy=2;p.noP=2.4;if(p.state==='cast')p.skid='';if(p.state!=='strike')set(p,'hit',.35);say('沙子進眼睛了！','#ff9a5a',0,132)}}else if(f&&f.owner===Net.me&&f.state!=='dead')blindE(f)}
-  else if(q.k==='drop'){if(Net.state.host&&WPN[q.w])addItem('w',q.w,num(q.x,-10,10),num(q.y,-10,10))}
+  else if(q.k==='drop'){if(Net.state.host&&WPN[q.w])addItem('w',q.w,num(q.x,-15,15),num(q.y,-15,15))}
   else return false;return true}

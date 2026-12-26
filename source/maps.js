@@ -1,20 +1,25 @@
 /* ================= 新地圖：竹林、雪嶺、羅馬競技場 =================
    獨立模組。每張地圖＝一組圓柱形障礙物（遊戲規則用）＋一份立體場景（畫面用）。
    規則和畫面都讀 bgk 這個代號，所以換 bgk 就同時換了場景和障礙物；
-   原本的 s、k、v 三張圖沒有障礙物，行為完全不變。
+   原本的 s、k、v 三張圖場地放大後也放了障礙物（X），場景仍由 view3.js 蓋。
+   pol 的距離以半徑 8.7 的場地為準，會自動乘上 GS；場外佈景由 view3.js／build 整組往外拉。
    障礙物：x y 中心、r 半徑、h 高度、t 樣式。固定座標，每台電腦都一樣，不需要連線同步。
    擺放原則：離中心 3 公尺以上（火圈最小 2.6）、離圍欄至少 2 公尺、彼此至少隔 1.8 公尺（巨熊過得去）。 */
 const MAP=(()=>{
-const pol=(deg,d,r,h,t)=>({x:d*Math.cos(deg*Math.PI/180),y:d*Math.sin(deg*Math.PI/180),r,h,t});
+const pol=(deg,d,r,h,t)=>({x:d*GS*Math.cos(deg*Math.PI/180),y:d*GS*Math.sin(deg*Math.PI/180),r,h,t});
 const M={
-  j:{nm:'青竹林',obs:[pol(45,5.3,.6,6,'bam'),pol(170,5.5,.6,6,'bam'),pol(285,5.1,.6,6,'bam'),pol(88,4.7,.36,1.7,'lan'),pol(214,4.8,.36,1.7,'lan'),pol(330,5.9,.36,1.7,'lan')],
+  j:{nm:'青竹林',obs:[pol(45,5.3,.6,6,'bam'),pol(170,5.5,.6,6,'bam'),pol(285,5.1,.6,6,'bam'),pol(88,4.7,.36,1.7,'lan'),pol(214,4.8,.36,1.7,'lan'),pol(330,5.9,.36,1.7,'lan'),pol(130,3.3,.36,1.7,'lan'),pol(10,3.4,.36,1.7,'lan'),pol(248,3.5,.36,1.7,'lan'),pol(118,6.7,.6,6,'bam'),pol(8,6.7,.6,6,'bam'),pol(238,6.8,.6,6,'bam')],
     dust:'#a8b878',wx:['#b8d060','#e0c850'],wn:80,wv:[.35,-.5]},
-  n:{nm:'雪嶺',obs:[pol(60,5.4,.85,1.2,'rock'),pol(195,5.5,.85,1.2,'rock'),pol(320,5,.85,1.2,'rock'),pol(148,4.8,.42,4.8,'pine'),pol(268,6,.42,4.8,'pine')],
+  n:{nm:'雪嶺',obs:[pol(60,5.4,.85,1.2,'rock'),pol(195,5.5,.85,1.2,'rock'),pol(320,5,.85,1.2,'rock'),pol(148,4.8,.42,4.8,'pine'),pol(268,6,.42,4.8,'pine'),pol(20,6.6,.42,4.8,'pine'),pol(104,6.4,.85,1.2,'rock'),pol(232,6.4,.85,1.2,'rock'),pol(345,6.6,.42,4.8,'pine')],
     dust:'#ffffff',wx:['#ffffff','#e4f0ff'],wn:260,wv:[1.1,-1]},
-  r:{nm:'羅馬競技場',obs:[pol(60,5.5,.5,3.6,'col'),pol(180,5.5,.5,3.6,'col'),pol(300,5.5,.5,3.6,'col'),pol(24,4.6,.55,1.05,'stub'),pol(144,4.6,.55,1.05,'stub'),pol(264,4.6,.55,1.05,'stub')],
+  r:{nm:'羅馬競技場',obs:[pol(60,5.5,.5,3.6,'col'),pol(180,5.5,.5,3.6,'col'),pol(300,5.5,.5,3.6,'col'),pol(24,4.6,.55,1.05,'stub'),pol(144,4.6,.55,1.05,'stub'),pol(264,4.6,.55,1.05,'stub'),pol(0,6.7,.5,3.6,'col'),pol(120,6.7,.5,3.6,'col'),pol(240,6.7,.5,3.6,'col')],
     dust:'#e8c890',wx:['#ffe8b0','#e8c070'],wn:60,wv:[.5,.06]}};
 const ALL=['j','n','r','s','k','v'],NM={s:'夕照',k:'城堡',v:'峽灣',j:'竹林',n:'雪嶺',r:'競技場'},NONE=[];
-const obs=()=>M[bgk]?M[bgk].obs:NONE;
+/* 舊三張圖的障礙物：夕照＝石燈籠、城堡＝斷柱和石柱、峽灣＝大石頭 */
+const X={s:[0,1,2,3,4].map(i=>pol(i*72+36,4.9,.36,1.7,'lan')).concat([0,1,2].map(i=>pol(i*120+0,6.7,.36,1.7,'lan'))),
+  k:[0,1,2,3].map(i=>pol(i*90+45,5.6,.5,3.6,'col')).concat([0,1,2,3].map(i=>pol(i*90+4,4.3,.55,1.05,'stub'))),
+  v:[50,140,230,320].map(a=>pol(a,5.2,.85,1.2,'rock')).concat([5,95,185,275].map(a=>pol(a,6.5,.42,4.8,'pine')))};
+const obs=()=>M[bgk]?M[bgk].obs:X[bgk]||NONE;
 const BODY={w:.4,b:.55,t:.55,g:.9},body=o=>BODY[o.K]||(o.boss?.55:.42);
 
 /* ---------- 規則 ---------- */
@@ -55,7 +60,7 @@ const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;
 /* 遠景：1280 寬、左右相接。st＝天空由上到下的顏色，抖色過渡 */
 const SW=1280,SH=170;
 function skyMesh(st,paint){const[c,q]=cnv(SW,SH);for(let y=0;y<SH;y++){const v=y/SH*(st.length-1),i=Math.min(st.length-2,v|0),f=(v-i)*16;px(q,st[i],0,y,SW,1);q.fillStyle=st[i+1];for(let x=0;x<4;x++)if(BY[(y&3)*4+x]<f)for(let k=x;k<SW;k+=4)q.fillRect(k,y,1,1)}
-  paint(q);const t=tex(c);t.wrapS=T.RepeatWrapping;t.repeat.x=-1;const h=26*2*Math.PI*SH/SW,m=new T.Mesh(new T.CylinderGeometry(26,26,h,48,1,true),new T.MeshBasicMaterial({map:t,side:T.BackSide,fog:false}));m.position.y=h/2-.8;return m}
+  paint(q);const t=tex(c);t.wrapS=T.RepeatWrapping;t.repeat.x=-1;const h=26*2*Math.PI*SH/SW,m=new T.Mesh(new T.CylinderGeometry(26,26,h,48,1,true),new T.MeshBasicMaterial({map:t,side:T.BackSide,fog:false}));m.position.y=(h/2-.8)*GS;m.scale.y=GS;return m}
 /* 山稜線：整數倍頻的正弦相加，左右自然相接 */
 const ridge=(R,b,L)=>{const p=L.map(()=>R()*6.283);return x=>b+L.reduce((a,[n,k],i)=>a+k*Math.sin(x/SW*6.2832*n+p[i]),0)};
 const jag=(R,b,L)=>{const p=L.map(()=>R());return x=>b+L.reduce((a,[n,k],i)=>a+k*(1-2*Math.abs(((x/SW*n+p[i])%1)*2-1)),0)};
@@ -65,7 +70,7 @@ const FS=256,FM=24;function ground(base,paint,outer){const[c,q]=cnv(FS,FS);px(q,
 const m2=v=>FS/2+v*FS/FM,ell=(q,c,x,y,a,b=a)=>{for(let j=Math.ceil(-b);j<=b;j++){const w=a*Math.sqrt(Math.max(0,1-j*j/(b*b)));px(q,c,Math.round(x-w),Math.round(y+j),Math.round(w*2),1)}};
 /* 觀眾：會跳的放 crowd（沿用原本的動畫），遠處的不動 */
 function crowd(P,L,n,skin,cl,hat){const hn=L.length,h=new T.InstancedMesh(new T.SphereGeometry(.16,6,4),new T.MeshLambertMaterial(),hn),b=new T.InstancedMesh(new T.CylinderGeometry(.15,.25,.8,6),new T.MeshLambertMaterial(),hn),c=new T.Color();L.forEach((q,i)=>{h.setColorAt(i,c.set(hat&&i%3?hat[i%hat.length]:skin[i%skin.length]));b.setColorAt(i,c.set(cl[(i*7)%cl.length]))});h.frustumCulled=b.frustumCulled=false;P.add(h,b);
-  if(n)P.crowd={h,b,d:L};else{const m=new T.Matrix4();L.forEach((q,i)=>{h.setMatrixAt(i,m.makeTranslation(q.x,q.y+1.5,q.z));b.setMatrixAt(i,m.makeTranslation(q.x,q.y+.98,q.z))})}}
+  if(n)P.crowd={h,b,d:L};else{const m=new T.Matrix4();L.forEach((q,i)=>{h.setMatrixAt(i,m.makeScale(1/GS,1,1/GS).setPosition(q.x,q.y+1.5,q.z));b.setMatrixAt(i,m.makeScale(1/GS,1,1/GS).setPosition(q.x,q.y+.98,q.z))})}}
 const seatAt=(R,a,r,y)=>({x:r*Math.cos(a),z:r*Math.sin(a),y,ph:R()*6,v:.6+R()*.8});
 function fire(P,x,y,z,s=1){const f=new T.Mesh(new T.ConeGeometry(.3*s,.85*s,6),new T.MeshBasicMaterial({color:'#ffb040',fog:false}));f.position.set(x,y,z);P.add(f);(P.fires||(P.fires=[])).push(f)}
 
@@ -139,12 +144,15 @@ const BUILD={
     for(let i=0;i<430;i++){const w=2+i%4,q=R()*6.283;if(w<3&&skip(q))continue;b.push(seatAt(R,q,row(w)+.15,ry(w)-.55))}
     crowd(P,a,1,skin,cl);crowd(P,b,0,skin,cl)}};
 const LIGHT={j:{sun:'#fff0b0',si:2.6,sp:[-8,14,-5],sky:'#e0f4d0',gnd:'#6a8a58',hi:1.7,fog:'#b4d8a4',fn:9,ff:27,bg:'#2f7a80'},n:{sun:'#fff0dc',si:1.9,sp:[7,11,-7],sky:'#d8e4ff',gnd:'#8094c8',hi:1.5,fog:'#d8dcf0',fn:15,ff:44,bg:'#4a6ab0'},r:{sun:'#fff0c8',si:2.7,sp:[6,14,5],sky:'#e8f0ff',gnd:'#b08058',hi:1.5,fog:'#e8dcc0',fn:22,ff:60,bg:'#2468b8'}};
+/* 場外佈景往外拉 GS 倍（只拉水平，高度不變），再把障礙物照實際大小放進去 */
+function solids(P,L,R){const I=new T.Group();for(const m of P.children.slice())I.add(m);I.scale.set(GS,1,GS);P.add(I);P.back=I;P.solid=L.map(q=>{const g=OB[q.t](R,q);g.rotation.y=R()*6;const m=bake(G(g));m.position.set(q.x,0,q.y);P.add(m);return{q,m,o:1}})}
+function init3(T_){T=T_;if(!grad){grad=new T.DataTexture(new Uint8Array([70,70,70,255,140,140,140,255,205,205,205,255,255,255,255,255]),4,1);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true}}
 /* 蓋好的場景留著重複用，換波次時不會卡一下 */
-function build(k,T_,scene,sun,hemi){T=T_;if(!grad){grad=new T.DataTexture(new Uint8Array([70,70,70,255,140,140,140,255,205,205,205,255,255,255,255,255]),4,1);grad.minFilter=grad.magFilter=T.NearestFilter;grad.needsUpdate=true}
-  const l=LIGHT[k];sun.color.set(l.sun);sun.intensity=l.si;sun.position.set(...l.sp);hemi.color.set(l.sky);hemi.groundColor.set(l.gnd);hemi.intensity=l.hi;scene.fog=new T.Fog(l.fog,l.fn,l.ff);scene.background=new T.Color(l.bg);
-  let P=built.get(k);if(!P){P=new T.Group();const R=rng(k.charCodeAt(0)*7919);BUILD[k](P,R);P.solid=M[k].obs.map(q=>{const g=OB[q.t](R,q);g.rotation.y=R()*6;const m=bake(G(g));m.position.set(q.x,0,q.y);P.add(m);return{q,m,o:1}});built.set(k,P)}
+function build(k,T_,scene,sun,hemi){init3(T_);
+  const l=LIGHT[k];sun.color.set(l.sun);sun.intensity=l.si;sun.position.set(...l.sp);hemi.color.set(l.sky);hemi.groundColor.set(l.gnd);hemi.intensity=l.hi;scene.fog=new T.Fog(l.fog,l.fn*GS,l.ff*GS);scene.background=new T.Color(l.bg);
+  let P=built.get(k);if(!P){P=new T.Group();const R=rng(k.charCodeAt(0)*7919);BUILD[k](P,R);solids(P,M[k].obs,R);built.set(k,P)}
   scene.add(P);return P}
 /* 擋在鏡頭和人中間的柱子變半透明。L＝要看得到的點 */
 function fade(P,cm,L,dt){if(!P||!P.solid)return;for(const s of P.solid){const q=s.q;let hid=false;if(q.h>1.3)for(const o of L){if(!o)continue;const dx=o.x-cm.x,dy=o.y-cm.y,A=dx*dx+dy*dy||1,t=clamp(((q.x-cm.x)*dx+(q.y-cm.y)*dy)/A,0,1),D=Math.hypot(cm.x+dx*t-q.x,cm.y+dy*t-q.y);if(t<.97&&D<q.r+(q.t==='pine'?.55:.3)){hid=true;break}}
     s.o+=((hid?.2:1)-s.o)*Math.min(1,dt*(hid?14:7));const m=s.m.material,t=s.o<.97;if(m.transparent!==t){m.transparent=t;m.depthWrite=!t;m.needsUpdate=true}m.opacity=t?s.o:1}}
-return{M,ALL,NM,has:k=>!!M[k],obs,solve,around,bump,ray,clip,free,next,build,fade,body,name:k=>M[k]?M[k].nm:NM[k]||'',wx:k=>M[k]}})();
+return{M,X,ALL,NM,solid:(k,T_,P)=>{init3(T_);solids(P,X[k]||NONE,rng(k.charCodeAt(0)*7919))},has:k=>!!M[k],obs,solve,around,bump,ray,clip,free,next,build,fade,body,name:k=>M[k]?M[k].nm:NM[k]||'',wx:k=>M[k]}})();

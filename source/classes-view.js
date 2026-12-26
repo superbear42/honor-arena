@@ -68,8 +68,8 @@ Object.assign(NEWR,{
     if(st==='ready')return P;if(run){P.g=[.4,1.12,-.05];P.d=[0,.35,1];P.lean=.28;return P}
     if(st==='block'){P.k=30;P.cr=.16;P.g=[.36,1.66,-.12];P.d=[-.12,-.12,1];P.sg=[ad.endsWith('R')?.12:ad.endsWith('L')?-.16:0,ad==='U'?1.55:ad[0]==='D'?1.02:1.26,.54];return P}
     if(ad==='S'||!['wind','strike','recover'].includes(st))return null;
-    if(st==='wind'){P.k=20;if(ad==='T'){P.g=[.46,1.15,-.05];P.d=[.95,.05,-.3];P.tw=-.7}else{P.g=[.38,1.62+y*.2,-.32];P.d=[-.12,-.05+y*.3,1];P.tw=-.6}return P}
-    if(st==='recover'&&t>dur*.5)return newPose('dor','ready',ad,0,1,mir);const q=st==='recover'?1:clamp(t/.13,0,1);P.k=60;P.sg=[-.3,1.12,.28];if(ad==='T'){const a=1.5-2.5*q;P.g=[.3+.05*Math.cos(a),1.15,.36];P.d=[Math.sin(a),0,Math.cos(a)];P.tw=-.6+1.2*q}else{P.g=[.2,1.58+y*.35,.0+.62*q];P.d=[-.1,-.1+y*.5,1];P.tw=.4;P.lean=.3}return P}
+    if(st==='wind'){P.k=20;if(ad==='T'){P.g=[.6,1.15,-.22];P.d=[1.1,.05,-.5];P.tw=-1.1;P.cr=.18}else{P.g=[.5,1.72+y*.3,-.46];P.d=[-.14+x,-.05+y*.7,1];P.tw=-.95;P.lean=-.12;P.cr=.18}P.lg=.3;P.k=14;return P}
+    if(st==='recover'&&t>dur*.5)return newPose('dor','ready',ad,0,1,mir);const q=st==='recover'?1:clamp(t/.13,0,1);P.k=60;P.sg=[-.3,1.12,.28];if(ad==='T'){const a=1.5-2.5*q;P.g=[.3+.05*Math.cos(a),1.15,.36];P.d=[Math.sin(a),0,Math.cos(a)];P.tw=-.6+1.2*q}else{P.g=[.2,1.58+y*.35,.0+.62*q];P.d=[-.1,-.1+y*.5,1];P.tw=.4;P.lean=.34;P.cr=.2}P.lg=-.32;return P}
   if(W==='sab'&&(st==='ready'||run)){const s=Math.sin(clock_t*2.4)*.03;return run?{g:[.42,1.2,-.18],d:[.5,.55,-.75],sg:[-.3,1.2,.42],lean:.36,tw:-.2,k:12,cr:.06,free:1}:{g:[.4,1.34+s,.16],d:[-.3,.9,.38],sg:[-.3,1.12,.36],lean:.06,tw:-.35,k:12,cr:.1,free:1}}
   if(W==='mac'&&(st==='ready'||run)){const s=Math.sin(clock_t*3.1)*.03;return run?{g:[.42,.9,-.2],d:[.5,-.1,-.9],sg:[-.38,.95,.25],lean:.5,tw:-.1,k:12,cr:.16,free:1}:{g:[.44,1.22+s,-.02],d:[.42,.8,-.4],sg:[-.32,1.1-s,.46],lean:.26,tw:-.4,k:12,cr:.2,free:1}}
   if(W==='gdo'&&st==='ready')return{g:[.3,1.0,.12],d:[.32,1,.1],sg:[-.2,1.2,.3],lean:-.02,tw:-.25,k:11,cr:.05};

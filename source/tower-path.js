@@ -11,11 +11,11 @@ const cost=()=>Object.keys(rm().cards).filter(id=>RUN.CARD[id].s==='c');
 const drop=id=>{delete rm().cards[id];if(id==='qing')wear(p.ak,.5);sendCoop()};
 const plain=(n,d,c,f,o={})=>({n,d,c,f,...o});
 
-/* ---------- 精英：編號裡帶特性，每台電腦自己算出一樣的敵人 ---------- */
+/* ---------- 精英：編號裡帶特性，每台電腦自己算出一樣的敵人。第一批沒有合適的人，就標在後面進場的人身上 ---------- */
 const AFX={t:['鐵骨',f=>{f.hp=f.max=f.max*1.6;for(const k in f.arm)f.arm[k]*=1.8}],f:['疾風',f=>{f.hp=f.max=f.max*1.4;f.sp*=1.15;f.m={...f.m,wind:f.m.wind*.88}}],h:['燃身',f=>{f.hp=f.max=f.max*1.5}],x:['吸血',f=>{f.hp=f.max=f.max*1.5}]};
 let mark='';
-{const m0=mkFoe;mkFoe=function(kind,id,x,y){if(mark&&kind!=='B'&&kind!=='G'){id=id.replace('w','x'+mark+'w');mark=''}const f=m0(kind,id,x,y);if(!on())return f;const a=/^e\d+x([tfhx])w\d+$/.exec(id);if(a){f.af=a[1];f.nm=AFX[a[1]][0]+f.nm;AFX[a[1]][1](f);f.vis=f.hp;rm().el=1}return f}}
-{const s0=spawn;spawn=function(){mark=on()&&rm().nx==='e'&&!TBOSS[coop.wave]?pick(Object.keys(AFX)):'';s0();mark=''}}
+{const m0=mkFoe;mkFoe=function(kind,id,x,y){if(mark&&/^e\d+w/.test(id)&&kind!=='B'&&kind!=='G'){id=id.replace('w','x'+mark+'w');mark=''}const f=m0(kind,id,x,y);if(!on())return f;const a=/^e\d+x([tfhx])w\d+$/.exec(id);if(a){f.af=a[1];f.nm=AFX[a[1]][0]+f.nm;AFX[a[1]][1](f);f.vis=f.hp;rm().el=1}return f}}
+{const s0=spawn;spawn=function(){mark=on()&&rm().nx==='e'&&!TBOSS[coop.wave]?pick(Object.keys(AFX)):'';s0();if(!coop.que||!coop.que.length)mark=''}}
 {const h0=hurtP;hurtP=function(f,k){const b=p.hp+p.ap;h0(f,k);if(!on()||!f.af||p.hp+p.ap>=b)return;if(f.af==='h'&&alive())ENV.ignite(p,1.6);if(f.af==='x'&&f.state!=='dead'){f.hp=Math.min(f.max,f.hp+f.max*.08);V3.shock(f.x,f.y,1.2,'#ff4a6a')}}}
 
 /* ---------- 房主：決定下一步 ---------- */

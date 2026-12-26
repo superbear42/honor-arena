@@ -45,10 +45,10 @@ const hitPl0=hitPl;hitPl=function(m,dir,k,o){const r=hitPl0(m,dir,k,o);if(r&&cls
 const take0=take;take=function(v,a,by){if(p.tm>0)v=Math.min(v*.6,Math.max(0,p.hp-1));p.qi=0;take0(v,a,by)};
 const hitP0=hitP;hitP=function(f){if(alive()&&!f.hv&&p.state==='skill'&&p.skid==='phal'&&off(p,f)<BACK&&dist(f,p)<3+f.rr){const w={x:p.x+.5*Math.cos(p.f),u:1.25,y:p.y+.5*Math.sin(p.f)};f.whiff=false;sfx.clang();V3.spark(w,12);f.st=Math.max(0,f.st-12);guardUp();say('盾牆擋下','#dfe2e2',0,132);return}
   const b=p.state==='block',pf=stat.perfect,n=stat.taken;hitP0(f);if(b&&!f.whiff&&alive()&&stat.taken===n&&coop.inv<=0||stat.perfect>pf)guardUp()};
-const gotHit0=gotHit;gotHit=function(id,q){const c=coop;if(c&&alive()&&p.state==='skill'&&p.skid==='phal'&&off(p,{x:num(q.x,-10,10),y:num(q.y,-10,10)})<BACK){sfx.clang();guardUp();Net.send({k:'phr',to:id,r:1});return}const n=stat.taken,b=alive()&&p.state==='block';gotHit0(id,q);if(b&&alive()&&stat.taken===n)guardUp()};
+const gotHit0=gotHit;gotHit=function(id,q){const c=coop;if(c&&alive()&&p.state==='skill'&&p.skid==='phal'&&off(p,{x:num(q.x,-15,15),y:num(q.y,-15,15)})<BACK){sfx.clang();guardUp();Net.send({k:'phr',to:id,r:1});return}const n=stat.taken,b=alive()&&p.state==='block';gotHit0(id,q);if(b&&alive()&&stat.taken===n)guardUp()};
 const arrow0=arrowMe;arrowMe=function(q,f){if(p.state==='skill'&&p.skid==='phal'&&off(p,{x:q.x-Math.cos(q.a)*2,y:q.y-Math.sin(q.a)*2})<1.4){sfx.clang();V3.spark({x:p.x+.5*Math.cos(p.f),u:1.25,y:p.y+.5*Math.sin(p.f)},8);guardUp();return 1}return arrow0(q,f)};
 const stepP0=stepP;stepP=function(dt){const s=p.st;stepP0(dt);if(!cls('o'))return;if(p.run){p.st=Math.max(p.st,s);p.rt=(p.rt||0)+dt;if(p.rt>.7)p.mom=1.4}else if(p.state!=='roll')p.rt=0};
-const ev0=coopEvent;coopEvent=function(id,q){if(!coop)return;const pos=()=>({x:num(q.x,-10,10),y:num(q.y,-10,10)});
+const ev0=coopEvent;coopEvent=function(id,q){if(!coop)return;const pos=()=>({x:num(q.x,-15,15),y:num(q.y,-15,15)});
   if(q.k==='hbl'){const f=coop.ents.get(q.id);if(f&&f.owner===Net.me&&f.state!=='dead'){f.ang=id;f.hp-=num(q.v,0,6);if(f.hp<=0)killFoe(f)}}
   else if(q.k==='bld'&&q.to===Net.me){if(coop.pvp&&alive()&&p.state!=='block'){p.bl={t:num(q.t,0,4),d:num(q.v,0,4),n:.5,by:id}}}
   else if(q.k==='flg'){if(!coop.pvp){const o=pos();setFlag(o.x,o.y)}}

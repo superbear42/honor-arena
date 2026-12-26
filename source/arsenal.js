@@ -26,7 +26,7 @@ function shoot(o){const c=coop,K=PK[o.k];c.proj.push({x:o.x,y:o.y,u:o.u||1.35,a:
 /* 玩家射出一發：dm 傷害、sp 偏角 */
 function fire(k,dm,sp=0,o={}){const T=p.tgo&&p.tgo.state!=='dead'?p.tgo:null,K=PK[k];let a=p.f,vu=0;if(T){const d=dist(p,T),tt=d/K.v;a=Math.atan2(T.y+(T.vy||0)*tt*.7-p.y,T.x+(T.vx||0)*tt*.7-p.x);vu=((T.an?T.hh*.9:1.15)-1.35)/Math.max(.12,tt)}
   p.f=a;shoot({k,x:p.x+.5*Math.cos(a),y:p.y+.5*Math.sin(a),a:a+sp,own:1,dm:dm*(cls('h')?1.15:1)*(p.rage>0?1.3:1),o,pc:o.pc,vu});if(o.warn!==0)for(const f of mine())if(!f.boss&&!f.an&&f.state==='ready'&&off(p,f)<.25&&off(f,p)<1&&f.st>22&&!(f.cut&24)&&yes(DF().evade*.55))evade(f,ang(f,p));sfx.shot(k)}
-function stepProj(dt){const c=coop;for(const q of c.proj){q.l-=dt;const ox=q.x,oy=q.y;q.x+=Math.cos(q.a)*q.v*dt;q.y+=Math.sin(q.a)*q.v*dt;{const h=MAP.ray(ox,oy,q.x,q.y,q.u);if(h){q.l=0;V3.spark({x:h.x,u:q.u,y:h.y},5,.6);continue}}q.u=Math.max(.1,q.u+q.vu*dt);if(Math.hypot(q.x,q.y)>9.5){q.l=0;V3.dust(q.x,q.y,3);if(dist(q,p)<9)sfx.stick(q);continue}if(!q.own)continue;const r=PK[q.k].r;
+function stepProj(dt){const c=coop;for(const q of c.proj){q.l-=dt;const ox=q.x,oy=q.y;q.x+=Math.cos(q.a)*q.v*dt;q.y+=Math.sin(q.a)*q.v*dt;{const h=MAP.ray(ox,oy,q.x,q.y,q.u);if(h){q.l=0;V3.spark({x:h.x,u:q.u,y:h.y},5,.6);continue}}q.u=Math.max(.1,q.u+q.vu*dt);if(Math.hypot(q.x,q.y)>FIELD+.8){q.l=0;V3.dust(q.x,q.y,3);if(dist(q,p)<9)sfx.stick(q);continue}if(!q.own)continue;const r=PK[q.k].r;
     if(q.by){// 敵人射的：可能射中我，也可能射中敵對陣營
       const f=c.ents.get(q.by);if(alive()&&!q.hs.has('me')&&dist(q,p)<r+.1){q.hs.add('me');if(arrowMe(q,f))q.l=0}
       if(q.l>0&&f)for(const o of upAll())if(hostile(f,o)&&dist(q,o)<r+(o.boss?.4:.15)){foeDmg(f,o,pick(['b','l','r','tl','tr']),q.dm,0);q.l=0;break}continue}
@@ -35,7 +35,7 @@ function stepProj(dt){const c=coop;for(const q of c.proj){q.l-=dt;const ox=q.x,o
   for(const z of c.fields){z.t-=dt;if(z.t<=0&&z.n>0){z.t=.22;z.n--;V3.rain(z.x,z.y,z.r);sfx.thrust();const w=p.pow;p.pow=1;for(const f of victims())if(dist(f,z)<z.r+.3)strikeOn(f,'U',1,{dm:z.dm,raw:1,ch:.4});p.pow=w}}c.fields=c.fields.filter(z=>z.n>0)}
 /* 箭飛到我身上：翻滾穿過、格擋、抓準時機可以打回去 */
 function arrowMe(q,f){if(c_inv())return 1;const from={x:q.x-Math.cos(q.a)*2,y:q.y-Math.sin(q.a)*2},w={x:p.x+.35*Math.cos(p.f),u:1.25,y:p.y+.35*Math.sin(p.f)};if(ghost()){evaded();return 0}
-  if(off(p,from)<1.25&&(p.state==='block'||p.state==='skill'&&['wall','coun','guar','disa'].includes(p.skid))){if(p.eye>0||p.state==='skill'||p.t<.28&&!p.mash){stat.perfect++;sfx.perfect();V3.spark(w,24,1.3);say('把箭打回去！','#ffe27a',0,30);p.tgo=f||null;shoot({k:'arw',x:p.x,y:p.y,a:f?ang(p,f):q.a+Math.PI,own:1,dm:30,o:{ch:0,stag:.8}});return 1}
+  if(off(p,from)<1.25&&(p.state==='block'||p.state==='skill'&&['wall','coun','guar','disa'].includes(p.skid))){if(p.eye>0||p.state==='skill'||p.t<.28*(p.pw||1)&&!p.mash){stat.perfect++;p.qm=0;sfx.perfect();V3.spark(w,24,1.3);say('把箭打回去！','#ffe27a',0,30);p.tgo=f||null;shoot({k:'arw',x:p.x,y:p.y,a:f?ang(p,f):q.a+Math.PI,own:1,dm:30,o:{ch:0,stag:.8}});return 1}
     spend(p,9*wp.blk);sfx.clang('arw',wp.id);V3.spark(w,8);say('擋下箭','#dfe2e2',0,132);return 1}
   p.tgh='arw';take(q.dm,q.a);V3.blood({x:p.x,u:1.2,y:p.y},8);if(alive()&&p.state!=='strike'&&!p.brk&&!(p.rage>0)&&!(p.state==='skill'&&ARMORED.includes(p.skid)))set(p,'hit',.25);return 1}
 const c_inv=()=>coop.inv>0||coop.over;
@@ -44,9 +44,9 @@ const c_inv=()=>coop.inv>0||coop.over;
 function stepH(f,dt,M,p){const m=f.m,D=dist(f,p),a=ang(f,p),df=DF(),leg=f.sp*(1-.15*legLv(f))*(f.cut&24?.42:1),up=f.vs?1:alive();let go=0,side=0;f.t+=dt;f.cool-=dt;f.think-=dt;f.mad=Math.max(0,f.mad-dt);f.dizzy=Math.max(0,f.dizzy-dt);
   const sig=p.state==='wind'&&off(p,f)<.8&&D<2.8;if(sig&&!f.seenDir&&f.state==='ready'&&f.st>22&&!(f.cut&24)&&yes(.1+df.bait*.7))evade(f,a);f.seenDir=sig?'x':null;
   switch(f.state){
-    case'ready':turn(f,a,5*dt);go=D<3.6&&(f.run_=(f.run_||0)+dt)<1.6?-1.9:D>6.6?2.2:0;if(D>4.6)f.run_=0;side=D<7?f.orb*1.1:0;if(f.think<=0){f.think=rnd(1.2,2.4);if(yes(.5))f.orb*=-1}if(Math.hypot(f.x,f.y)>7.9&&go<0){go=0;side=f.orb*2.4}
+    case'ready':turn(f,a,5*dt);go=D<3.6&&(f.run_=(f.run_||0)+dt)<1.6?-1.9:D>7.2?2.6:0;if(D>4.6)f.run_=0;side=D<7?f.orb*1.1:0;if(f.think<=0){f.think=rnd(1.2,2.4);if(yes(.5))f.orb*=-1}if(Math.hypot(f.x,f.y)>FIELD-.8&&go<0){go=0;side=f.orb*2.4}
       if(f.cool>0||!up||off(f,p)>.4)break;if(D<1.9){attackE(f,'S');f.run_=0;break}
-      if(D<8.5&&MAP.ray(f.x,f.y,p.x,p.y,1.3)&&yes(.4+df.aim*.6)){f.cool=.3;break}if(D<8.5&&clock-(p.lastArw||-9)>df.gap*.8){p.lastArw=clock;f.t0k=clock;f.type='shot';f.adir='T';f.hv=0;f.feintAt=0;f.told=false;f.hld=0;set(f,'wind',m.wind*rnd(.95,1.1));if(yes(df.feint*.12))f.dur+=.4;if(dist(f,PL())<9)sfx.draw(f)}break;
+      if(D<9.5&&MAP.ray(f.x,f.y,p.x,p.y,1.3)&&yes(.4+df.aim*.6)){f.cool=.3;break}if(D<9.5&&!mercy(f)&&clock-(p.lastArw||-9)>df.gap*.8){p.lastArw=clock;f.t0k=clock;f.type='shot';f.adir='T';f.hv=0;f.feintAt=0;f.told=false;f.hld=0;set(f,'wind',m.wind*rnd(.95,1.1));if(yes(df.feint*.12))f.dur+=.4;if(dist(f,PL())<9)sfx.draw(f)}break;
     case'wind':{const l=f.dur-f.t;turn(f,a,5*dt);if(f.type!=='shot'){if(D>1.4)go=1.8;if(l<=0){set(f,'strike',.2);sfx.swing(f.w,f)}break}go=D<3?-1:0;
       if(!f.hld&&p.state==='roll'&&l<.2){f.hld=1;if(yes(df.hold))f.dur=f.t+(p.dur-p.t)+.05}
       if(!f.told&&tth(f)<=m.win){f.told=true;if(!f.vs)sfx.tell()}
