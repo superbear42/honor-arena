@@ -101,6 +101,7 @@ git push -u origin my-feature
 | `art-core.js`、`art-people.js`、`art-things.js`、`art-scene.js` | 三渲二美術：共用工具、人物、武器與野獸、場景 |
 | `hud.js`、`ui.js`、`ui.css` | 鏡頭、戰鬥介面、選單、大廳 |
 | `audio.js`、`glue.js` | 音樂音效、接到遊戲事件 |
+| `sandbox.js` | 大廳的自由沙盒、木人、陪練 |
 | `net.js` | 三人連線 |
 
 ## 7. 容易踩到的地方
