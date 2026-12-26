@@ -4955,7 +4955,7 @@ return{get info(){return R.info.render},shadow(n){if(!ok)return;R.shadowMap.enab
    世界是俯視的平面座標（公尺），f＝面向的角度。
    每個敵人由「牠正在打的那個玩家」的電腦計算，所以格擋時機不受網路延遲影響；
    其他人看到的是同步過來的狀態，從旁邊砍中就是「夾擊」。 */
-const DMG={U:25,UL:21,UR:21,DL:18,DR:18,T:17};
+const DMG={U:25,UL:21,UR:21,DL:18,DR:18,T:17,S:8};
 const COST={swing:15,thrust:12,bash:15,feint:4,dodge:12,roll:10,block:18,match:9,perfect:2,run:9};
 const REACH={lunge:1.7,bash:1.9,swing:2.15,thrust:2.5};
 const ARC={U:.55,UL:1.1,UR:1.1,DL:1.2,DR:1.2,T:.32,S:.7};     // 每種攻擊左右各能掃到多寬（弧度）
