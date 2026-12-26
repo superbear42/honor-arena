@@ -1,10 +1,10 @@
 /* ================= 職業、遠程武器、新武器的技能 ================= */
 /* 職業：w 起始武器、sk 專屬絕技（V 鍵）、pas 天賦（效果寫在用到的地方，搜尋 cls('代號')） */
 const CLS={
-  s:{nm:'武士',w:'kat',sk:'eye',pas:'格擋後的反擊傷害提高兩成'},
-  k:{nm:'騎士',w:'sns',sk:'holy',pas:'護甲多吸收一些傷害'},
+  s:{nm:'武士',w:'kat',sk:'eye',pas:'彈刀會回體力，擋完或彈完的反擊更痛'},
+  k:{nm:'騎士',w:'sns',sk:'holy',pas:'護甲更耐用、擋更多傷害，護甲還在時不容易被破勢'},
   v:{nm:'維京人',w:'axe',sk:'bers',pas:'血越少，傷害越高'},
-  n:{nm:'忍者',w:'kus',sk:'smok',pas:'翻滾省一半體力，背刺更痛'},
+  n:{nm:'忍者',w:'kus',sk:'smok',pas:'翻滾省體力，閃過攻擊後下一刀特別痛，背刺更痛'},
   m:{nm:'僧兵',w:'nag',sk:'heal',pas:'體力回得快，格擋更省力'},
   d:{nm:'角鬥士',w:'trd',sk:'dule',pas:'擊倒敵人會回血、回體力'},
   h:{nm:'獵人',w:'bow',sk:'houn',pas:'遠程更痛，對野獸傷害高三成'},
@@ -12,7 +12,7 @@ const CLS={
 const CKEY=Object.keys(CLS),cls=k=>Net.state.char===k,CSK=new Set(CKEY.map(k=>CLS[k].sk));
 for(const k of CKEY)CW[k]=CLS[k].w;
 /* 傷害加成：天賦與絕技一起算 */
-function power(f){let m=1;if(cls('v'))m*=1+.35*(1-p.hp/p.max);if(cls('h')&&f.an)m*=1.3;if(p.du&&p.du.t>0&&p.du.id===f.id)m*=1.35;if(wp.id==='fst')m*=1+.04*Math.min(10,p.hc||0);if(coop.md===4)m*=1+.08*towerTier(coop.wave);return m}
+function power(f){let m=1;if(cls('v'))m*=1+.35*(1-p.hp/p.max);if(cls('h')&&f.an)m*=1.3;if(p.du&&p.du.t>0&&p.du.id===f.id)m*=1.5;if(wp.id==='fst')m*=1+.04*Math.min(10,p.hc||0);if(coop.md===4)m*=1+.08*towerTier(coop.wave);return m}
 /* 打中之後：吸血、連擊數 */
 function landed(dm){if(p.ls>0)p.hp=Math.min(p.max,p.hp+dm*.25);p.hc=clock-(p.hcT||-9)<2?(p.hc||0)+1:1;p.hcT=clock}
 function buffs(dt){for(const k of['eye','holy','ls','hid','load'])p[k]=Math.max(0,(p[k]||0)-dt);if(p.du&&(p.du.t-=dt)<=0)p.du=null;
@@ -67,13 +67,14 @@ function heel(f,dt){const D=dist(f,p),a=ang(f,p);f.t+=dt;if(f.state!=='ready'&&f
 /* ---------- 絕技的效果 ---------- */
 function ult(id){const say_=(t,c=GOLD_)=>say(t,c,0,120),near=f=>dist(f,p)<6;
   if(id==='eye'){p.eye=6;V3.shock(p.x,p.y,2.2,'#a8d0ff');say_('六秒內，格擋都是彈刀','#a8d0ff')}
-  else if(id==='holy'){p.holy=6;p.ap=Math.min(p.apm,p.ap+45);V3.shock(p.x,p.y,5,'#ffe27a');Net.send({k:'buf',b:'holy',x:R2(p.x),y:R2(p.y)});say_('六秒內受到的傷害減少四成')}
+  else if(id==='holy'){p.holy=6;p.ap=Math.min(p.apm,p.ap+32);V3.shock(p.x,p.y,5,'#ffe27a');Net.send({k:'buf',b:'holy',x:R2(p.x),y:R2(p.y)});say_('六秒內受到的傷害減少四成')}
   else if(id==='bers'){p.rage=7;p.ls=7;V3.shock(p.x,p.y,3,'#ff4a32');shake=5;say_('七秒內砍人會回血','#ff9a5a')}
-  else if(id==='smok'){p.hid=4;p.bs=1.9;V3.smoke(p.x,p.y);for(const f of mine())if(!f.vs&&!f.boss&&near(f)){f.hv=0;f.feintAt=0;set(f,'ready',0);f.cool=Math.max(f.cool,1);icon(f,'alert',1.5)}say_('敵人看不到你，下一刀特別痛','#c0c8e0')}
+  else if(id==='smok'){p.hid=5;p.bs=2.2;p.st=Math.min(maxSt(p),p.st+40);V3.smoke(p.x,p.y);for(const f of mine())if(!f.vs&&!f.boss&&near(f)){f.hv=0;f.feintAt=0;set(f,'ready',0);f.cool=Math.max(f.cool,1);icon(f,'alert',1.5)}say_('敵人看不到你，下一刀特別痛','#c0c8e0')}
   else if(id==='heal'){healMe(38);V3.shock(p.x,p.y,5,'#8fdc78');Net.send({k:'buf',b:'heal',x:R2(p.x),y:R2(p.y)})}
-  else if(id==='dule'){const T=p.tgo&&!p.tgo.pl?p.tgo:upFoes().sort((a,b)=>dist(a,p)-dist(b,p))[0];if(T){p.du={id:T.id,t:10};if(T.owner===Net.me){T.mad=8;T.vs='';icon(T,'anger',2)}sfx.grunt(.8);say_('向'+T.nm+'挑戰，對他傷害提高','#ff9a5a')}}
+  else if(id==='dule'){const T=p.tgo&&(!p.tgo.pl||coop.pvp)?p.tgo:upFoes().sort((a,b)=>dist(a,p)-dist(b,p))[0];if(T){p.du={id:T.id,t:10};if(T.owner===Net.me){T.mad=8;T.vs='';icon(T,'anger',2)}sfx.grunt(.8);say_('向'+(T.nm||T.name||'對手')+'挑戰，對他傷害提高','#ff9a5a')}}
   else if(id==='houn')hound();
   else if(id==='inst'){for(const k in p.cd)if(!CSK.has(k))p.cd[k]=0;p.st=maxSt(p);p.am={};p.load=0;p.fr=7;V3.shock(p.x,p.y,2.4,'#ffd75a');say_('七秒內招式不花鬥志')}}
+function duelWon(id){if(!p.du||p.du.id!==id)return;p.du=null;if(alive()){p.sp=Math.min(3,(p.sp||0)+1);p.hp=Math.min(p.max,p.hp+20);say('決鬥獲勝！回一格鬥志、回血','#ffd75a',0,120)}}
 function healMe(v){p.hp=Math.min(p.max,p.hp+v);for(const k in p.inj)p.inj[k]*=.3;p.st=Math.min(maxSt(p),p.st+30);sfx.ok();say('生命回復','#8fdc78',0,120)}
 
 /* ---------- 新武器的技能，回傳往前的速度 ---------- */
@@ -85,7 +86,7 @@ function newSkill(id,dt,once,T,D){const t=p.t;let v=0;const dash=(a,b,sp,r,k,o)=
     case'guar':break;
     case'reap':if(once(0,.34)){sfx.eswing();const n=sweepHit('UR',1.3,3.3,7,{ch:.3,push:-1.1});V3.shock(p.x,p.y,3.3,'#c0a0ff');if(n){p.hp=Math.min(p.max,p.hp+7*n);say('收割，回復 '+7*n+' 生命','#8fdc78',0,120)}}break;
     case'phan':dash(.06,.3,17,1.4,1.25,{ch:.2,stag:.4});if(once(1,.06))V3.smoke(p.x,p.y,.5);break;
-    case'line':if(once(0,.5)){sfx.eswing();sfx.thrust();shake=6;const c=Math.cos(p.f),s=Math.sin(p.f);for(const f of victims()){const x=(f.x-p.x)*c+(f.y-p.y)*s,y=Math.abs((f.y-p.y)*c-(f.x-p.x)*s);if(x>0&&x<5.6&&y<.75)strikeOn(f,'U',1.75,{ch:.1,push:.3})}for(let i=1;i<6;i++)V3.dust(p.x+c*i,p.y+s*i,6,1.2);V3.slash(p.x,p.y,p.f,5.6)}break;
+    case'line':if(once(0,.5)){sfx.eswing();sfx.thrust();shake=6;const c=Math.cos(p.f),s=Math.sin(p.f);for(const f of victims()){const x=(f.x-p.x)*c+(f.y-p.y)*s,y=Math.abs((f.y-p.y)*c-(f.x-p.x)*s);if(x>0&&x<5.6&&y<.75)strikeOn(f,'U',1.6,{ch:.1,push:.3})}for(let i=1;i<6;i++)V3.dust(p.x+c*i,p.y+s*i,6,1.2);V3.slash(p.x,p.y,p.f,5.6)}break;
     case'moon':v=t<.2?-9:t>.36&&t<.5?10:0;if(once(0,.46)){sfx.eswing();sweepHit('UR',1.45,3,1.7,{ch:.25,push:.5})}break;
     case'mill':{const[x,y]=moveDir(),L=Math.hypot(x,y);if(L)p.f=Math.atan2(y,x);v=L?3.3:0;const n=p.n;if(n<5&&t>=.1+n*.25){p.n++;sfx.eswing();sweepHit(n%2?'UR':'DL',.82,2.95,7,{ch:.4,push:.3})}break}
     case'lift':v=t<.2?4:0;if(once(0,.2)){sfx.eswing();for(const f of victims())if(dist(f,p)<2.9&&off(p,f)<1){strikeOn(f,'DR',1.05,{ch:.1,stag:1.5,push:.5});if(!f.pl&&!f.boss)f.lf=.7}}break;

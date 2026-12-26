@@ -8,7 +8,7 @@ const heavyOf=f=>(GBF[f.w]||1)*(f.boss?1.6:1);
 /* 累積架勢。對象可以是自己、敵人或其他玩家，不是這台電腦負責的就通知對方 */
 function poise(f,v){if(!f||!coop||coop.over)return;if(f.pl){Net.send({k:'po',to:f.id,v:R2(v)});return}
   if(f!==p&&f.owner!==Net.me){Net.send({k:'poi',id:f.id,v:R2(v)});return}
-  if(f.state==='dead'||f.brk>0)return;if(f===p&&(!alive()||coop.inv>0))return;f.po=(f.po||0)+v*(f===p?p.holy>0||p.tm>0?.5:1:1/((PMAX[f.K]||1)*(f.boss&&!f.an?1.9:1)));f.poT=clock;if(f.po>=100)f===p?breakMe():breakE(f)}
+  if(f.state==='dead'||f.brk>0)return;if(f===p&&(!alive()||coop.inv>0))return;f.po=(f.po||0)+v*(f===p?(p.holy>0||p.tm>0?.5:1)*(cls('k')&&p.ap>0?.65:1):1/((PMAX[f.K]||1)*(f.boss&&!f.an?1.9:1)));f.poT=clock;if(f.po>=100)f===p?breakMe():breakE(f)}
 function breakE(f){f.po=0;f.brk=f.boss?1.9:1.6;f.hv=0;f.feintAt=0;f.punish=0;f.cl=0;set(f,'stag',f.brk);push(f,ang(p,f),dist(f,p)<4&&!f.vs?.5:.2);icon(f,'sweat',1.6);V3.shock(f.x,f.y,1.7,'#ffd75a');V3.spark({x:f.x,u:1.2,y:f.y},22,1.3);
   if(near6(f)){sfx.brk(f);if(!f.vs||clock-(f.mine||-9)<1.5){stop_=Math.max(stop_,.06);shake=5;say('破勢！快補一刀',GOLD_,0,30)}}}
 function breakMe(){p.po=0;p.brk=BREAK;p.st=Math.min(p.st,20);inp.held=null;p.perfect=false;set(p,'stag',BREAK);sfx.brk();shake=6;V3.shock(p.x,p.y,1.7,'#ff5a3a');say('你被破勢了！','#ff5a3a',0,132);

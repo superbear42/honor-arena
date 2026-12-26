@@ -4534,7 +4534,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 版本號：每次更新都要往上加。連線時三個人的版本必須一樣 */
 /* 場地比第一版大幾倍；所有位置都乘這個數，改這裡就全部跟著變 */
 const GS=1.3;
-const VER='1.6.1',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
+const VER='1.7.0',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
 const SET={sens:100,vol:50,mus:80,shake:100,pix:1,inv:0,lk:0,blood:1,limb:1,auto:1,name:'',char:'s',df:1,mode:0,crs:0,map:0,ff:1,trained:0,lo:{},tower:0,tfl:1};
 try{const o=JSON.parse(localStorage.getItem('honor-set')||'{}');for(const k in SET)if(typeof o[k]===typeof SET[k])SET[k]=o[k]}catch(e){}
 function save(){try{localStorage.setItem('honor-set',JSON.stringify(SET))}catch(e){}}
@@ -6292,7 +6292,7 @@ function hostTick(dt){const c=coop;c.t-=dt;if(c.prac)return pracTick();if(c.pvp)
   // 有人斷線：他負責的敵人由房主接手
   for(const f of c.ents.values())if(f.owner!==Net.me&&f.state!=='dead'&&clock-f.seen>(Net.peers.has(f.owner)?4:.6)){f.ep+=2;f.owner=Net.me;f.cool=1;set(f,'ready',0)}}
 function revive(hp){p.hp=hp;set(p,'ready',0);p.st=90;coop.inv=2;p.perfect=false}
-function foeDown(f){const c=coop;c.gone.add(f.id);if(f.ally)return;c.kills++;if(clock-(f.mine||-99)<8&&cls('d')&&alive()){p.hp=Math.min(p.max,p.hp+10);p.st=Math.min(maxSt(p),p.st+25)}c.hype=Math.min(1.2,c.hype+.6);loot(f);foeCry(f);if(clock-(f.mine||-99)<8)stat.kills++;if(clock-(f.mine||-99)<8||!c.br)say(f.nm+'倒下了','#ffd75a');sfx.drum(1);sfx.crowd(.12);if(c.mark&&c.mark.id===f.id)c.mark=null;for(const o of mine())if(o!==f&&dist(o,f)<4.5&&o.state==='ready'&&!o.an&&(!c.br||fac(o)===fac(f))){if(Math.random()<.5){icon(o,'alert');o.cool+=.6}else{icon(o,'anger');o.cool=Math.min(o.cool,.3)}}if(c.lock===f.id){c.lock=null;pickLock(0,5.5)}}
+function foeDown(f){const c=coop;c.gone.add(f.id);if(f.ally)return;duelWon(f.id);c.kills++;if(clock-(f.mine||-99)<8&&cls('d')&&alive()){p.hp=Math.min(p.max,p.hp+10);p.st=Math.min(maxSt(p),p.st+25)}c.hype=Math.min(1.2,c.hype+.6);loot(f);foeCry(f);if(clock-(f.mine||-99)<8)stat.kills++;if(clock-(f.mine||-99)<8||!c.br)say(f.nm+'倒下了','#ffd75a');sfx.drum(1);sfx.crowd(.12);if(c.mark&&c.mark.id===f.id)c.mark=null;for(const o of mine())if(o!==f&&dist(o,f)<4.5&&o.state==='ready'&&!o.an&&(!c.br||fac(o)===fac(f))){if(Math.random()<.5){icon(o,'alert');o.cool+=.6}else{icon(o,'anger');o.cool=Math.min(o.cool,.3)}}if(c.lock===f.id){c.lock=null;pickLock(0,5.5)}}
 function killFoe(f){f.hp=0;set(f,'dead',9);foeDown(f);if(clock-(f.mine||-99)<3)slow=Math.min(.25,slow+.25);sendCoop()}
 function downMe(){const by=clock-(p.hb||-9)<6?p.hby:'';if(coop.pvp){Net.send({k:'kill',by,w:p.w,x:R2(p.x),y:R2(p.y)});onKill(Net.me,by,p.w,p.x,p.y)}p.hp=0;if(coop.pvp&&by&&p.lpt&&CB[p.lpt]){p.cut=CB[p.lpt];V3.sever('me',p.lpt);sfx.chop()}p.lpt='';set(p,'dead',9);inp.held=null;inp.q=0;coop.rev=0;sfx.crowd(.15);const o=mine().filter(f=>f.state==='ready')[0];if(o&&!o.boss){set(o,'emote',1.8);o.em=4;if(o.an)sfx.howl();else{icon(o,'laugh');sfx.laugh(.7)}}sendCoop()}
 
@@ -6355,7 +6355,7 @@ function stepP(dt){const c=coop,L=L_();
     case'ready':if(inp.q){set(p,'block',9);break}
       p.run=!!(inp.sh&&ml&&p.st>4);sp=p.run?4.7:L?2.5:3;if(p.run)p.st=Math.max(0,p.st-COST.run*dt),p.rest=.3;
       if(ml&&(p.run||!L))turn(p,Math.atan2(my,mx),11*dt);else if(L)turn(p,ang(p,L),9*dt);break;
-    case'cast':{sp=1.2;const C=p.tgo;if(C&&C.state!=='dead')turn(p,ang(p,C),12*dt);if(p.t>=p.dur){p.landed=false;p.whiff=false;p.n=0;p.pow=1;if(p.hid>0&&p.skid!=='shad')p.hid=.1;set(p,'skill',SK[p.skid].dur)}break}
+    case'cast':{sp=1.2;const C=p.tgo;if(C&&C.state!=='dead')turn(p,ang(p,C),12*dt);if(!SK[p.skid]){set(p,'ready',0);break}if(p.t>=p.dur){p.landed=false;p.whiff=false;p.n=0;p.pow=1;if(p.hid>0&&p.skid!=='shad')p.hid=.1;set(p,'skill',SK[p.skid].dur)}break}
     case'skill':{const v=stepSkill(dt);lx=Math.cos(p.f)*v;ly=Math.sin(p.f)*v;break}
     case'emote':{const E=EMO[p.em];if(ml||inp.q){set(p,inp.q?'block':'ready',9);break}if(!p.done&&p.t>.45){p.done=true;emoteFx()}if(E[0]==='point'&&L)turn(p,ang(p,L),12*dt);if(E[3]&&p.t>E[3])set(p,'ready',0);break}
     case'block':sp=1.5;c.hb=Math.min(1,c.hb+dt*.25);if(!inp.q&&!p.perfect&&p.t>.12)set(p,'ready',0);if(p.perfect&&!c.threat)p.perfect=false;
@@ -6396,7 +6396,7 @@ function hitFoe(f,dir,k){const q=near_(f,dir==='U'?1.6:dir[0]==='D'?.8:1.25),rea
   if(dir==='S'){const w=p.sko||{};p.landed=true;stat.hits++;sfx.brk();shake=4;V3.spark(q,12);
     if(f.owner!==Net.me){Net.send({k:'hit',id:f.id,p:'b',v:4,s:1});return true}
     f.hv=0;f.feintAt=0;f.st=Math.max(0,f.st-15);poise(f,f.state==='block'||f.gw?34:20);if(w.dm){hurtE(f,w.dm,q);if(f.hp<=0)return true}if(!f.brk&&(!f.boss||Math.random()<.5))set(f,'stag',w.stag||.75);push(f,ang(p,f),w.push||.6);return true}
-  if(ubNow()&&(f.state==='block'||f.gw)){f.gw=0;poise(f,18)}if(p.hid>0)p.hid=.05;let dm=DMG[dir]*p.pow*wp.dmg*rnd(.92,1.08)*k*(1-.06*armLv(p)),pt=PART[dir];if(p.shotHit&&dir==='T')pt=pick(['b','b','h','l','r','tl','tr']);const pw=power(f);if(rear)pt=SWAP[pt]||pt;if(rear)dm*=cls('n')?1.95:1.5;if(p.bs)dm*=p.bs;if(p.ak==='v'&&p.ap>0)dm*=1.1;if(p.sko&&p.sko.dm)dm=p.sko.dm*(rear?1.3:1)*(p.bs||1);dm*=pw;const so=p.sko||{};if(gang)dm*=1.2;
+  if(ubNow()&&(f.state==='block'||f.gw)){f.gw=0;poise(f,18)}if(p.hid>0)p.hid=.05;let dm=DMG[dir]*p.pow*wp.dmg*rnd(.92,1.08)*k*(1-.06*armLv(p)),pt=PART[dir];if(p.shotHit&&dir==='T')pt=pick(['b','b','h','l','r','tl','tr']);const pw=power(f);if(rear)pt=SWAP[pt]||pt;if(rear)dm*=cls('n')?2:1.5;if(p.bs)dm*=p.bs;if(p.ak==='v'&&p.ap>0)dm*=1.1;if(p.sko&&p.sko.dm)dm=p.sko.dm*(rear?1.3:1)*(p.bs||1);dm*=pw;const so=p.sko||{};if(gang)dm*=1.2;
   if(f.owner!==Net.me){// 別人正在對付的敵人
     p.landed=true;if(f.brk>0)dm=execDm(f,dm,so);landed(dm);poise(f,9);stat.hits++;stat.dmg+=dm;if(rear)stat.back++;sfx.hit(p.shotHit?'arw':undefined,matE(f),f);V3.blood(q,12);shake=4;stop_=.05;f.flash=.05;say(rear?'背後偷襲！':'圍毆！','#ffe27a',0,30);Net.send({k:'hit',id:f.id,p:pt,v:R2(dm),c:wp.blunt?-1:sever_(so)?1:0,s:so.stag||rear&&p.pow>.9&&dir==='U'?1:0});return true}
   const sh=share(f,dir),same=sh>.5;for(const x in f.mem)f.mem[x]*=.86;f.mem[dir]=(f.mem[dir]||0)+1;f.fr+=((p.feinted?1:0)-f.fr)*.25;
@@ -6408,7 +6408,7 @@ function hitFoe(f,dir,k){const q=near_(f,dir==='U'?1.6:dir[0]==='D'?.8:1.25),rea
     spend(f,(T?7:10*p.pow+2)*Math.min(1.6,wp.gb));poise(f,(T?12:(p.shotHit?8:9+12*p.pow)*Math.min(2.2,wp.gb))*(so.dm!==undefined||so.ch!==undefined?1.5:1)*(p.fin?1.4:1));gain(.05);sfx.clang(p.shotHit?'arw':undefined,f.w,f);V3.spark(q,10);shake=2;stop_=.04;
     if(f.brk>0){p.landed=true;return true}if(f.st<=0){poise(f,45);if(f.brk>0)return true}
     set(f,'block',.3);say(same?'被看穿了':'被擋下','#b2b6c4');return false}
-  if(f.brk>0)dm=execDm(f,dm,so);else{if(p.fast||f.state==='stag')dm*=1.3;if(T&&f.state==='wind'&&!p.shotHit){dm*=1.35;gain(.2)}poise(f,(p.shotHit?4:so.stag?18:9*Math.sqrt(wp.gb))*(rear?1.6:1));if(so.dm===undefined&&so.ch===undefined&&!p.shotHit)gain(clamp(.15*wp.wind,.07,.24)*(k<1?.5:1)+(p.feinted?.3:0)+(rear?.1:0))}if(p.fast)dm*=wp.rip*(cls('s')?1.2:1);if(p.dgb>0){dm*=1.3;p.dgb=0;say('翻滾反擊！','#a8f0ff')}p.landed=true;
+  if(f.brk>0)dm=execDm(f,dm,so);else{if(p.fast||f.state==='stag')dm*=1.3;if(T&&f.state==='wind'&&!p.shotHit){dm*=1.35;gain(.2)}poise(f,(p.shotHit?4:so.stag?18:9*Math.sqrt(wp.gb))*(rear?1.6:1));if(so.dm===undefined&&so.ch===undefined&&!p.shotHit)gain(clamp(.15*wp.wind,.07,.24)*(k<1?.5:1)+(p.feinted?.3:0)+(rear?.1:0))}if(p.fast)dm*=wp.rip*(cls('s')?1.35:1);if(p.dgb>0){dm*=cls('n')?1.8:1.3;p.dgb=0;say('翻滾反擊！','#a8f0ff')}p.landed=true;
   if(rear){stat.back++;say('背後偷襲！','#ffe27a')}else if(p.feinted)say('騙招成功！','#ffe27a');else if(p.fast)say('反擊！','#ffe27a');else if(gang)say('圍毆！','#ffe27a');else if(f.state==='wind')say(T?'截擊！':'搶先！','#ffe27a');
   partE(f,pt,dm,false,sever_(so)||rear||p.fast?1:0);landed(dm);if(wp.id==='kus'&&T&&!so.dm&&f.hp>0&&!f.boss){const k=dist(f,p)-1.35;if(k>0)push(f,ang(p,f),-k)}const pu=so.push||(p.shotHit?0:wp.push);if(pu&&f.hp>0)push(f,ang(p,f),f.boss?pu*.3:pu);if(so.stag&&f.hp>0&&!f.boss&&!f.brk){f.hv=0;set(f,'stag',so.stag)}return true}
 function push(f,a,v){f.x+=v*Math.cos(a);f.y+=v*Math.sin(a)}
@@ -6519,7 +6519,7 @@ function stepE(f,dt,M,p=PL()){const up=f.vs?1:alive();const m=f.m,rr=f.rr,D=dist
   f.gang=gangers(f)>1;regen(f,dt)}
 /* 範圍攻擊：只能閃開或站遠 */
 function aoe(o,r,v,K){if(!alive()||coop.inv>0||coop.over)return;if(dist(o,p)>r)return;if(ghost())return evaded();take(v,ang(o,p));if(alive()){push(p,ang(o,p),.7);set(p,'stag',.7);say(K==='g'?'捶地不能擋，翻滾閃開':'旋風斬不能擋，要閃開','#d89aff',0,132)}}
-function take(v,a,by){if(held_())v*=.7;if(p.holy>0)v*=.6;if(p.ap>0){const b=p.ap/p.apm,u=Math.min(p.ap,v*(cls('k')?.7:.55));p.ap-=u;v-=u;const n=apArm(p.ap/p.apm),o=apArm(b);for(const k in n)if(o[k]&&!n[k])V3.dropGear('me',k);if(p.ap<=.01){p.ap=0;sfx.shatter();say('護甲碎了，去撿一件','#ff9a5a',0,120)}}if(by){p.hby=by;p.hb=clock}else if(clock-(p.hb||-9)>3)p.hby='';p.hp-=v;p.hid=0;p.flash=.05;stat.taken++;hurtMe(by);shake=7;stop_=.06;coop.hurt=.8;coop.hurtA.push({a:a+Math.PI,t:.9});p.perfect=false;inp.held=null;if(p.hp<=0)downMe()}
+function take(v,a,by){if(held_())v*=.7;if(p.holy>0)v*=.6;if(p.ap>0){const b=p.ap/p.apm,u=Math.min(p.ap,v*(cls('k')?.75:.55));p.ap-=u*(cls('k')?.6:1);v-=u;const n=apArm(p.ap/p.apm),o=apArm(b);for(const k in n)if(o[k]&&!n[k])V3.dropGear('me',k);if(p.ap<=.01){p.ap=0;sfx.shatter();say('護甲碎了，去撿一件','#ff9a5a',0,120)}}if(by){p.hby=by;p.hb=clock}else if(clock-(p.hb||-9)>3)p.hby='';p.hp-=v;p.hid=0;p.flash=.05;stat.taken++;hurtMe(by);shake=7;stop_=.06;coop.hurt=.8;coop.hurtA.push({a:a+Math.PI,t:.9});p.perfect=false;inp.held=null;if(p.hp<=0)downMe()}
 function hitP(f){const T=f.adir==='T',D=dist(f,p);f.whiff=false;if(!alive()||coop.inv>0)return;
   if(p.state==='skill'&&p.skid==='disa'&&!f.hv&&off(p,f)<BACK&&D<3+f.rr)return disarmE(f);
   if(p.state==='skill'&&(p.skid==='coun'||p.skid==='guar')&&!f.hv&&f.type!=='bash'&&off(p,f)<BACK){if(D<3+f.rr){if(p.skid==='guar'){f.whiff=true;guarHit(f)}else counter(f);return}}
@@ -6530,13 +6530,13 @@ function hitP(f){const T=f.adir==='T',D=dist(f,p);f.whiff=false;if(!alive()||coo
   const q={x:p.x+.35*Math.cos(ang(p,f)),u:1.25,y:p.y+.35*Math.sin(ang(p,f))},back=off(p,f)>BACK;
   if(f.hv){hurtP(f,1.15);if(alive()){set(p,'stag',.75);push(p,ang(f,p),.8);say('紫光的招不能擋，要閃開','#d89aff',0,132)}return}
   if(f.type==='bash'){{const b=p.state==='block';p.perfect=false;take(b?5:9*f.m.dmg,ang(f,p));if(alive()){set(p,'stag',b?.8:.45);push(p,ang(f,p),.6);if(b){poise(p,40);if(!p.brk)say('被推撞！看到紫光要閃，或先砍他','#ff9a5a',0,132)}}sfx.brk();return}}
-  if((p.perfect||p.eye>0&&p.state==='block')&&!back){p.perfect=false;coop.hpf=Math.min(1,coop.hpf+.3);stat.perfect++;p.qm=0;spend(p,COST.perfect);p.rest=0;p.rip=1;p.tg=f.id;set(p,'recover',.18);if(coop.prac)coop.prac.pf=1;gain(.6);p.po=Math.max(0,(p.po||0)-12);f.st=Math.max(0,f.st-10);poise(f,36);if(!f.brk){if(f.an&&!f.boss)set(f,'stag',.8);else{set(f,'recover',.64-.3*Math.min(1,DF().parry/3.5));f.whiff=true;f.cl=0}}for(const o of mine())o.cool=Math.max(o.cool,.75-.6*DF().sync);
+  if((p.perfect||p.eye>0&&p.state==='block')&&!back){p.perfect=false;coop.hpf=Math.min(1,coop.hpf+.3);stat.perfect++;p.qm=0;spend(p,COST.perfect);p.rest=0;p.rip=1;p.tg=f.id;set(p,'recover',.18);if(coop.prac)coop.prac.pf=1;gain(.6);if(cls('s'))p.st=Math.min(maxSt(p),p.st+18);p.po=Math.max(0,(p.po||0)-12);f.st=Math.max(0,f.st-10);poise(f,36);if(!f.brk){if(f.an&&!f.boss)set(f,'stag',.8);else{set(f,'recover',.64-.3*Math.min(1,DF().parry/3.5));f.whiff=true;f.cl=0}}for(const o of mine())o.cool=Math.max(o.cool,.75-.6*DF().sync);
     sfx.perfect();V3.spark(q,34,1.6);V3.shock(p.x,p.y,2.2,'#fff0a0');V3.star3(q,1.5,.22);shake=3;stop_=.09;slow=.28;coop.hype=1;sfx.crowd(.15);if(!f.brk)say('彈刀！','#ffe27a',0,30);return}
   if(p.state==='block'&&!back){const ok=!T&&p.dir===f.adir,c=(ok?COST.match:T?14:COST.block)*(f.m.bc||1)*wp.blk*(cls('m')?.75:1);
     if(p.st<c*.5){hurtP(f,.4);poise(p,200);return}
     if(wp.id==='ton')p.rip=.6;spend(p,c*.5);p.perfect=false;poise(p,(ok?11:20)*(f.m.bc||1)*(.4+.6*wp.blk)*(f.type==='charge'?1.6:1));if(p.brk)return;p.qm=Math.min(p.qm||0,.4);gain(.08);sfx.clang(f.w,wp.id);V3.spark(q,12);shake=3;stop_=.05;push(p,ang(f,p),.12);if(coop.prac)coop.prac.b++;say(ok?'格擋（方向正確）':'格擋','#dfe2e2',0,132);p.perfect=false;return}
   hurtP(f,(back?1.2:1)*(p.brk>0?1.35:p.state==='cast'?1.25:p.state==='roll'?1.15:1));if(back&&alive())say('背後中刀！','#ff5a3a',0,132)}
-function hurtP(f,k){p.tgh=f.id;if(p.state==='cast'){p.skid='';sfx.brk();say('起手被打斷！','#ff5a3a',0,30)}else if(p.state==='skill'&&p.skid&&!ARMORED.includes(p.skid))say('招式被打斷！','#ff5a3a',0,30);const dm=DMG[f.adir]*.92*f.m.dmg*k*rnd(.92,1.08)*(1-.06*armLv(f)),q=PART[f.adir]||'b';take(dm,ang(f,p));if(!alive())return;
+function hurtP(f,k){p.tgh=f.id;if(p.state==='cast'&&!(p.rage>0)){p.skid='';sfx.brk();say('起手被打斷！','#ff5a3a',0,30)}else if(p.state==='skill'&&p.skid&&!ARMORED.includes(p.skid))say('招式被打斷！','#ff5a3a',0,30);const dm=DMG[f.adir]*.92*f.m.dmg*k*rnd(.92,1.08)*(1-.06*armLv(f)),q=PART[f.adir]||'b';take(dm,ang(f,p));if(!alive())return;
   if(wound(p,q,dm/36))say('你的'+PNAME[q]+'受傷：'+HURT[q],'#ff8a5a',0,112);if(q==='h'&&lv(p,'h'))p.dizzy=1.8;V3.blood({x:p.x,u:1.2,y:p.y},8);push(p,ang(f,p),.2);if(!p.brk&&p.state!=='strike'&&!(p.rage>0)&&!(p.state==='skill'&&ARMORED.includes(p.skid)))set(p,'hit',.32)}
 
 /* ---------- 每一步 ---------- */
@@ -6714,7 +6714,7 @@ const WPN={
   scy:{nm:'大鐮刀',tip:'半圈都掃得到，把人勾過來，容易斷肢',wind:1.5,dmg:1.25,arm:1.1,blk:1.35,rec:1.35,reach:.5,arc:2.1,rip:1,gb:1.2,cost:1.15,push:-.45,sk:['reap','phan']},
   odc:{nm:'大太刀',tip:'最長的刀，按住越久砍越痛',wind:1.55,dmg:1.3,arm:1.15,blk:1.2,rec:1.3,reach:.7,arc:1.1,rip:1.1,gb:1.4,cost:1.2,chg:1,sk:['line','moon']},
   nag:{nm:'薙刀',tip:'長又靈活，適合一個打多個',wind:1.1,dmg:.98,arm:.95,blk:1,rec:1,reach:.55,arc:1.45,rip:1,gb:1,cost:1,sk:['mill','lift']},
-  kus:{nm:'鎖鐮',tip:'左鍵近身快砍，右鍵甩鎖鏈把人拉過來',wind:.7,dmg:.92,arm:.9,blk:1.2,rec:.7,reach:-.1,arc:1,rip:1.2,gb:.8,cost:.75,trch:1.7,sk:['hook','chai']},
+  kus:{nm:'鎖鐮',tip:'左鍵近身快砍，右鍵甩鎖鏈把人拉過來',wind:.7,dmg:1.03,arm:.9,blk:1.2,rec:.7,reach:-.1,arc:1,rip:1.2,gb:.8,cost:.75,trch:1.7,sk:['hook','chai']},
   trd:{nm:'三叉戟',tip:'左鍵遠刺，還能撒網困住人',wind:1,dmg:1.14,arm:1.15,blk:1.05,rec:1,reach:.6,arc:1,rip:1,gb:1.1,cost:1,stab:1,sk:['net','hurl']},
   bow:{nm:'弓',tip:'按住左鍵拉弓，拉滿最痛，右鍵近身揮砍',wind:.9,dmg:.5,arm:.6,blk:1.6,rec:.9,reach:-.2,arc:.9,rip:1,gb:.6,cost:.8,rng:{k:'arw',dm:20,dr:.85,am:5,rg:2.8,st:8},sk:['rain','back']},
   xbw:{nm:'弩',tip:'一發很重，射完要重新上弦',wind:1,dmg:.5,arm:.7,blk:1.5,rec:1,reach:-.2,arc:.9,rip:1,gb:.8,cost:.8,rng:{k:'blt',dm:32,dr:0,ld:2.7,st:7},sk:['burst','pier']},
@@ -6723,7 +6723,7 @@ for(const k in WPN)WPN[k].id=k;
 const WID=Object.keys(WPN),FIST={nm:'空手',tip:''},FANG={nm:'野獸',tip:''},wOf=f=>WPN[f.pl?f.m.w:f.w]||(f.an?FANG:FIST),CW={s:'kat',k:'sns',v:'axe'};
 const SK={
   iai:{nm:'居合斬',tip:'衝過去斬斷一整排',cd:8,st:18,dur:.62},coun:{nm:'燕返',tip:'架勢中被打就自動反擊',cd:10,st:12,dur:.95},
-  bash:{nm:'盾擊',tip:'撞暈面前的人',cd:5,st:14,dur:.42},wall:{nm:'盾牆衝鋒',tip:'舉盾往前撞，正面無敵',cd:10,st:20,dur:.8},
+  bash:{nm:'盾擊',tip:'撞暈面前的人，加很多破勢',cd:5,st:14,dur:.42},wall:{nm:'盾牆衝鋒',tip:'舉盾往前撞，正面無敵',cd:10,st:20,dur:.8},
   whirl:{nm:'旋風斬',tip:'連掃周圍兩圈',cd:9,st:24,dur:.95},leap:{nm:'躍擊',tip:'跳起來往下劈，碎甲',cd:10,st:22,dur:.85},
   tri:{nm:'三連突',tip:'連刺三下，很遠',cd:7,st:18,dur:.8},swp:{nm:'橫掃千軍',tip:'掃開周圍所有人',cd:9,st:20,dur:.65},
   flur:{nm:'亂舞',tip:'連砍八刀',cd:9,st:24,dur:1.15},step:{nm:'影步',tip:'閃到目標背後',cd:7,st:14,dur:.34},
@@ -6739,8 +6739,8 @@ const SK={
   burst:{nm:'連弩',tip:'連射五發',cd:10,st:18,dur:.85},pier:{nm:'穿心箭',tip:'貫穿所有人',cd:9,st:16,dur:.7},
   fan:{nm:'扇形飛刀',tip:'一次丟五把',cd:8,st:14,dur:.42},shad:{nm:'影襲',tip:'閃到目標背後刺一刀',cd:9,st:16,dur:.45},
   // 職業絕技（V）
-  eye:{nm:'心眼',tip:'六秒內每次格擋都是彈刀',cd:26,st:0,dur:.5},holy:{nm:'聖護',tip:'補護甲，自己和附近隊友少受傷',cd:26,st:0,dur:.55},bers:{nm:'狂暴',tip:'七秒內更痛、砍人回血',cd:28,st:0,dur:.65},smok:{nm:'煙霧彈',tip:'四秒內敵人看不到你',cd:24,st:0,dur:.4},
-  heal:{nm:'調息',tip:'自己和附近隊友回血',cd:30,st:0,dur:.8},dule:{nm:'決鬥',tip:'指定一個敵人，對他更痛',cd:22,st:0,dur:.5},houn:{nm:'喚獵犬',tip:'叫獵犬幫忙二十六秒',cd:34,st:0,dur:.6},inst:{nm:'戰場本能',tip:'七秒內招式不花鬥志，體力補滿',cd:26,st:0,dur:.45}};
+  eye:{nm:'心眼',tip:'六秒內每次格擋都是彈刀',cd:26,st:0,dur:.5},holy:{nm:'聖護',tip:'補護甲，自己和附近隊友少受傷',cd:26,st:0,dur:.55},bers:{nm:'狂暴',tip:'七秒內更痛、砍人回血',cd:28,st:0,dur:.65},smok:{nm:'煙霧彈',tip:'五秒內敵人看不到你，下一刀特別痛，回體力',cd:24,st:0,dur:.4},
+  heal:{nm:'調息',tip:'自己和附近隊友回血',cd:30,st:0,dur:.8},dule:{nm:'決鬥',tip:'指定一個對手，對他傷害多五成；打倒他回血、回一格鬥志',cd:22,st:0,dur:.5},houn:{nm:'喚獵犬',tip:'叫獵犬幫忙二十六秒',cd:34,st:0,dur:.6},inst:{nm:'戰場本能',tip:'七秒內招式不花鬥志，體力補滿',cd:26,st:0,dur:.45}};
 /* 不能擋的招式：推、撞、抓、套、砸地。玩家、敵人、野獸用同一套提示（紫光、紫字、警告聲、方向），
    清單以外的招都擋得住，也不會出現紫光。起手時間見 duel.js 的 CAST，不能擋的一定比較長。 */
 const UNB=new Set(['bash','wall','whirl','leap','quake','bang','hook','net','kick','laso','bann','thro','shov']),ubNow=()=>p.state==='skill'&&UNB.has(p.skid);
@@ -6780,8 +6780,8 @@ function stepSkill(dt){const id=p.skid,t=p.t,T=p.tgo,D=T?dist(T,p):9,once=(n,at_
   switch(id){
     case'iai':if(t>.2&&t<.4){v=16;for(const f of victims())if(!p.hitS.has(f.id)&&dist(f,p)<1.5){p.hitS.add(f.id);strikeOn(f,'UR',1.6,{ch:.25,push:.2})}}if(once(0,0))p.hitS=new Set();if(once(1,.2)){sfx.eswing();V3.dust(p.x,p.y,10,1.4)}break;
     case'coun':break;
-    case'bash':v=t<.16?3:0;if(once(0,.15))sweepHit('S',1,2.05,.75,{stag:1,push:.8});break;
-    case'wall':v=6.2;if(once(0,0))p.hitS=new Set();for(const f of victims())if(!p.hitS.has(f.id)&&dist(f,p)<1.35&&off(p,f)<1){p.hitS.add(f.id);strikeOn(f,'S',1,{stag:1.1,push:1.4,dm:12})}if(Math.random()<dt*20)V3.dust(p.x,p.y,2);break;
+    case'bash':v=t<.16?3:0;if(once(0,.15)&&sweepHit('S',1.7,2.05,.75,{stag:1.2,push:.8}))for(const f of victims())if(dist(f,p)<2.4&&off(p,f)<.8)poise(f,22);break;
+    case'wall':v=6.2;if(once(0,0))p.hitS=new Set();for(const f of victims())if(!p.hitS.has(f.id)&&dist(f,p)<1.35&&off(p,f)<1){p.hitS.add(f.id);strikeOn(f,'S',1,{stag:1.2,push:1.4,dm:26})}if(Math.random()<dt*20)V3.dust(p.x,p.y,2);break;
     case'whirl':v=1.6;if(once(0,.12)||once(1,.52)){sfx.eswing();sweepHit(p.n===1?'UR':'DL',1,2.6,7,{ch:.4,push:.35});V3.shock(p.x,p.y,2.5,'#ffe0a0')}break;
     case'leap':v=t<.45?clamp((D-1.2)*3.2,1.5,8):0;if(once(0,.46)){sweepHit('U',1.35,2,7,{ch:0,stag:.8,push:.4});V3.shock(p.x,p.y,2,'#ffb04a');V3.dust(p.x,p.y,16,1.7);shake=6;sfx.brk()}break;
     case'tri':v=1.5;if(once(0,.12)||once(1,.34)||once(2,.56)){sfx.thrust();sweepHit(p.dir,.85,3.3,.3,{ch:.45,one:1,push:p.n===3?.7:0})}break;
@@ -6799,7 +6799,7 @@ function sweepHit(dir,k,R,arc,o={}){const H=victims().filter(f=>dist(f,p)<R+(f.b
 
 /* ---------- 打到其他玩家：由被打的人自己判定，格擋不吃虧 ---------- */
 const FLIP={U:'U',UL:'UR',UR:'UL',DL:'DR',DR:'DL',T:'T',S:'S'};
-function hitPl(m,dir,k,o={}){const rear=off(m,p)>BACK,q=near_(m,1.25);if(p.hid>0)p.hid=.05;let dm=(o.dm||DMG[dir]||8)*p.pow*(o.raw?1:wp.dmg)*power(m)*(p.ak==='v'?1.1:1)*rnd(.92,1.08)*k*(rear?1.4:1)*(p.bs||1)*(coop.pvp?.85:.5);
+function hitPl(m,dir,k,o={}){const rear=off(m,p)>BACK,q=near_(m,1.25);if(p.hid>0)p.hid=.05;let dm=(o.dm||DMG[dir]||8)*p.pow*(o.raw?1:wp.dmg)*power(m)*(p.ak==='v'?1.1:1)*rnd(.92,1.08)*k*(rear?cls('n')?1.75:1.4:1)*(p.fast?cls('s')?1.35:1.1:1)*(p.dgb>0?cls('n')?1.6:1.2:1)*(p.bs||1)*(coop.pvp?.85:.5);p.dgb=0;
   p.landed=true;V3.star3(q,.5,.1);shake=3;stop_=.03;landed(dm);Net.send({k:'ph',to:m.id,d:dir,v:R2(dm),x:R2(p.x),y:R2(p.y),h:o.ch===0?1:0,ub:ubNow()?1:0,n:p.state==='strike'&&p.type==='swing'&&!p.shotHit?1:0,w:R2(wp.gb*(p.pow||1)),g:p.shotHit?1:0,s:o.stag||0,c:sever_(o)?1:0,u:R2(o.push||wp.push||.15)});if(!coop.pvp)say('小心，砍到隊友了','#ff9a5a',0,120);return true}
 function gotHit(id,q){const c=coop;if(!(c.pvp||c.ff)||!alive()||c.inv>0||c.over||c.ph!=='fight')return;let v=num(q.v,0,90);const o={x:num(q.x,-15,15),y:num(q.y,-15,15)},a=ang(o,p),dir=FLIP[q.d]||'U',back=off(p,o)>BACK,nm=Net.peers.get(id)?.name||'對手',rep=(r,v)=>Net.send({k:'phr',to:id,r,v});
   if(ghost())return evaded();if(clock-(p.clP||-9)<.4)return;
@@ -6809,10 +6809,10 @@ function gotHit(id,q){const c=coop;if(!(c.pvp||c.ff)||!alive()||c.inv>0||c.over|
   if(p.state==='skill'&&p.skid==='wall'&&!back)return rep(1);
   if(p.state==='block'&&!back&&(q.ub||q.d==='S'))say('這招擋不住，看到紫光要閃開','#d89aff',0,132);
   if(p.state==='block'&&!back&&q.d!=='S'&&!q.ub){const w={x:p.x+.35*Math.cos(p.f),u:1.25,y:p.y+.35*Math.sin(p.f)};
-    if((p.t<.24*(p.pw||1)&&!(p.noP>0)||p.eye>0)&&!p.mash){stat.perfect++;p.qm=0;gain(.6);p.po=Math.max(0,(p.po||0)-12);p.rip=1;p.tg=id;set(p,'recover',.18);sfx.perfect();V3.spark(w,30,1.5);V3.shock(p.x,p.y,2,'#fff0a0');say('彈刀！',GOLD_,0,30);rep(2);return}
+    if((p.t<.24*(p.pw||1)&&!(p.noP>0)||p.eye>0)&&!p.mash){stat.perfect++;p.qm=0;gain(.6);if(cls('s'))p.st=Math.min(maxSt(p),p.st+18);p.po=Math.max(0,(p.po||0)-12);p.rip=1;p.tg=id;set(p,'recover',.18);sfx.perfect();V3.spark(w,30,1.5);V3.shock(p.x,p.y,2,'#fff0a0');say('彈刀！',GOLD_,0,30);rep(2);return}
     const ok=p.dir===dir,cst=(ok?COST.match:COST.block)*wp.blk*clamp(v/14,.6,2);if(p.st<cst*.5){take(v*.4,a,id);if(alive())poise(p,200);rep(0);return}
     if(wp.id==='ton')p.rip=.6;spend(p,cst*.5);poise(p,(ok?10:17)*(.4+.6*wp.blk)*clamp(num(q.w,.2,9,1),.6,2.2)*(q.h?2:1));if(q.h&&!p.brk)take(v*.15,a,id);if(p.brk||!alive())return rep(1);p.qm=Math.min(p.qm||0,.4);gain(.08);sfx.clang(undefined,wp.id);V3.spark(w,12);push(p,a,.12);say(ok?'格擋（方向正確）':'格擋','#dfe2e2',0,132);rep(1);return}
-  const pt=PART[dir],ex=p.brk>0;if(ex){v=Math.max(v*1.8,32);p.brk=0;sfx.perfect();V3.star3({x:p.x,u:1.3,y:p.y},1.6,.25);slow=Math.max(slow,.2);say('被處決！','#ff5a3a',0,30)}else if(p.state==='cast'){v*=1.25;p.skid='';say('起手被打斷！','#ff5a3a',0,30)}else if(p.state==='roll')v*=1.15;if(!ex&&!q.h)poise(p,9);if(pt)wound(p,back?SWAP[pt]||pt:pt,v/36);rep(3,R2(v));if(ex)rep(6);p.lpt=q.c?back?SWAP[pt]||pt:pt:'';take(v,a,id);V3.blood({x:p.x,u:1.2,y:p.y},8);if(!c.pvp)say('被'+nm+'誤傷','#ff9a5a',0,132);if(alive()){push(p,a,num(q.u,0,2));if(!p.brk&&!(p.rage>0)&&!(p.state==='skill'&&ARMORED.includes(p.skid))){set(p,q.s?'stag':'hit',q.s?Math.min(.8,num(q.s,0,2)):.3);if(ex)p.hn=2}}}
+  const pt=PART[dir],ex=p.brk>0;if(ex){v=Math.max(v*1.8,32);p.brk=0;sfx.perfect();V3.star3({x:p.x,u:1.3,y:p.y},1.6,.25);slow=Math.max(slow,.2);say('被處決！','#ff5a3a',0,30)}else if(p.state==='cast'&&!(p.rage>0)){v*=1.25;p.skid='';say('起手被打斷！','#ff5a3a',0,30)}else if(p.state==='roll')v*=1.15;if(!ex&&!q.h)poise(p,9);if(pt)wound(p,back?SWAP[pt]||pt:pt,v/36);rep(3,R2(v));if(ex)rep(6);p.lpt=q.c?back?SWAP[pt]||pt:pt:'';take(v,a,id);V3.blood({x:p.x,u:1.2,y:p.y},8);if(!c.pvp)say('被'+nm+'誤傷','#ff9a5a',0,132);if(alive()){push(p,a,num(q.u,0,2));if(!p.brk&&!(p.rage>0)&&!(p.state==='skill'&&ARMORED.includes(p.skid))){set(p,q.s?'stag':'hit',q.s?Math.min(.8,num(q.s,0,2)):.3);if(ex)p.hn=2}}}
 /* 封架：擋下就還手，架勢不結束 */
 function guarHit(o){p.f=ang(p,o);sfx.clang();sfx.punch();V3.spark({x:p.x+.4*Math.cos(p.f),u:1.25,y:p.y+.4*Math.sin(p.f)},18,1.2);say('擋下，還手！',GOLD_,0,30);const w=p.pow;p.pow=1;for(const f of victims())if(dist(f,p)<2.6&&off(p,f)<1){strikeOn(f,'DL',1.5,{ch:0,stag:.7,push:.4});break}p.pow=w}
 /* 燕返：反擊打你的人 */
@@ -6821,10 +6821,10 @@ function counter(o){p.f=ang(p,o);stat.perfect++;p.qm=0;sfx.perfect();V3.spark({x
 /* ================= 職業、遠程武器、新武器的技能 ================= */
 /* 職業：w 起始武器、sk 專屬絕技（V 鍵）、pas 天賦（效果寫在用到的地方，搜尋 cls('代號')） */
 const CLS={
-  s:{nm:'武士',w:'kat',sk:'eye',pas:'格擋後的反擊傷害提高兩成'},
-  k:{nm:'騎士',w:'sns',sk:'holy',pas:'護甲多吸收一些傷害'},
+  s:{nm:'武士',w:'kat',sk:'eye',pas:'彈刀會回體力，擋完或彈完的反擊更痛'},
+  k:{nm:'騎士',w:'sns',sk:'holy',pas:'護甲更耐用、擋更多傷害，護甲還在時不容易被破勢'},
   v:{nm:'維京人',w:'axe',sk:'bers',pas:'血越少，傷害越高'},
-  n:{nm:'忍者',w:'kus',sk:'smok',pas:'翻滾省一半體力，背刺更痛'},
+  n:{nm:'忍者',w:'kus',sk:'smok',pas:'翻滾省體力，閃過攻擊後下一刀特別痛，背刺更痛'},
   m:{nm:'僧兵',w:'nag',sk:'heal',pas:'體力回得快，格擋更省力'},
   d:{nm:'角鬥士',w:'trd',sk:'dule',pas:'擊倒敵人會回血、回體力'},
   h:{nm:'獵人',w:'bow',sk:'houn',pas:'遠程更痛，對野獸傷害高三成'},
@@ -6832,7 +6832,7 @@ const CLS={
 const CKEY=Object.keys(CLS),cls=k=>Net.state.char===k,CSK=new Set(CKEY.map(k=>CLS[k].sk));
 for(const k of CKEY)CW[k]=CLS[k].w;
 /* 傷害加成：天賦與絕技一起算 */
-function power(f){let m=1;if(cls('v'))m*=1+.35*(1-p.hp/p.max);if(cls('h')&&f.an)m*=1.3;if(p.du&&p.du.t>0&&p.du.id===f.id)m*=1.35;if(wp.id==='fst')m*=1+.04*Math.min(10,p.hc||0);if(coop.md===4)m*=1+.08*towerTier(coop.wave);return m}
+function power(f){let m=1;if(cls('v'))m*=1+.35*(1-p.hp/p.max);if(cls('h')&&f.an)m*=1.3;if(p.du&&p.du.t>0&&p.du.id===f.id)m*=1.5;if(wp.id==='fst')m*=1+.04*Math.min(10,p.hc||0);if(coop.md===4)m*=1+.08*towerTier(coop.wave);return m}
 /* 打中之後：吸血、連擊數 */
 function landed(dm){if(p.ls>0)p.hp=Math.min(p.max,p.hp+dm*.25);p.hc=clock-(p.hcT||-9)<2?(p.hc||0)+1:1;p.hcT=clock}
 function buffs(dt){for(const k of['eye','holy','ls','hid','load'])p[k]=Math.max(0,(p[k]||0)-dt);if(p.du&&(p.du.t-=dt)<=0)p.du=null;
@@ -6887,13 +6887,14 @@ function heel(f,dt){const D=dist(f,p),a=ang(f,p);f.t+=dt;if(f.state!=='ready'&&f
 /* ---------- 絕技的效果 ---------- */
 function ult(id){const say_=(t,c=GOLD_)=>say(t,c,0,120),near=f=>dist(f,p)<6;
   if(id==='eye'){p.eye=6;V3.shock(p.x,p.y,2.2,'#a8d0ff');say_('六秒內，格擋都是彈刀','#a8d0ff')}
-  else if(id==='holy'){p.holy=6;p.ap=Math.min(p.apm,p.ap+45);V3.shock(p.x,p.y,5,'#ffe27a');Net.send({k:'buf',b:'holy',x:R2(p.x),y:R2(p.y)});say_('六秒內受到的傷害減少四成')}
+  else if(id==='holy'){p.holy=6;p.ap=Math.min(p.apm,p.ap+32);V3.shock(p.x,p.y,5,'#ffe27a');Net.send({k:'buf',b:'holy',x:R2(p.x),y:R2(p.y)});say_('六秒內受到的傷害減少四成')}
   else if(id==='bers'){p.rage=7;p.ls=7;V3.shock(p.x,p.y,3,'#ff4a32');shake=5;say_('七秒內砍人會回血','#ff9a5a')}
-  else if(id==='smok'){p.hid=4;p.bs=1.9;V3.smoke(p.x,p.y);for(const f of mine())if(!f.vs&&!f.boss&&near(f)){f.hv=0;f.feintAt=0;set(f,'ready',0);f.cool=Math.max(f.cool,1);icon(f,'alert',1.5)}say_('敵人看不到你，下一刀特別痛','#c0c8e0')}
+  else if(id==='smok'){p.hid=5;p.bs=2.2;p.st=Math.min(maxSt(p),p.st+40);V3.smoke(p.x,p.y);for(const f of mine())if(!f.vs&&!f.boss&&near(f)){f.hv=0;f.feintAt=0;set(f,'ready',0);f.cool=Math.max(f.cool,1);icon(f,'alert',1.5)}say_('敵人看不到你，下一刀特別痛','#c0c8e0')}
   else if(id==='heal'){healMe(38);V3.shock(p.x,p.y,5,'#8fdc78');Net.send({k:'buf',b:'heal',x:R2(p.x),y:R2(p.y)})}
-  else if(id==='dule'){const T=p.tgo&&!p.tgo.pl?p.tgo:upFoes().sort((a,b)=>dist(a,p)-dist(b,p))[0];if(T){p.du={id:T.id,t:10};if(T.owner===Net.me){T.mad=8;T.vs='';icon(T,'anger',2)}sfx.grunt(.8);say_('向'+T.nm+'挑戰，對他傷害提高','#ff9a5a')}}
+  else if(id==='dule'){const T=p.tgo&&(!p.tgo.pl||coop.pvp)?p.tgo:upFoes().sort((a,b)=>dist(a,p)-dist(b,p))[0];if(T){p.du={id:T.id,t:10};if(T.owner===Net.me){T.mad=8;T.vs='';icon(T,'anger',2)}sfx.grunt(.8);say_('向'+(T.nm||T.name||'對手')+'挑戰，對他傷害提高','#ff9a5a')}}
   else if(id==='houn')hound();
   else if(id==='inst'){for(const k in p.cd)if(!CSK.has(k))p.cd[k]=0;p.st=maxSt(p);p.am={};p.load=0;p.fr=7;V3.shock(p.x,p.y,2.4,'#ffd75a');say_('七秒內招式不花鬥志')}}
+function duelWon(id){if(!p.du||p.du.id!==id)return;p.du=null;if(alive()){p.sp=Math.min(3,(p.sp||0)+1);p.hp=Math.min(p.max,p.hp+20);say('決鬥獲勝！回一格鬥志、回血','#ffd75a',0,120)}}
 function healMe(v){p.hp=Math.min(p.max,p.hp+v);for(const k in p.inj)p.inj[k]*=.3;p.st=Math.min(maxSt(p),p.st+30);sfx.ok();say('生命回復','#8fdc78',0,120)}
 
 /* ---------- 新武器的技能，回傳往前的速度 ---------- */
@@ -6905,7 +6906,7 @@ function newSkill(id,dt,once,T,D){const t=p.t;let v=0;const dash=(a,b,sp,r,k,o)=
     case'guar':break;
     case'reap':if(once(0,.34)){sfx.eswing();const n=sweepHit('UR',1.3,3.3,7,{ch:.3,push:-1.1});V3.shock(p.x,p.y,3.3,'#c0a0ff');if(n){p.hp=Math.min(p.max,p.hp+7*n);say('收割，回復 '+7*n+' 生命','#8fdc78',0,120)}}break;
     case'phan':dash(.06,.3,17,1.4,1.25,{ch:.2,stag:.4});if(once(1,.06))V3.smoke(p.x,p.y,.5);break;
-    case'line':if(once(0,.5)){sfx.eswing();sfx.thrust();shake=6;const c=Math.cos(p.f),s=Math.sin(p.f);for(const f of victims()){const x=(f.x-p.x)*c+(f.y-p.y)*s,y=Math.abs((f.y-p.y)*c-(f.x-p.x)*s);if(x>0&&x<5.6&&y<.75)strikeOn(f,'U',1.75,{ch:.1,push:.3})}for(let i=1;i<6;i++)V3.dust(p.x+c*i,p.y+s*i,6,1.2);V3.slash(p.x,p.y,p.f,5.6)}break;
+    case'line':if(once(0,.5)){sfx.eswing();sfx.thrust();shake=6;const c=Math.cos(p.f),s=Math.sin(p.f);for(const f of victims()){const x=(f.x-p.x)*c+(f.y-p.y)*s,y=Math.abs((f.y-p.y)*c-(f.x-p.x)*s);if(x>0&&x<5.6&&y<.75)strikeOn(f,'U',1.6,{ch:.1,push:.3})}for(let i=1;i<6;i++)V3.dust(p.x+c*i,p.y+s*i,6,1.2);V3.slash(p.x,p.y,p.f,5.6)}break;
     case'moon':v=t<.2?-9:t>.36&&t<.5?10:0;if(once(0,.46)){sfx.eswing();sweepHit('UR',1.45,3,1.7,{ch:.25,push:.5})}break;
     case'mill':{const[x,y]=moveDir(),L=Math.hypot(x,y);if(L)p.f=Math.atan2(y,x);v=L?3.3:0;const n=p.n;if(n<5&&t>=.1+n*.25){p.n++;sfx.eswing();sweepHit(n%2?'UR':'DL',.82,2.95,7,{ch:.4,push:.3})}break}
     case'lift':v=t<.2?4:0;if(once(0,.2)){sfx.eswing();for(const f of victims())if(dist(f,p)<2.9&&off(p,f)<1){strikeOn(f,'DR',1.05,{ch:.1,stag:1.5,push:.5});if(!f.pl&&!f.boss)f.lf=.7}}break;
@@ -6931,7 +6932,7 @@ Object.assign(WPN,{
   gdo:{nm:'關刀',tip:'最重的長兵器，一刀掃倒一片',wind:1.55,dmg:1.24,arm:1.5,blk:1.15,rec:1.4,reach:.55,arc:1.55,rip:1,gb:1.7,cost:1.15,push:.35,sk:['drag','bann']}});
 Object.assign(SK,{
   kick:{nm:'斯巴達踢',tip:'把人踹飛，撞倒後面的人',cd:7,st:16,dur:.6},phal:{nm:'方陣推進',tip:'舉盾前進，邊擋邊刺',cd:11,st:20,dur:2.1},
-  laso:{nm:'套馬索',tip:'套住遠處的人，甩出去撞人',cd:9,st:16,dur:.72},gall:{nm:'馳射',tip:'自由跑動，連射六箭',cd:10,st:18,dur:1.45},
+  laso:{nm:'套馬索',tip:'套住遠處的人，甩出去撞人',cd:9,st:16,dur:.6},gall:{nm:'馳射',tip:'自由跑動，連射六箭',cd:10,st:18,dur:1.45},
   pnce:{nm:'猛撲',tip:'飛撲把人壓倒，再補一爪',cd:8,st:18,dur:.72},gash:{nm:'剜割',tip:'兩刀交叉，造成大量流血',cd:8,st:18,dur:.62},
   drag:{nm:'拖刀斬',tip:'拖著刀往前衝，再往上猛掃',cd:9,st:22,dur:1},bann:{nm:'立戰旗',tip:'旗子範圍內，全隊更痛、體力回得快',cd:18,st:14,dur:.62},
   // 絕技（V）
@@ -6988,6 +6989,8 @@ const buffs0=buffs;buffs=function(dt){buffs0(dt);const c=coop;for(const k of['mo
   // 獵鷹：先打鎖定的，再打最近的
   if(p.hw){const h=p.hw;h.t-=dt;h.n-=dt;if(h.n<=0&&h.t>.5&&alive()){const T=L_()&&dist(L_(),p)<9?L_():victims().filter(f=>!f.hd&&(!f.pl||c.pvp)).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(T){h.n=1.15;h.id=T.id;h.at=.3;V3.hawk(p.x,p.y,T.x,T.y);sfx.hawk()}else h.n=.3}
     if(h.at>0&&(h.at-=dt)<=0){const f=victims().find(f=>f.id===h.id);if(f)raw_(f,'U',{dm:14,ch:0,stag:.7})}if(h.t<=0)p.hw=null}};
+// 打倒對手玩家也算數：角鬥士的特長、決鬥獲勝
+const kill0=onKill;onKill=function(id,by,...r){kill0(id,by,...r);if(by&&by===Net.me&&id!==by&&coop.pvp&&alive())beatPl(id)};
 const hud0=hud;hud=function(){hud0();if(!coop||scene!=='fight'||endT||!alive())return;const R=[];
   if(cls('p'))R.push(['盾勢',p.gd||0,3,'#ffd75a']);if(cls('u'))R.push(['氣勢',p.qi||0,5,'#7fdc92']);if(cls('o')&&p.mom>0)R.push(['衝勁',1,1,'#8ad4ff']);
   if(p.tm>0)R.push(['死守 '+Math.ceil(p.tm),0,0,'#ff9a5a']);if(p.hw)R.push(['獵鷹 '+Math.ceil(p.hw.t),0,0,'#ffe0a0']);if(p.fl)R.push(['戰旗',0,0,'#ff9a5a']);
@@ -6995,6 +6998,7 @@ const hud0=hud;hud=function(){hud0();if(!coop||scene!=='fight'||endT||!alive())r
 sfx.hawk=()=>{tone(1900,1250,.28,.1,'sawtooth');tone(2500,1500,.22,.06,'triangle',.05)};
 /* 固定傷害的一擊，不受武器和當下力道影響 */
 function raw_(f,dir,o){const w=p.pow;p.pow=1;const r=strikeOn(f,dir,1,{raw:1,...o});p.pow=w;return r}
+function beatPl(id){if(cls('d')){p.hp=Math.min(p.max,p.hp+10);p.st=Math.min(maxSt(p),p.st+25)}duelWon(id)}
 function setFlag(x,y){(coop.bans||(coop.bans=[])).push({x,y,t:9});V3.flag(x,y,3.4,9);V3.shock(x,y,3.4,'#ffd75a')}
 
 /* ---------- 技能與絕技，回傳往前的速度 ---------- */
@@ -7002,7 +7006,7 @@ const XSK={
   kick(t,dt,once){if(once(0,.18)){const f=victims().filter(f=>dist(f,p)<2.2+(f.boss?.3:0)&&off(p,f)<.8).sort((a,b)=>dist(a,p)-dist(b,p))[0];sfx.grunt(.7);if(!f)return 0;shake=7;sfx.brk();sfx.drum(1);V3.shock(p.x+Math.cos(p.f),p.y+Math.sin(p.f),1.6,'#ffe0a0');V3.dust(p.x,p.y,10,1.4);strikeOn(f,'S',1,{dm:24*(f.pl?1:power(f)),stag:1.35,push:f.boss?.7:.2});if(!f.boss)fling(f,p.f,3.6)}return t<.14?4.5:0},
   phal(t,dt,once,T){if(T&&T.state!=='dead')turn(p,ang(p,T),3.5*dt);const n=p.n;if(n<5&&t>=.12+n*.42){p.n++;sfx.thrust();sweepHit('T',.78,3,.5,{ch:.4,push:.55})}return 1.9},
   laso(t,dt,once){if(once(0,0))aimFar(7);const T=p.tgo&&p.tgo.state!=='dead'?p.tgo:null;if(T&&t<.24)turn(p,ang(p,T),14*dt);if(once(1,.24)){sfx.swing();const f=T&&dist(T,p)<6.8&&off(p,T)<.7&&!wall(p,T)?T:null;V3.rope(p.x,p.y,f?f.x:p.x+5.5*Math.cos(p.f),f?f.y:p.y+5.5*Math.sin(p.f),.5);p.ls_=f;if(!f)say('沒套到','#b2b6c4',0,30)}
-    if(once(2,.42)&&p.ls_){const f=p.ls_;p.ls_=null;if(f.state==='dead'||!raw_(f,'T',{dm:15,ch:0,stag:1.5,push:.01}))return 0;if(!f.pl&&!f.boss){const O=upFoes().filter(o=>o!==f&&!o.ally),L=[1.9,-1.9].map(s=>{const a=p.f+Math.PI-s*.75;return[a,O.filter(o=>Math.abs(wrap(ang(f,o)-a))<.6&&dist(o,f)<4).length]}).sort((a,b)=>b[1]-a[1])[0];fling(f,L[0],3.4)}}return 0},
+    if(once(2,.42)&&p.ls_){const f=p.ls_;p.ls_=null;if(f.state==='dead'||!raw_(f,'T',{dm:24,ch:0,stag:1.6,push:.01}))return 0;if(!f.pl&&!f.boss){const O=upFoes().filter(o=>o!==f&&!o.ally),L=[1.9,-1.9].map(s=>{const a=p.f+Math.PI-s*.75;return[a,O.filter(o=>Math.abs(wrap(ang(f,o)-a))<.6&&dist(o,f)<4).length]}).sort((a,b)=>b[1]-a[1])[0];fling(f,L[0],3.4)}}return 0},
   gall(t,dt,once){if(once(0,0))aimFar(9.5);const T=p.tgo&&p.tgo.state!=='dead'?p.tgo:null;if(T)turn(p,ang(p,T),14*dt);const[x,y]=moveDir(),L=Math.hypot(x,y);if(L){p.x+=x/L*5*dt;p.y+=y/L*5*dt;if(Math.random()<dt*14)V3.dust(p.x,p.y,2)}
     const n=p.n-1;if(n<6&&t>=.18+n*.21){p.n++;fire('arw',11,rnd(-.04,.04),{ch:.5,warn:0})}return 0},
   pnce(t,dt,once,T,D){if(once(0,.36)){for(const f of victims())if(dist(f,p)<1.9+(f.boss?.3:0)&&off(p,f)<1.2)strikeOn(f,'U',1.1,{ch:.15,stag:1.1});V3.dust(p.x,p.y,12,1.4);shake=5;sfx.growl(.8)}
@@ -7028,7 +7032,7 @@ const heavyOf=f=>(GBF[f.w]||1)*(f.boss?1.6:1);
 /* 累積架勢。對象可以是自己、敵人或其他玩家，不是這台電腦負責的就通知對方 */
 function poise(f,v){if(!f||!coop||coop.over)return;if(f.pl){Net.send({k:'po',to:f.id,v:R2(v)});return}
   if(f!==p&&f.owner!==Net.me){Net.send({k:'poi',id:f.id,v:R2(v)});return}
-  if(f.state==='dead'||f.brk>0)return;if(f===p&&(!alive()||coop.inv>0))return;f.po=(f.po||0)+v*(f===p?p.holy>0||p.tm>0?.5:1:1/((PMAX[f.K]||1)*(f.boss&&!f.an?1.9:1)));f.poT=clock;if(f.po>=100)f===p?breakMe():breakE(f)}
+  if(f.state==='dead'||f.brk>0)return;if(f===p&&(!alive()||coop.inv>0))return;f.po=(f.po||0)+v*(f===p?(p.holy>0||p.tm>0?.5:1)*(cls('k')&&p.ap>0?.65:1):1/((PMAX[f.K]||1)*(f.boss&&!f.an?1.9:1)));f.poT=clock;if(f.po>=100)f===p?breakMe():breakE(f)}
 function breakE(f){f.po=0;f.brk=f.boss?1.9:1.6;f.hv=0;f.feintAt=0;f.punish=0;f.cl=0;set(f,'stag',f.brk);push(f,ang(p,f),dist(f,p)<4&&!f.vs?.5:.2);icon(f,'sweat',1.6);V3.shock(f.x,f.y,1.7,'#ffd75a');V3.spark({x:f.x,u:1.2,y:f.y},22,1.3);
   if(near6(f)){sfx.brk(f);if(!f.vs||clock-(f.mine||-9)<1.5){stop_=Math.max(stop_,.06);shake=5;say('破勢！快補一刀',GOLD_,0,30)}}}
 function breakMe(){p.po=0;p.brk=BREAK;p.st=Math.min(p.st,20);inp.held=null;p.perfect=false;set(p,'stag',BREAK);sfx.brk();shake=6;V3.shock(p.x,p.y,1.7,'#ff5a3a');say('你被破勢了！','#ff5a3a',0,132);

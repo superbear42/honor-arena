@@ -13,7 +13,7 @@ const WPN={
   scy:{nm:'大鐮刀',tip:'半圈都掃得到，把人勾過來，容易斷肢',wind:1.5,dmg:1.25,arm:1.1,blk:1.35,rec:1.35,reach:.5,arc:2.1,rip:1,gb:1.2,cost:1.15,push:-.45,sk:['reap','phan']},
   odc:{nm:'大太刀',tip:'最長的刀，按住越久砍越痛',wind:1.55,dmg:1.3,arm:1.15,blk:1.2,rec:1.3,reach:.7,arc:1.1,rip:1.1,gb:1.4,cost:1.2,chg:1,sk:['line','moon']},
   nag:{nm:'薙刀',tip:'長又靈活，適合一個打多個',wind:1.1,dmg:.98,arm:.95,blk:1,rec:1,reach:.55,arc:1.45,rip:1,gb:1,cost:1,sk:['mill','lift']},
-  kus:{nm:'鎖鐮',tip:'左鍵近身快砍，右鍵甩鎖鏈把人拉過來',wind:.7,dmg:.92,arm:.9,blk:1.2,rec:.7,reach:-.1,arc:1,rip:1.2,gb:.8,cost:.75,trch:1.7,sk:['hook','chai']},
+  kus:{nm:'鎖鐮',tip:'左鍵近身快砍，右鍵甩鎖鏈把人拉過來',wind:.7,dmg:1.03,arm:.9,blk:1.2,rec:.7,reach:-.1,arc:1,rip:1.2,gb:.8,cost:.75,trch:1.7,sk:['hook','chai']},
   trd:{nm:'三叉戟',tip:'左鍵遠刺，還能撒網困住人',wind:1,dmg:1.14,arm:1.15,blk:1.05,rec:1,reach:.6,arc:1,rip:1,gb:1.1,cost:1,stab:1,sk:['net','hurl']},
   bow:{nm:'弓',tip:'按住左鍵拉弓，拉滿最痛，右鍵近身揮砍',wind:.9,dmg:.5,arm:.6,blk:1.6,rec:.9,reach:-.2,arc:.9,rip:1,gb:.6,cost:.8,rng:{k:'arw',dm:20,dr:.85,am:5,rg:2.8,st:8},sk:['rain','back']},
   xbw:{nm:'弩',tip:'一發很重，射完要重新上弦',wind:1,dmg:.5,arm:.7,blk:1.5,rec:1,reach:-.2,arc:.9,rip:1,gb:.8,cost:.8,rng:{k:'blt',dm:32,dr:0,ld:2.7,st:7},sk:['burst','pier']},
@@ -22,7 +22,7 @@ for(const k in WPN)WPN[k].id=k;
 const WID=Object.keys(WPN),FIST={nm:'空手',tip:''},FANG={nm:'野獸',tip:''},wOf=f=>WPN[f.pl?f.m.w:f.w]||(f.an?FANG:FIST),CW={s:'kat',k:'sns',v:'axe'};
 const SK={
   iai:{nm:'居合斬',tip:'衝過去斬斷一整排',cd:8,st:18,dur:.62},coun:{nm:'燕返',tip:'架勢中被打就自動反擊',cd:10,st:12,dur:.95},
-  bash:{nm:'盾擊',tip:'撞暈面前的人',cd:5,st:14,dur:.42},wall:{nm:'盾牆衝鋒',tip:'舉盾往前撞，正面無敵',cd:10,st:20,dur:.8},
+  bash:{nm:'盾擊',tip:'撞暈面前的人，加很多破勢',cd:5,st:14,dur:.42},wall:{nm:'盾牆衝鋒',tip:'舉盾往前撞，正面無敵',cd:10,st:20,dur:.8},
   whirl:{nm:'旋風斬',tip:'連掃周圍兩圈',cd:9,st:24,dur:.95},leap:{nm:'躍擊',tip:'跳起來往下劈，碎甲',cd:10,st:22,dur:.85},
   tri:{nm:'三連突',tip:'連刺三下，很遠',cd:7,st:18,dur:.8},swp:{nm:'橫掃千軍',tip:'掃開周圍所有人',cd:9,st:20,dur:.65},
   flur:{nm:'亂舞',tip:'連砍八刀',cd:9,st:24,dur:1.15},step:{nm:'影步',tip:'閃到目標背後',cd:7,st:14,dur:.34},
@@ -38,8 +38,8 @@ const SK={
   burst:{nm:'連弩',tip:'連射五發',cd:10,st:18,dur:.85},pier:{nm:'穿心箭',tip:'貫穿所有人',cd:9,st:16,dur:.7},
   fan:{nm:'扇形飛刀',tip:'一次丟五把',cd:8,st:14,dur:.42},shad:{nm:'影襲',tip:'閃到目標背後刺一刀',cd:9,st:16,dur:.45},
   // 職業絕技（V）
-  eye:{nm:'心眼',tip:'六秒內每次格擋都是彈刀',cd:26,st:0,dur:.5},holy:{nm:'聖護',tip:'補護甲，自己和附近隊友少受傷',cd:26,st:0,dur:.55},bers:{nm:'狂暴',tip:'七秒內更痛、砍人回血',cd:28,st:0,dur:.65},smok:{nm:'煙霧彈',tip:'四秒內敵人看不到你',cd:24,st:0,dur:.4},
-  heal:{nm:'調息',tip:'自己和附近隊友回血',cd:30,st:0,dur:.8},dule:{nm:'決鬥',tip:'指定一個敵人，對他更痛',cd:22,st:0,dur:.5},houn:{nm:'喚獵犬',tip:'叫獵犬幫忙二十六秒',cd:34,st:0,dur:.6},inst:{nm:'戰場本能',tip:'七秒內招式不花鬥志，體力補滿',cd:26,st:0,dur:.45}};
+  eye:{nm:'心眼',tip:'六秒內每次格擋都是彈刀',cd:26,st:0,dur:.5},holy:{nm:'聖護',tip:'補護甲，自己和附近隊友少受傷',cd:26,st:0,dur:.55},bers:{nm:'狂暴',tip:'七秒內更痛、砍人回血',cd:28,st:0,dur:.65},smok:{nm:'煙霧彈',tip:'五秒內敵人看不到你，下一刀特別痛，回體力',cd:24,st:0,dur:.4},
+  heal:{nm:'調息',tip:'自己和附近隊友回血',cd:30,st:0,dur:.8},dule:{nm:'決鬥',tip:'指定一個對手，對他傷害多五成；打倒他回血、回一格鬥志',cd:22,st:0,dur:.5},houn:{nm:'喚獵犬',tip:'叫獵犬幫忙二十六秒',cd:34,st:0,dur:.6},inst:{nm:'戰場本能',tip:'七秒內招式不花鬥志，體力補滿',cd:26,st:0,dur:.45}};
 /* 不能擋的招式：推、撞、抓、套、砸地。玩家、敵人、野獸用同一套提示（紫光、紫字、警告聲、方向），
    清單以外的招都擋得住，也不會出現紫光。起手時間見 duel.js 的 CAST，不能擋的一定比較長。 */
 const UNB=new Set(['bash','wall','whirl','leap','quake','bang','hook','net','kick','laso','bann','thro','shov']),ubNow=()=>p.state==='skill'&&UNB.has(p.skid);
@@ -79,8 +79,8 @@ function stepSkill(dt){const id=p.skid,t=p.t,T=p.tgo,D=T?dist(T,p):9,once=(n,at_
   switch(id){
     case'iai':if(t>.2&&t<.4){v=16;for(const f of victims())if(!p.hitS.has(f.id)&&dist(f,p)<1.5){p.hitS.add(f.id);strikeOn(f,'UR',1.6,{ch:.25,push:.2})}}if(once(0,0))p.hitS=new Set();if(once(1,.2)){sfx.eswing();V3.dust(p.x,p.y,10,1.4)}break;
     case'coun':break;
-    case'bash':v=t<.16?3:0;if(once(0,.15))sweepHit('S',1,2.05,.75,{stag:1,push:.8});break;
-    case'wall':v=6.2;if(once(0,0))p.hitS=new Set();for(const f of victims())if(!p.hitS.has(f.id)&&dist(f,p)<1.35&&off(p,f)<1){p.hitS.add(f.id);strikeOn(f,'S',1,{stag:1.1,push:1.4,dm:12})}if(Math.random()<dt*20)V3.dust(p.x,p.y,2);break;
+    case'bash':v=t<.16?3:0;if(once(0,.15)&&sweepHit('S',1.7,2.05,.75,{stag:1.2,push:.8}))for(const f of victims())if(dist(f,p)<2.4&&off(p,f)<.8)poise(f,22);break;
+    case'wall':v=6.2;if(once(0,0))p.hitS=new Set();for(const f of victims())if(!p.hitS.has(f.id)&&dist(f,p)<1.35&&off(p,f)<1){p.hitS.add(f.id);strikeOn(f,'S',1,{stag:1.2,push:1.4,dm:26})}if(Math.random()<dt*20)V3.dust(p.x,p.y,2);break;
     case'whirl':v=1.6;if(once(0,.12)||once(1,.52)){sfx.eswing();sweepHit(p.n===1?'UR':'DL',1,2.6,7,{ch:.4,push:.35});V3.shock(p.x,p.y,2.5,'#ffe0a0')}break;
     case'leap':v=t<.45?clamp((D-1.2)*3.2,1.5,8):0;if(once(0,.46)){sweepHit('U',1.35,2,7,{ch:0,stag:.8,push:.4});V3.shock(p.x,p.y,2,'#ffb04a');V3.dust(p.x,p.y,16,1.7);shake=6;sfx.brk()}break;
     case'tri':v=1.5;if(once(0,.12)||once(1,.34)||once(2,.56)){sfx.thrust();sweepHit(p.dir,.85,3.3,.3,{ch:.45,one:1,push:p.n===3?.7:0})}break;
@@ -98,7 +98,7 @@ function sweepHit(dir,k,R,arc,o={}){const H=victims().filter(f=>dist(f,p)<R+(f.b
 
 /* ---------- 打到其他玩家：由被打的人自己判定，格擋不吃虧 ---------- */
 const FLIP={U:'U',UL:'UR',UR:'UL',DL:'DR',DR:'DL',T:'T',S:'S'};
-function hitPl(m,dir,k,o={}){const rear=off(m,p)>BACK,q=near_(m,1.25);if(p.hid>0)p.hid=.05;let dm=(o.dm||DMG[dir]||8)*p.pow*(o.raw?1:wp.dmg)*power(m)*(p.ak==='v'?1.1:1)*rnd(.92,1.08)*k*(rear?1.4:1)*(p.bs||1)*(coop.pvp?.85:.5);
+function hitPl(m,dir,k,o={}){const rear=off(m,p)>BACK,q=near_(m,1.25);if(p.hid>0)p.hid=.05;let dm=(o.dm||DMG[dir]||8)*p.pow*(o.raw?1:wp.dmg)*power(m)*(p.ak==='v'?1.1:1)*rnd(.92,1.08)*k*(rear?cls('n')?1.75:1.4:1)*(p.fast?cls('s')?1.35:1.1:1)*(p.dgb>0?cls('n')?1.6:1.2:1)*(p.bs||1)*(coop.pvp?.85:.5);p.dgb=0;
   p.landed=true;V3.star3(q,.5,.1);shake=3;stop_=.03;landed(dm);Net.send({k:'ph',to:m.id,d:dir,v:R2(dm),x:R2(p.x),y:R2(p.y),h:o.ch===0?1:0,ub:ubNow()?1:0,n:p.state==='strike'&&p.type==='swing'&&!p.shotHit?1:0,w:R2(wp.gb*(p.pow||1)),g:p.shotHit?1:0,s:o.stag||0,c:sever_(o)?1:0,u:R2(o.push||wp.push||.15)});if(!coop.pvp)say('小心，砍到隊友了','#ff9a5a',0,120);return true}
 function gotHit(id,q){const c=coop;if(!(c.pvp||c.ff)||!alive()||c.inv>0||c.over||c.ph!=='fight')return;let v=num(q.v,0,90);const o={x:num(q.x,-15,15),y:num(q.y,-15,15)},a=ang(o,p),dir=FLIP[q.d]||'U',back=off(p,o)>BACK,nm=Net.peers.get(id)?.name||'對手',rep=(r,v)=>Net.send({k:'phr',to:id,r,v});
   if(ghost())return evaded();if(clock-(p.clP||-9)<.4)return;
@@ -108,10 +108,10 @@ function gotHit(id,q){const c=coop;if(!(c.pvp||c.ff)||!alive()||c.inv>0||c.over|
   if(p.state==='skill'&&p.skid==='wall'&&!back)return rep(1);
   if(p.state==='block'&&!back&&(q.ub||q.d==='S'))say('這招擋不住，看到紫光要閃開','#d89aff',0,132);
   if(p.state==='block'&&!back&&q.d!=='S'&&!q.ub){const w={x:p.x+.35*Math.cos(p.f),u:1.25,y:p.y+.35*Math.sin(p.f)};
-    if((p.t<.24*(p.pw||1)&&!(p.noP>0)||p.eye>0)&&!p.mash){stat.perfect++;p.qm=0;gain(.6);p.po=Math.max(0,(p.po||0)-12);p.rip=1;p.tg=id;set(p,'recover',.18);sfx.perfect();V3.spark(w,30,1.5);V3.shock(p.x,p.y,2,'#fff0a0');say('彈刀！',GOLD_,0,30);rep(2);return}
+    if((p.t<.24*(p.pw||1)&&!(p.noP>0)||p.eye>0)&&!p.mash){stat.perfect++;p.qm=0;gain(.6);if(cls('s'))p.st=Math.min(maxSt(p),p.st+18);p.po=Math.max(0,(p.po||0)-12);p.rip=1;p.tg=id;set(p,'recover',.18);sfx.perfect();V3.spark(w,30,1.5);V3.shock(p.x,p.y,2,'#fff0a0');say('彈刀！',GOLD_,0,30);rep(2);return}
     const ok=p.dir===dir,cst=(ok?COST.match:COST.block)*wp.blk*clamp(v/14,.6,2);if(p.st<cst*.5){take(v*.4,a,id);if(alive())poise(p,200);rep(0);return}
     if(wp.id==='ton')p.rip=.6;spend(p,cst*.5);poise(p,(ok?10:17)*(.4+.6*wp.blk)*clamp(num(q.w,.2,9,1),.6,2.2)*(q.h?2:1));if(q.h&&!p.brk)take(v*.15,a,id);if(p.brk||!alive())return rep(1);p.qm=Math.min(p.qm||0,.4);gain(.08);sfx.clang(undefined,wp.id);V3.spark(w,12);push(p,a,.12);say(ok?'格擋（方向正確）':'格擋','#dfe2e2',0,132);rep(1);return}
-  const pt=PART[dir],ex=p.brk>0;if(ex){v=Math.max(v*1.8,32);p.brk=0;sfx.perfect();V3.star3({x:p.x,u:1.3,y:p.y},1.6,.25);slow=Math.max(slow,.2);say('被處決！','#ff5a3a',0,30)}else if(p.state==='cast'){v*=1.25;p.skid='';say('起手被打斷！','#ff5a3a',0,30)}else if(p.state==='roll')v*=1.15;if(!ex&&!q.h)poise(p,9);if(pt)wound(p,back?SWAP[pt]||pt:pt,v/36);rep(3,R2(v));if(ex)rep(6);p.lpt=q.c?back?SWAP[pt]||pt:pt:'';take(v,a,id);V3.blood({x:p.x,u:1.2,y:p.y},8);if(!c.pvp)say('被'+nm+'誤傷','#ff9a5a',0,132);if(alive()){push(p,a,num(q.u,0,2));if(!p.brk&&!(p.rage>0)&&!(p.state==='skill'&&ARMORED.includes(p.skid))){set(p,q.s?'stag':'hit',q.s?Math.min(.8,num(q.s,0,2)):.3);if(ex)p.hn=2}}}
+  const pt=PART[dir],ex=p.brk>0;if(ex){v=Math.max(v*1.8,32);p.brk=0;sfx.perfect();V3.star3({x:p.x,u:1.3,y:p.y},1.6,.25);slow=Math.max(slow,.2);say('被處決！','#ff5a3a',0,30)}else if(p.state==='cast'&&!(p.rage>0)){v*=1.25;p.skid='';say('起手被打斷！','#ff5a3a',0,30)}else if(p.state==='roll')v*=1.15;if(!ex&&!q.h)poise(p,9);if(pt)wound(p,back?SWAP[pt]||pt:pt,v/36);rep(3,R2(v));if(ex)rep(6);p.lpt=q.c?back?SWAP[pt]||pt:pt:'';take(v,a,id);V3.blood({x:p.x,u:1.2,y:p.y},8);if(!c.pvp)say('被'+nm+'誤傷','#ff9a5a',0,132);if(alive()){push(p,a,num(q.u,0,2));if(!p.brk&&!(p.rage>0)&&!(p.state==='skill'&&ARMORED.includes(p.skid))){set(p,q.s?'stag':'hit',q.s?Math.min(.8,num(q.s,0,2)):.3);if(ex)p.hn=2}}}
 /* 封架：擋下就還手，架勢不結束 */
 function guarHit(o){p.f=ang(p,o);sfx.clang();sfx.punch();V3.spark({x:p.x+.4*Math.cos(p.f),u:1.25,y:p.y+.4*Math.sin(p.f)},18,1.2);say('擋下，還手！',GOLD_,0,30);const w=p.pow;p.pow=1;for(const f of victims())if(dist(f,p)<2.6&&off(p,f)<1){strikeOn(f,'DL',1.5,{ch:0,stag:.7,push:.4});break}p.pow=w}
 /* 燕返：反擊打你的人 */

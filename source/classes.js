@@ -7,7 +7,7 @@ Object.assign(WPN,{
   gdo:{nm:'關刀',tip:'最重的長兵器，一刀掃倒一片',wind:1.55,dmg:1.24,arm:1.5,blk:1.15,rec:1.4,reach:.55,arc:1.55,rip:1,gb:1.7,cost:1.15,push:.35,sk:['drag','bann']}});
 Object.assign(SK,{
   kick:{nm:'斯巴達踢',tip:'把人踹飛，撞倒後面的人',cd:7,st:16,dur:.6},phal:{nm:'方陣推進',tip:'舉盾前進，邊擋邊刺',cd:11,st:20,dur:2.1},
-  laso:{nm:'套馬索',tip:'套住遠處的人，甩出去撞人',cd:9,st:16,dur:.72},gall:{nm:'馳射',tip:'自由跑動，連射六箭',cd:10,st:18,dur:1.45},
+  laso:{nm:'套馬索',tip:'套住遠處的人，甩出去撞人',cd:9,st:16,dur:.6},gall:{nm:'馳射',tip:'自由跑動，連射六箭',cd:10,st:18,dur:1.45},
   pnce:{nm:'猛撲',tip:'飛撲把人壓倒，再補一爪',cd:8,st:18,dur:.72},gash:{nm:'剜割',tip:'兩刀交叉，造成大量流血',cd:8,st:18,dur:.62},
   drag:{nm:'拖刀斬',tip:'拖著刀往前衝，再往上猛掃',cd:9,st:22,dur:1},bann:{nm:'立戰旗',tip:'旗子範圍內，全隊更痛、體力回得快',cd:18,st:14,dur:.62},
   // 絕技（V）
@@ -64,6 +64,8 @@ const buffs0=buffs;buffs=function(dt){buffs0(dt);const c=coop;for(const k of['mo
   // 獵鷹：先打鎖定的，再打最近的
   if(p.hw){const h=p.hw;h.t-=dt;h.n-=dt;if(h.n<=0&&h.t>.5&&alive()){const T=L_()&&dist(L_(),p)<9?L_():victims().filter(f=>!f.hd&&(!f.pl||c.pvp)).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(T){h.n=1.15;h.id=T.id;h.at=.3;V3.hawk(p.x,p.y,T.x,T.y);sfx.hawk()}else h.n=.3}
     if(h.at>0&&(h.at-=dt)<=0){const f=victims().find(f=>f.id===h.id);if(f)raw_(f,'U',{dm:14,ch:0,stag:.7})}if(h.t<=0)p.hw=null}};
+// 打倒對手玩家也算數：角鬥士的特長、決鬥獲勝
+const kill0=onKill;onKill=function(id,by,...r){kill0(id,by,...r);if(by&&by===Net.me&&id!==by&&coop.pvp&&alive())beatPl(id)};
 const hud0=hud;hud=function(){hud0();if(!coop||scene!=='fight'||endT||!alive())return;const R=[];
   if(cls('p'))R.push(['盾勢',p.gd||0,3,'#ffd75a']);if(cls('u'))R.push(['氣勢',p.qi||0,5,'#7fdc92']);if(cls('o')&&p.mom>0)R.push(['衝勁',1,1,'#8ad4ff']);
   if(p.tm>0)R.push(['死守 '+Math.ceil(p.tm),0,0,'#ff9a5a']);if(p.hw)R.push(['獵鷹 '+Math.ceil(p.hw.t),0,0,'#ffe0a0']);if(p.fl)R.push(['戰旗',0,0,'#ff9a5a']);
@@ -71,6 +73,7 @@ const hud0=hud;hud=function(){hud0();if(!coop||scene!=='fight'||endT||!alive())r
 sfx.hawk=()=>{tone(1900,1250,.28,.1,'sawtooth');tone(2500,1500,.22,.06,'triangle',.05)};
 /* 固定傷害的一擊，不受武器和當下力道影響 */
 function raw_(f,dir,o){const w=p.pow;p.pow=1;const r=strikeOn(f,dir,1,{raw:1,...o});p.pow=w;return r}
+function beatPl(id){if(cls('d')){p.hp=Math.min(p.max,p.hp+10);p.st=Math.min(maxSt(p),p.st+25)}duelWon(id)}
 function setFlag(x,y){(coop.bans||(coop.bans=[])).push({x,y,t:9});V3.flag(x,y,3.4,9);V3.shock(x,y,3.4,'#ffd75a')}
 
 /* ---------- 技能與絕技，回傳往前的速度 ---------- */
@@ -78,7 +81,7 @@ const XSK={
   kick(t,dt,once){if(once(0,.18)){const f=victims().filter(f=>dist(f,p)<2.2+(f.boss?.3:0)&&off(p,f)<.8).sort((a,b)=>dist(a,p)-dist(b,p))[0];sfx.grunt(.7);if(!f)return 0;shake=7;sfx.brk();sfx.drum(1);V3.shock(p.x+Math.cos(p.f),p.y+Math.sin(p.f),1.6,'#ffe0a0');V3.dust(p.x,p.y,10,1.4);strikeOn(f,'S',1,{dm:24*(f.pl?1:power(f)),stag:1.35,push:f.boss?.7:.2});if(!f.boss)fling(f,p.f,3.6)}return t<.14?4.5:0},
   phal(t,dt,once,T){if(T&&T.state!=='dead')turn(p,ang(p,T),3.5*dt);const n=p.n;if(n<5&&t>=.12+n*.42){p.n++;sfx.thrust();sweepHit('T',.78,3,.5,{ch:.4,push:.55})}return 1.9},
   laso(t,dt,once){if(once(0,0))aimFar(7);const T=p.tgo&&p.tgo.state!=='dead'?p.tgo:null;if(T&&t<.24)turn(p,ang(p,T),14*dt);if(once(1,.24)){sfx.swing();const f=T&&dist(T,p)<6.8&&off(p,T)<.7&&!wall(p,T)?T:null;V3.rope(p.x,p.y,f?f.x:p.x+5.5*Math.cos(p.f),f?f.y:p.y+5.5*Math.sin(p.f),.5);p.ls_=f;if(!f)say('沒套到','#b2b6c4',0,30)}
-    if(once(2,.42)&&p.ls_){const f=p.ls_;p.ls_=null;if(f.state==='dead'||!raw_(f,'T',{dm:15,ch:0,stag:1.5,push:.01}))return 0;if(!f.pl&&!f.boss){const O=upFoes().filter(o=>o!==f&&!o.ally),L=[1.9,-1.9].map(s=>{const a=p.f+Math.PI-s*.75;return[a,O.filter(o=>Math.abs(wrap(ang(f,o)-a))<.6&&dist(o,f)<4).length]}).sort((a,b)=>b[1]-a[1])[0];fling(f,L[0],3.4)}}return 0},
+    if(once(2,.42)&&p.ls_){const f=p.ls_;p.ls_=null;if(f.state==='dead'||!raw_(f,'T',{dm:24,ch:0,stag:1.6,push:.01}))return 0;if(!f.pl&&!f.boss){const O=upFoes().filter(o=>o!==f&&!o.ally),L=[1.9,-1.9].map(s=>{const a=p.f+Math.PI-s*.75;return[a,O.filter(o=>Math.abs(wrap(ang(f,o)-a))<.6&&dist(o,f)<4).length]}).sort((a,b)=>b[1]-a[1])[0];fling(f,L[0],3.4)}}return 0},
   gall(t,dt,once){if(once(0,0))aimFar(9.5);const T=p.tgo&&p.tgo.state!=='dead'?p.tgo:null;if(T)turn(p,ang(p,T),14*dt);const[x,y]=moveDir(),L=Math.hypot(x,y);if(L){p.x+=x/L*5*dt;p.y+=y/L*5*dt;if(Math.random()<dt*14)V3.dust(p.x,p.y,2)}
     const n=p.n-1;if(n<6&&t>=.18+n*.21){p.n++;fire('arw',11,rnd(-.04,.04),{ch:.5,warn:0})}return 0},
   pnce(t,dt,once,T,D){if(once(0,.36)){for(const f of victims())if(dist(f,p)<1.9+(f.boss?.3:0)&&off(p,f)<1.2)strikeOn(f,'U',1.1,{ch:.15,stag:1.1});V3.dust(p.x,p.y,12,1.4);shake=5;sfx.growl(.8)}
