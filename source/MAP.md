@@ -38,7 +38,7 @@
 
 - **audio.js**（43KB）亂世擂台 聲音模組 第二版：SND 75、snk 159、sfx 160
 - **glue.js**（5KB）把聲音接到遊戲：out 4、audio 5、matE 12、foeSwing 13、hot 28
-- **view3.js**（67KB）立體畫面：box 24、free 178、side 191、spark 337、dust 340、shock 341、render 350、add 370
+- **view3.js**（68KB）立體畫面：box 24、free 178、side 191、spark 337、dust 340、shock 341、render 352、add 372
 - **classes-view.js**（22KB）四個新職業的外觀：fold 13、XFX 105
 - **duel-view.js**（2KB）武學的姿勢、丟出去的兵器
 - **gear.js**（19KB）武器、技能、護甲、地上物品：WPN 4、WID 22、pool 62、GOLD_ 70、once 78、strikeOn 96、dir 103、back 103
@@ -48,7 +48,7 @@
 - **duel.js**（13KB）攻防克制：架勢、拼刀、鬥志、起手、配招：poise 9、execDm 17、gain 19、free_ 20、clash 27、kit 45、skOf 46、CAST 48
 - **core.js**（73KB）戰鬥核心（第三人稱、自由走動）：boss 71、ang 101、dist 101、off 104、coop 106、set 114、alive 118、push 316
 - **beast.js**（13KB）野獸與陣營：near6 7、pickT 13、see 14、stay 14、mad 14、foeDmg 22、hitO 23、aoeAll 30
-- **hud.js**（28KB）鏡頭與戰鬥介面：INK 2、PAPER 2、GOLD 2、STEEL 2、blade 40、open 70、hud 89、draw 144
+- **hud.js**（29KB）鏡頭與戰鬥介面：INK 2、PAPER 2、GOLD 2、STEEL 2、blade 42、open 74、hud 93、draw 153
 - **skin.js**（14KB）共用外觀：漆木牌、黃銅、和紙：BRASS 8、DIM 8、title 31、key 31、keycap 36、mixC 61、icoU 98、wicoU 98
 - **net.js**（9KB）連線：MAXP 4、clean 6、raw 7、Net 9
 - **env.js**（37KB）場景互動：ENV 9、harm 26、ignite 33、burst 73、hurl 80、cool 90、use 119、told 250
@@ -76,7 +76,7 @@
 - **motion2.js**（16KB）動作第二批：野獸的脊椎與撲擊、十二種絕技的專屬姿勢：bear 12、ULT 79
 - **motion3.js**（13KB）身體不穿模：手、手肘、武器避開軀幹和頭：inBody 9、reach 18、fitBody 20、fast 20
 - **feel-view.js**（7KB）普通攻擊的姿勢：依武器和連段第幾下換動作
-- **skillfx.js**（41KB）武器技能（E、C）的動作和特效：flat 18、spike 54、fist 74、slam 176
+- **skillfx.js**（42KB）武器技能（E、C）的動作和特效：flat 20、spike 56、fist 76、slam 178
 - **arms2-view.js**（19KB）細劍、齊眉棍、鏈錘、蛇腹劍：模型、姿勢、技能
 - **arm-grade.js**（17KB）武器升級的外觀
 - **art-core.js**（27KB）三渲二美術：材質、描邊、造型工具：LOOK 6、RIG 9、pth 68、deco 83、lathe 89、loft 93、deca 107、disc 108

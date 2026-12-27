@@ -153,6 +153,6 @@ function build(k,T_,scene,sun,hemi){init3(T_);
   let P=built.get(k);if(!P){P=new T.Group();const R=rng(k.charCodeAt(0)*7919);BUILD[k](P,R);solids(P,M[k].obs,R);built.set(k,P)}
   scene.add(P);return P}
 /* 擋在鏡頭和人中間的柱子變半透明。L＝要看得到的點 */
-function fade(P,cm,L,dt){if(!P||!P.solid)return;for(const s of P.solid){const q=s.q;let hid=false;if(q.h>1.3)for(const o of L){if(!o)continue;const dx=o.x-cm.x,dy=o.y-cm.y,A=dx*dx+dy*dy||1,t=clamp(((q.x-cm.x)*dx+(q.y-cm.y)*dy)/A,0,1),D=Math.hypot(cm.x+dx*t-q.x,cm.y+dy*t-q.y);if(t<.97&&D<q.r+(q.t==='pine'?.55:.3)){hid=true;break}}
-    s.o+=((hid?.2:1)-s.o)*Math.min(1,dt*(hid?14:7));const m=s.m.material,t=s.o<.97;if(m.transparent!==t){m.transparent=t;m.depthWrite=!t;m.needsUpdate=true}m.opacity=t?s.o:1}}
+function fade(P,cm,L,dt){if(!P||!P.solid)return;for(const s of P.solid){const q=s.q;let hid=false;const cl=Math.hypot(q.x-cm.x,q.y-cm.y)<q.r+1.6;if(q.h>1.3)for(const o of L){if(!o)continue;const dx=o.x-cm.x,dy=o.y-cm.y,A=dx*dx+dy*dy||1,t=clamp(((q.x-cm.x)*dx+(q.y-cm.y)*dy)/A,0,1),D=Math.hypot(cm.x+dx*t-q.x,cm.y+dy*t-q.y);if(t<.97&&D<q.r+(q.t==='pine'?.55:.3)){hid=true;break}}
+    s.o+=((hid?cl?.06:.2:1)-s.o)*Math.min(1,dt*(hid?14:7));const m=s.m.material,t=s.o<.97;if(m.transparent!==t){m.transparent=t;m.depthWrite=!t;m.needsUpdate=true}m.opacity=t?s.o:1}}
 return{M,X,OB,kit:{A,bx,cy,co,ic,G,bake},ALL,NM,solid:(k,T_,P)=>{init3(T_);solids(P,X[k]||NONE,rng(k.charCodeAt(0)*7919))},has:k=>!!M[k],obs,solve,around,bump,ray,clip,free,next,build,fade,body,name:k=>M[k]?M[k].nm:NM[k]||'',wx:k=>M[k]}})();

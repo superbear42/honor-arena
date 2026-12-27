@@ -13,5 +13,5 @@ spark=function(q,n,k=1){if(!ok)return;if(!EM||EM.parent!==scene3)emInit();const 
   star3(q,.5*k+.22,.1*k)};
 const stepFx0=stepFx;stepFx=function(dt,cm){stepFx0(dt,cm);if(!EM)return;for(let i=0;i<NE;i++){const e=em[i];if(!e)continue;e.l-=dt;if(e.l<=0){em[i]=null;eM.makeScale(0,0,0);EM.setMatrixAt(i,eM);continue}
     e.vy-=11*dt;const f=Math.pow(.25,dt);e.vx*=f;e.vz*=f;e.x+=e.vx*dt;e.y+=e.vy*dt;e.z+=e.vz*dt;if(e.y<.02){e.y=.02;e.vy=Math.abs(e.vy)*.42;e.vx*=.6;e.vz*=.6}
-    const k=1-e.l/e.L,sp=Math.hypot(e.vx,e.vy,e.vz),s=e.s*(1-.5*k);eV.set(e.vx,e.vy,e.vz).divideScalar(sp||1);eQ.setFromUnitVectors(UP,eV);eM.compose(eP.set(e.x,e.y,e.z),eQ,eS.set(s,s+Math.min(.22,sp*.026)*(1-k),s));EM.setMatrixAt(i,eM);EM.setColorAt(i,EC[Math.min(4,k*5.2|0)])}
+    const k=1-e.l/e.L,sp=Math.hypot(e.vx,e.vy,e.vz),nk=nearK(e.x,e.z),s=e.s*(1-.5*k)*nk;eV.set(e.vx,e.vy,e.vz).divideScalar(sp||1);eQ.setFromUnitVectors(UP,eV);eM.compose(eP.set(e.x,e.y,e.z),eQ,eS.set(s,s+Math.min(.22,sp*.026)*(1-k)*nk,s));EM.setMatrixAt(i,eM);EM.setColorAt(i,EC[Math.min(4,k*5.2|0)])}
   EM.instanceMatrix.needsUpdate=true;EM.instanceColor.needsUpdate=true};
