@@ -52,7 +52,7 @@ output{display:inline-block;min-width:calc(var(--p)*34);text-align:right;color:v
 .stats dt{color:var(--steel)}.stats dd{margin:0}
 /* 結算 */
 .res{position:absolute;right:calc(var(--p)*26);top:50%;transform:translateY(-50%);width:calc(var(--p)*270);background:rgba(13,10,24,.86);padding:calc(var(--p)*14)}
-.res table{border-collapse:collapse;width:100%;margin:calc(var(--p)*8) 0 calc(var(--p)*12)}.res th{font-weight:400;color:var(--steel);text-align:right;padding:calc(var(--p)*2)}.res td{text-align:right;padding:calc(var(--p)*3) calc(var(--p)*2);border-top:var(--p) solid #3a3152}.res th:first-child,.res td:first-child{text-align:left}.res small{display:block;font-size:inherit;color:var(--gold)}
+.res table{border-collapse:collapse;width:100%;margin:calc(var(--p)*8) 0 calc(var(--p)*12)}.res th{font-weight:400;color:var(--steel);text-align:right;padding:calc(var(--p)*2)}.res td{text-align:right;padding:calc(var(--p)*3) calc(var(--p)*2);border-top:var(--p) solid #3a3152}.res th:first-child,.res td:first-child{text-align:left}.res{max-height:96vh;overflow:auto}.res.many td{padding-top:calc(var(--p)*1);padding-bottom:calc(var(--p)*1)}.res small{display:block;font-size:inherit;color:var(--gold)}
 #toast{position:fixed;left:50%;top:calc(var(--p)*44);transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:calc(var(--p)*3) calc(var(--p)*10);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}#toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 /* 主選單 */
@@ -83,7 +83,7 @@ kbd{font:inherit;display:inline-block;min-width:calc(var(--p)*15);padding:0 calc
 .br .btn{display:flex;align-items:center;gap:calc(var(--p)*7)}
 .br .btn.main{font-size:calc(var(--p)*12);padding:calc(var(--p)*7) calc(var(--p)*14)}
 .br .btn.main:disabled{background:rgba(13,10,24,.78);color:var(--steel);box-shadow:none}
-/* 三個人是三面陣旗：準備好就換成紅旗 */
+/* 一個人一面陣旗：準備好就換成紅旗 */
 .flags{left:calc(var(--p)*8);bottom:calc(var(--p)*7);gap:calc(var(--p)*2);pointer-events:none}
 .flag{width:calc(var(--p)*60);text-align:center;color:var(--steel);text-shadow:var(--p) var(--p) 0 var(--ink)}
 .flag i{display:block;width:calc(var(--p)*30);height:calc(var(--p)*42);margin:0 auto calc(var(--p)*2);font:normal calc(var(--p)*24)/calc(var(--p)*36) Cubic,"Microsoft JhengHei","Noto Sans TC",sans-serif;background:rgba(13,10,24,.45);border-top:calc(var(--p)*3) solid #2a2140;clip-path:polygon(0 0,100% 0,100% 100%,50% calc(100% - var(--p)*6),0 100%)}
@@ -91,6 +91,11 @@ kbd{font:inherit;display:inline-block;min-width:calc(var(--p)*15);padding:0 calc
 .flag.rdy i{background:var(--red);border-color:var(--gold)}.flag.me span{color:var(--gold)}
 .flag span,.flag em{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-style:normal;line-height:1.2}
 .flag em{color:var(--steel)}.flag.rdy em{color:var(--jade)}
+/* 三個人以上改成直的名單，才不會蓋到中間的招式列 */
+.flags.many{flex-direction:column}
+.many .flag{display:flex;align-items:center;gap:calc(var(--p)*5);width:calc(var(--p)*150);text-align:left}
+.many .flag i{flex:none;width:calc(var(--p)*20);height:calc(var(--p)*20);margin:0;font-size:calc(var(--p)*12);line-height:calc(var(--p)*18);text-align:center;border-top-width:calc(var(--p)*2);clip-path:none}
+.many .flag span{max-width:calc(var(--p)*84)}
 /* 滑鼠在控制角色時，介面退到旁邊 */
 #ui[data-ctl="1"] .tr,#ui[data-ctl="1"] .br,#ui[data-ctl="1"] .code small{opacity:.75}
 /* 右側面板 */

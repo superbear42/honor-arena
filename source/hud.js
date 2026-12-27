@@ -94,7 +94,7 @@ function hud(){const c=coop,L=L_(),left=upFoes().length,more=Net.state.host?(c.q
     else if(!c.prac&&clock<26&&!wheel)text('按住 T 做動作',W/2,H-82,STEEL,1,1)}
   if(!alive()&&!c.over){text('你倒下了',W/2,H*.3,RED,3,1);if(mates().some(m=>m.st!=='dead'))text(c.pvp?'等這回合結束，下一回合再來':'撐住，等隊友過來按 R 救你',W/2,H*.3+44,PAPER,1,1)}
   if(c.prac&&fight){const P=c.prac,S=PRAC[P.i],w=tw(S[0])+(S[1]>1?46:24);panel(W/2-w/2,48,w,20);rect(W/2-w/2,50,3,16,GOLD);text(S[0],W/2-w/2+12,52,PAPER);if(S[1]>1)text(P.n+'/'+S[1],W/2+w/2-8,52,JADE,1,2);for(let i=0;i<PRAC.length-1;i++)rect(W/2-32+i*8,72,6,2,i<P.i?JADE:i===P.i?GOLD:'#4a4260')}
-  if(!c.wave&&!c.prac&&fight){const t=c.pvp?'三人混戰：先贏兩回合，敵人也會互打':c.md===4?'爬塔：五十層，每十層有一個 BOSS':c.md===2?'大混戰：不同顏色的陣營會互相攻擊，活到最後':wp.nm+'：'+wp.tip,w=tw(t)+28;panel(W/2-w/2,H*.3,w,22);text(t,W/2,H*.3+5,GOLD,1,1)}
+  if(!c.wave&&!c.prac&&fight){const t=c.pvp?'玩家混戰：先贏兩回合，敵人也會互打':c.md===4?'爬塔：五十層，每十層有一個 BOSS':c.md===2?'大混戰：不同顏色的陣營會互相攻擊，活到最後':wp.nm+'：'+wp.tip,w=tw(t)+28;panel(W/2-w/2,H*.3,w,22);text(t,W/2,H*.3+5,GOLD,1,1)}
   if(ban){const t=ban.l,a=Math.min(1,t*6,(1.9-t)*3),bw=Math.min(W,Math.max(tw(ban.t,2),tw(ban.s))+90)*Math.min(1,t*5),yb=46;g.globalAlpha=.8*a;poly([[W/2-bw/2,yb+4],[W/2+bw/2,yb-4],[W/2+bw/2,yb+46],[W/2-bw/2,yb+54]],INK);g.globalAlpha=a;poly([[W/2-bw/2,yb+4],[W/2+bw/2,yb-4],[W/2+bw/2,yb-2],[W/2-bw/2,yb+7]],ban.c);poly([[W/2-bw/2,yb+51],[W/2+bw/2,yb+43],[W/2+bw/2,yb+46],[W/2-bw/2,yb+54]],ban.c);text(ban.t,W/2,yb+(ban.s?4:12),ban.c,2,1);if(ban.s)text(ban.s,W/2,yb+31,PAPER,1,1);g.globalAlpha=1}
   if(wheel)drawWheel()}
 /* 看不到的敵人出手：圍著畫面中心指方向；受傷也標方向 */

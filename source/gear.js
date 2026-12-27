@@ -57,7 +57,7 @@ function wield(w){p.w=w;wp=WPN[w];p.cmb=0}
 const okItem=a=>Array.isArray(a)&&a.length>=5&&(a[1]==='w'?WPN[a[2]]:a[1]==='a'?SUIT[a[2]]:a[1]==='h')?{id:String(a[0]).slice(0,10),k:a[1],v:a[2],x:num(a[3],-15,15),y:num(a[4],-15,15),ex:a[5]?1:0}:null;
 /* 場上同時最多 3 把武器、1 件護甲、2 個飯糰，多的把最舊的換掉；沒人撿 30 秒後消失 */
 const ICAP={w:3,a:1,h:2};
-function addItem(k,v,x,y,life=30){const c=coop;if(!Net.state.host)return;if(!c.prac){const S=c.items.filter(q=>q.k===k);if(S.length>=ICAP[k])c.items.splice(c.items.indexOf(S[0]),1)}const R=Math.hypot(x,y),m=R>7.6*GS?7.6*GS/R:1;c.items.push({id:'i'+(++c.iid),l:c.prac?1e9:life,k,v,x:x*m,y:y*m})}
+function addItem(k,v,x,y,life=30){const c=coop;if(!Net.state.host)return;if(!c.prac){const S=c.items.filter(q=>q.k===k);if(S.length>=ICAP[k]+(k==='a'?0:Math.max(0,c.n-3)))c.items.splice(c.items.indexOf(S[0]),1)}const R=Math.hypot(x,y),m=R>7.6*GS?7.6*GS/R:1;c.items.push({id:'i'+(++c.iid),l:c.prac?1e9:life,k,v,x:x*m,y:y*m})}
 const spot=(r0=2.5,r1=7*GS)=>{const a=rnd(0,6.283),r=rnd(r0,r1);return[r*Math.cos(a),r*Math.sin(a)]};
 function scatter(n){const pool=[...WID].sort(()=>Math.random()-.5);for(let i=0;i<n;i++)addItem('w',pool[i%pool.length],...spot(),60);if(n>1||yes(.5))addItem('a',pick(['s','k','v','l','d']),...spot(),60);addItem('h',0,...spot(),60)}
 function loot(f){if(!Net.state.host||coop.prac)return;const q=Math.random();if(f.an){if(q<.12||f.boss)addItem('h',0,f.x,f.y);return}if(coop.br&&q>.5)return;if((q<.07||f.boss)&&WPN[f.w])addItem('w',f.w,f.x,f.y);else if(q<.12&&SUIT[f.K])addItem('a',f.K,f.x,f.y);else if(q<.2)addItem('h',0,f.x,f.y)}

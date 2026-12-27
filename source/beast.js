@@ -6,7 +6,7 @@ const REAR={w:.05,b:.1,t:.3,g:.75};                       // 比人多出的攻�
 const pnm=(f,k)=>f.an?{h:'頭',l:'前腳',r:'前腳',tl:'後腳',tr:'後腳',b:'身體'}[k]:PNAME[k],hurtTxt=(f,k)=>f.an?{h:'頭暈目眩',l:'撲擊變弱',r:'撲擊變弱',tl:'跑不快',tr:'跑不快',b:'體力變少'}[k]:HURT[k];
 const legsCut=f=>[2,4,8,16].filter(b=>f.cut&b).length,near6=o=>dist(o,p)<6.5;
 
-/* ---------- 陣營：大混戰與三人混戰裡，不同陣營互相攻擊 ---------- */
+/* ---------- 陣營：大混戰與玩家混戰裡，不同陣營互相攻擊 ---------- */
 const FMAP={n:'s',h:'k',d:'v'},FAC={s:['武士','#ff6a5a'],k:['騎士','#6aa8ff'],v:['維京','#ffb04a'],a:['野獸','#9ad86a'],B:['霸主','#c77dff']};
 const fac=f=>f.an?'a':f.boss?'B':FMAP[f.K]||f.K,hostile=(f,o)=>o!==f&&o.state!=='dead'&&(f.ally||o.ally?!f.ally!==!o.ally:coop.br&&fac(f)!==fac(o));
 /* 選目標：近的、剛打過自己的、快倒的優先。被兩個以上圍住的就換一個；同一個目標盯超過三秒會越來越想換人 */

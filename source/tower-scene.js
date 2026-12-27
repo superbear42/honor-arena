@@ -21,7 +21,7 @@ const forWay=(k,t)=>t==='e'&&k==='duel'?'head':k;
 {const b0=H.build.path;H.build.path=G=>{const L=b0(G),k=sceneOf(G.n+1);if(k)G.o.forEach((t,i)=>{const o=L[0].o[i];if(!o||t!=='n'&&t!=='e')return;const s=SC[forWay(k,t)];o.n+='・'+s.n;o.d=t==='e'?s.d+'，另有精英':s.d});return L}}
 
 /* ---------- 同伴 ---------- */
-const pets=()=>[...coop.ents.values()].filter(f=>f.ally&&f.owner===Net.me&&f.state!=='dead'),crew=()=>pets().filter(f=>!f.tmp&&!f.an&&!f.np),room_=()=>crew().length<(coop.n>1?1:2),slot_=()=>pets().length<(coop.n>1?2:4);   // 人數有上限，三人連線時畫面和封包才撐得住
+const pets=()=>[...coop.ents.values()].filter(f=>f.ally&&f.owner===Net.me&&f.state!=='dead'),crew=()=>pets().filter(f=>!f.tmp&&!f.an&&!f.np),room_=()=>crew().length<(coop.n>1?1:2),slot_=()=>pets().length<(coop.n>1?2:4);   // 人數有上限，多人連線時畫面和封包才撐得住
 const HIRE={s:['刀客','快，打得痛'],k:['盾衛','耐打，會吸引敵人'],v:['狂戰士','很痛，不會防守']};
 function grow(f){const m=Math.round((f.an?70:f.K==='k'?170:120)*(1+(coop.wave-1)*.02));f.hp=Math.min(m,f.hp/f.max*m);f.max=m}
 function join(kind,{life=1e9,nm,x,y,tmp=0,hp=1}={}){if(!coop||!alive())return null;const a=p.f+rnd(1,2)*pick([-1,1]),f=mkFoe(kind,'p'+(Math.random()*1e6|0).toString(36),x??p.x+1.5*Math.cos(a),y??p.y+1.5*Math.sin(a));
@@ -42,8 +42,8 @@ let mk='',mkA=0;
   else{f.nm='宿敵 '+FOES_[T.sd%5];f.hp=f.max=f.max*(1.9+.25*(coop.n-1));f.sp*=1.08;f.w=NW_[(T.sd>>3)%5];f.m={...f.m,cool:f.m.cool.map(v=>v*(1-.07*t)),feint:Math.min(.7,f.m.feint+.06*t)};if(t)f.af=['h','x','h','x'][t-1]}
   f.vis=f.hp;return f}}
 {const l0=towerList;towerList=function(n,pl){const L=l0(n,pl);if(!coop||!on()||T.n!==n||!T.sc)return L;const t=towerTier(n);
-  if(T.sc==='duel')return'snkvs'[t].repeat(pl);if(T.sc==='mess')return(L.slice(0,Math.ceil(L.length*.6))+['kv','kv','sv','sk','kv'][t]+['s','v','s','k','n'][t]).slice(0,8);
-  if(T.sc==='flag')return(L+TPOOL[t][n%TPOOL[t].length]).slice(0,9);if(T.sc==='nem')return('s'+L.slice(0,Math.max(2,L.length-2))).slice(0,8);if(T.sc==='head'&&![...L].some(k=>!FOE[ESC[k]].an))return'snkvs'[t]+L.slice(1);return L}}
+  if(T.sc==='duel')return'snkvs'[t].repeat(pl);if(T.sc==='mess')return(L.slice(0,Math.ceil(L.length*.6))+['kv','kv','sv','sk','kv'][t]+['s','v','s','k','n'][t]).slice(0,8+Math.max(0,pl-3));
+  if(T.sc==='flag')return(L+TPOOL[t][n%TPOOL[t].length]).slice(0,9+Math.max(0,pl-3));if(T.sc==='nem')return('s'+L.slice(0,Math.max(2,L.length-2))).slice(0,8+Math.max(0,pl-3));if(T.sc==='head'&&![...L].some(k=>!FOE[ESC[k]].an))return'snkvs'[t]+L.slice(1);return L}}
 {const s0=spawn;spawn=function(){if(!on())return s0();const c=coop,n=c.wave,k=forWay(sceneOf(n),rm().nx);Object.assign(T,{sc:k,n:k?n:0,pr:0,dn:0,z:[],ft:4,x:0,y:0});
   if(k==='flag'){const o={x:rnd(-2,2),y:rnd(-2,2)};MAP.free(o);T.x=R2(o.x);T.y=R2(o.y)}
   mk={nem:'q',head:'m',duel:'z'}[k]||'';mkA=k==='duel'?1:0;c.br=k==='mess'?1:0;s0();mk='';mkA=0;

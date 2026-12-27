@@ -27,9 +27,11 @@ const FOE={
 /* 每一波的敵人：n 忍者、h 弓手、d 角鬥士、s 武士、k 騎士、v 維京人、B 人類霸主、w 狼、b 野豬、t 老虎、G 熊霸主。
    0 闖關、3 猛獸場、2 大混戰（不同陣營互打），再依玩家人數 */
 const WAVES={
-  0:{1:['s','ww','kh','bv','G','tn','B'],2:['ss','www','khs','bvd','G','tnv','Bhs'],3:['sss','wwwww','kkhs','bbvd','Gw','ttnd','Bkhn']},
-  3:{1:['ww','bw','t','bt','G'],2:['www','bbw','tw','tbw','Gw'],3:['wwwww','bbww','ttw','tbbw','Gt']},
-  2:{1:['sskh','vdwww','snkhvd','tbwwsnk','BvGw'],2:['ssnkkh','vvdwwww','snkhvdw','ttbwwsnnk','BvdGww'],3:['ssnkkhv','vvdwwwwb','ssnkkhvvd','ttbwwssnkh','BvdsGwww']}};
+  0:{1:['s','ww','kh','bv','G','tn','B'],2:['ss','www','khs','bvd','G','tnv','Bhs'],3:['sss','wwwww','kkhs','bbvd','Gw','ttnd','Bkhn'],
+    4:['ssss','wwwwwww','kkhss','bbvvd','Gww','ttnnd','Bkhns'],5:['sssss','wwwwwwww','kkkhss','bbbvvd','Gwww','tttnnd','Bkkhns']},
+  3:{1:['ww','bw','t','bt','G'],2:['www','bbw','tw','tbw','Gw'],3:['wwwww','bbww','ttw','tbbw','Gt'],4:['wwwwww','bbbww','ttww','ttbbw','Gtw'],5:['wwwwwww','bbbwww','tttww','ttbbww','Gttw']},
+  2:{1:['sskh','vdwww','snkhvd','tbwwsnk','BvGw'],2:['ssnkkh','vvdwwww','snkhvdw','ttbwwsnnk','BvdGww'],3:['ssnkkhv','vvdwwwwb','ssnkkhvvd','ttbwwssnkh','BvdsGwww'],
+    4:['ssnkkhvv','vvddwwwwb','ssnkkhvvdd','ttbbwwssnkh','BvdsGwwww'],5:['sssnkkhvv','vvddwwwwbb','sssnkkkhvvd','ttbbwwssnkkh','BvdssGwwwb']}};
 const WTIP={0:['小心背後','狼會從側面撲咬，看準了擋','弓手的箭可以擋，抓準時機能打回去','野豬衝過來就往旁邊翻滾','紫光的招式不能擋，快閃開','老虎伏低就是要飛撲','最後的對手'],3:['狼會從側面撲咬，看準了擋','野豬撞空會撞牆暈倒','老虎伏低就是要飛撲','兩種野獸一起來了','紫光的招式不能擋，快閃開'],2:['讓他們先打，再撿便宜','維京人對上狼群','三個陣營搶一座擂台','野獸衝進戰場了','兩個霸主同時登場']};
 const BG=['s','v','k','s','v','k','v'],ESC={s:'s',k:'k',v:'v',B:'v',w:'w',b:'b',t:'t',G:'g',n:'n',h:'h',d:'d'},NWV=()=>coop.md===4?TTOP:WAVES[coop.md][1].length;
 /* ================= 爬塔（PVE，五十層） =================
@@ -59,7 +61,7 @@ const towerUp=n=>{const u=n-1;return{hp:(1+u*.028)*(1+.02*(u%10-4)*Math.min(1,u/
 /* 敵人的頭腦：第 1 層是新手，第 50 層是修羅，中間一層一層漸進 */
 const tdf=[];
 function towerDF(n){n=clamp(n|0||1,1,TTOP);if(tdf[n])return tdf[n];const L=(n-1)/(TTOP-1)*(DIFF.length-1),i=Math.min(DIFF.length-2,L|0),t=L-i,a=DIFF[i],b=DIFF[i+1],o={nm:'爬塔'};for(const k in a)if(typeof a[k]==='number')o[k]=a[k]+(b[k]-a[k])*t;o.atk=Math.round(o.atk);return tdf[n]=o}
-function towerList(n,players){const t=towerTier(n),P=TPOOL[t];let L=TBOSS[n]?TBOSS[n].list:TFLOOR[t][(n-1)%10];const extra=(players-1)*(TBOSS[n]||n<=25?1:2);for(let i=0;i<extra;i++)L+=P[(n*7+i)%P.length];return L.slice(0,9)}
+function towerList(n,players){const t=towerTier(n),P=TPOOL[t];let L=TBOSS[n]?TBOSS[n].list:TFLOOR[t][(n-1)%10];const extra=(players-1)*(TBOSS[n]||n<=25?1:2);for(let i=0;i<extra;i++)L+=P[(n*7+i)%P.length];return L.slice(0,9+Math.max(0,players-3))}
 const towerMap=n=>n>=TTOP?'r':TZONE[towerTier(n)][1];
 /* 可以從哪一層開始：打倒過那一區前面的 BOSS 才行 */
 const towerStart=()=>TSTART.includes(SET.tfl)&&SET.tfl<=(SET.tower|0)+1?SET.tfl:1;
@@ -122,17 +124,17 @@ const icon=(o,k,l=1.4)=>{o.ic=k;o.icT=l};            // 頭上的情緒圖示
 function mkFoe(kind,id,x,y){const boss=kind==='B'||kind==='G',fl=coop.md===4?floorOf(id):0,U=fl?towerUp(fl):null,B=fl&&boss&&TBOSS[fl]||null,K=B&&B.K||ESC[kind],F=FOE[K],hp=F.hp*(boss?1.9+.75*coop.n:1)*(U?U.hp*(B&&B.hp||1):1),f=fighter(hp),arm={};
   for(const k in ARMOR)arm[k]=ARMOR[k]*F.ak*(boss?1.5:1)*(U?U.arm*(B&&B.arm||1):1);
   Object.assign(f,{id,K,boss,kd:kind,an:F.an||0,hg:F.hg||(boss?2.85:2.25),hh:F.hh||1,vs:'',tt:rnd(0,.6),nm:B?B.nm:kind==='B'?'擂台霸主':F.nm,chg:B&&B.chg||0,sum:B&&B.sum||'',w:B&&B.w?B.w:F.an?'fang':(h=>K==='k'?'sns':boss?'axe':K==='h'?'bow':K==='d'?'trd':K==='n'?['kus','dul','ton'][h%3]:K==='s'?['kat','kat','spr','odc','nag','dul'][h%6]:['axe','axe','ham','scy'][h&3])(hash(id)>>3),va:boss?0:1+hash(id)%3,role:'wait',slot:1.2,sd:pick([-1,1]),ph:0,mad:0,rr:0,ic:'',icT:0,hv:0,sw:F.sw||.8,sp:F.sp,m:(m=>({...m,dmg:m.dmg*.88,feint:Math.min(.75,m.feint*DF(fl).feint),perf:m.perf*DF(fl).parry,combo:Math.min(.7,m.combo*DF(fl).link),cool:m.cool.map(v=>v*DF(fl).cool)}))({...(kind==='B'?{...F.m,wind:.9,cool:[.6,1.4],def:.55,poise:40}:F.m),...(B&&B.m)}),x,y,f:ang({x,y},{x:0,y:0}),tx:x,ty:y,tf:0,guard:'U',cool:rnd(1.2,2.4),think:0,chain:0,seenDir:null,arm,mem:{},fr:0,known:null,owner:Net.me,ep:1,seen:clock,flank:0,orb:pick([-1,1])});const Q={spr:[1.06,.95,0,.55],dul:[.84,.72,.25,0],ham:[1.12,1.18,-.05,.05],odc:[1.2,1.25,-.1,.5],nag:[1.05,1,.05,.4],scy:[1.15,1.12,0,.4],trd:[1,1,0,.45],kus:[.92,.95,.1,.1],ton:[.88,.85,.2,-.1]}[f.w];if(Q){f.m={...f.m,wind:f.m.wind*Q[0],dmg:f.m.dmg*Q[1],combo:f.m.combo+Q[2]};f.rr=Q[3]}if(f.an)f.rr=REAR[K];if(U)f.m={...f.m,dmg:f.m.dmg*U.dm*(B&&B.dm||1),wind:f.m.wind*U.wind};if(coop.pvp)f.br=1;return f}
-function startCoop(prac){const seats=lobby.seats(),n=Math.max(1,seats.length),i=Math.max(0,seats.indexOf(Net.me)),a=i*2.09;
+function startCoop(prac){const seats=lobby.seats(),n=Math.max(1,seats.length),i=seats.indexOf(Net.me),pv=!prac&&lobby.host().mode===1,r0=pv?5.4*GS:2.2,a=(i<0?rnd(.5,n):i)*6.283/(pv?n:Math.max(3,n));   // 剛進房、還沒排到座位時先隨便站，才不會疊在一起
   coop={df:clamp(([...Net.peers.values()].find(s=>s.host)||{}).df??1,0,DIFF.length-1),prac:prac?{i:0,n:0,x:0,y:0}:null,hb:0,hd:0,hpf:0,proj:[],fields:[],hype:0,mark:null,dirT:0,hurtA:[],ents:new Map(),gone:new Set(),mp:new Map(),items:[],iid:0,pvp:lobby.host().mode===1,ff:lobby.host().ff,wins:{},champ:'',feed:[],n,md:!prac&&[2,3,4].includes(lobby.host().mode)?lobby.host().mode:0,br:!prac&&(lobby.host().mode===1||lobby.host().mode===2),wave:0,ph:'rest',t:n>1?4:3,lock:null,cy:a+Math.PI,cp:.0,cd:3.3,out:0,rev:0,kills:0,inv:0,id:0,over:'',threat:null,ganged:0,rx:160,ry:78};
   if(coop.md===4)coop.wave=(lobby.host().tf||1)-1;
-  p=fighter(100);p.st=PST;wield(CW[Net.state.char]);wear(Net.state.char);Object.assign(p,{x:2.2*Math.cos(a),y:2.2*Math.sin(a),f:a+Math.PI,dir:'U',lastQ:-9,rip:0,po:0,brk:0,sp:1,fr:0,noP:0,perfect:false,cd:{},rage:0,bs:0,hitS:new Set(),em:0,skid:'',am:{},hc:0,bk:''});clock=0;endT=0;stat={gear:0,perfect:0,hits:0,taken:0,back:0,multi:0,dmg:0,kills:0,rev:0};
-  slow=stop_=shake=0;msgs=[];ban=null;wheel=null;paused=false;V3.clear();Object.assign(inp,{w:0,a:0,s:0,d:0,q:0,held:null,atk:null,atkT:-9,r:0,sh:0});if(coop.prac)WID.forEach((w,i)=>{const a=i*6.283/WID.length;addItem('w',w,6.9*GS*Math.cos(a),6.9*GS*Math.sin(a))});else scatter(coop.pvp?3:2);scene='fight';if(!coop.prac&&Net.state.host)coop.map=coop.md===4?towerMap(coop.wave+1):MAP.next(coop,lobby.host().map|0,1);bgk=coop.map||'s';coop.items.forEach(MAP.free);render();lock();sendCoop()}
+  p=fighter(100);p.st=PST;wield(CW[Net.state.char]);wear(Net.state.char);Object.assign(p,{x:r0*Math.cos(a),y:r0*Math.sin(a),f:a+Math.PI,dir:'U',lastQ:-9,rip:0,po:0,brk:0,sp:1,fr:0,noP:0,perfect:false,cd:{},rage:0,bs:0,hitS:new Set(),em:0,skid:'',am:{},hc:0,bk:''});clock=0;endT=0;stat={gear:0,perfect:0,hits:0,taken:0,back:0,multi:0,dmg:0,kills:0,rev:0};
+  slow=stop_=shake=0;msgs=[];ban=null;wheel=null;paused=false;V3.clear();Object.assign(inp,{w:0,a:0,s:0,d:0,q:0,held:null,atk:null,atkT:-9,r:0,sh:0});if(coop.prac)WID.forEach((w,i)=>{const a=i*6.283/WID.length;addItem('w',w,6.9*GS*Math.cos(a),6.9*GS*Math.sin(a))});else scatter(coop.pvp?Math.max(3,n):n>3?3:2);scene='fight';if(!coop.prac&&Net.state.host)coop.map=coop.md===4?towerMap(coop.wave+1):MAP.next(coop,lobby.host().map|0,1);bgk=coop.map||'s';coop.items.forEach(MAP.free);render();lock();sendCoop()}
 
 /* ---------- 封包 ---------- */
 const packE=f=>[f.id,f.kd,R2(f.x),R2(f.y),Math.round(f.hp),f.max|0,Math.round(f.st),ESTATE.indexOf(f.state),R2(f.t),R2(Math.min(f.dur,9)),ADIR.indexOf(f.adir),ADIR.indexOf(f.guard),GEAR.map(k=>Math.max(0,Math.round(f.arm[k]))),f.ep,GEAR.map(k=>lv(f,k)),R2(f.f),f.hv?1:0,f.icT>0?f.ic:'',f.em|0,f.cut|0,f.vs||'',f.ally?1:0,R2(f.lf||0),f.brk>0?-1:Math.round(f.po||0),f.nw?1:0];
 function readE(a,from,force){if(!Array.isArray(a)||a.length<16||typeof a[0]!=='string'||!ESC[a[1]]||a[1].length>1)return;
   if(coop.gone.has(a[0]))return;const ep=num(a[13],0,1e6);let f=coop.ents.get(a[0]);
-  if(!f){if(coop.ents.size>14)return;f=mkFoe(a[1],a[0].slice(0,12),num(a[2],-15,15),num(a[3],-15,15));f.ep=-1;f.fresh=1;coop.ents.set(f.id,f)}
+  if(!f){if(coop.ents.size>27)return;f=mkFoe(a[1],a[0].slice(0,12),num(a[2],-15,15),num(a[3],-15,15));f.ep=-1;f.fresh=1;coop.ents.set(f.id,f)}
   if(ep<f.ep||(ep===f.ep&&f.owner===Net.me&&!force))return;
   const ns=ESTATE[num(a[7],0,ESTATE.length-1)|0];if(f.state!=='dead'&&ns==='dead')foeDown(f);
   if(ns!==f.state&&ns==='hit')f.flash=.05;if(ns!==f.state&&dist(f,p)<6.5){if(ns==='strike')foeSwing(f);if(ns==='roar'&&f.an)sfx.bear(1,f)}
@@ -141,7 +143,7 @@ function readE(a,from,force){if(!Array.isArray(a)||a.length<16||typeof a[0]!=='s
 function sendCoop(){const c=coop;
   Net.set({g:{me:{x:R2(p.x),y:R2(p.y),f:R2(p.f),hp:Math.round(p.hp),st:p.state,ad:p.state==='ready'||p.state==='block'?p.dir:p.adir,t:R2(Math.min(p.t,9)),em:p.em|0,w:WID.indexOf(p.w),ak:p.ak,ap:R2(p.ap/p.apm),rg:p.rage>0?1:0,hd:p.hid>0?1:0,po:p.brk>0?-1:Math.round(p.po||0),ct:p.cut|0,s:[stat.kills,Math.round(stat.dmg),stat.perfect,stat.rev]},en:[...c.ents.values()].filter(f=>f.owner===Net.me).map(packE),w:Net.state.host?{n:c.wave,ph:c.ph,t:R2(c.t),it:c.items.map(i=>[i.id,i.k,i.v,R2(i.x),R2(i.y),i.ex|0]),wi:c.wins,ch:c.champ,m:c.map||'',q:c.que?c.que.length:0}:null}})}
 function readCoop(id,raw,s){if(!raw||typeof raw!=='object')return null;const m=raw.me||{},o={me:{x:num(m.x,-15,15),y:num(m.y,-15,15),f:num(m.f,-4,4),hp:num(m.hp,0,200),st:String(m.st).slice(0,8),ad:ADIR.includes(m.ad)?m.ad:'U',t:num(m.t,0,99),em:num(m.em,0,99)|0,w:WID[num(m.w,0,WID.length-1)|0],ak:SUIT[m.ak]?m.ak:'s',ap:num(m.ap,0,1),rg:m.rg?1:0,hd:m.hd&&m.st!=='dead'?1:0,po:num(m.po,-1,100),ct:num(m.ct,0,31)|0,s:[0,1,2,3].map(i=>num(m.s?.[i],0,99999)|0)}};
-  if(coop){if(Array.isArray(raw.en))for(const a of raw.en.slice(0,10))readE(a,id);
+  if(coop){if(Array.isArray(raw.en))for(const a of raw.en.slice(0,16))readE(a,id);
     if(s.host&&raw.w){const w=raw.w,ph=['rest','fight','win','lose'].includes(w.ph)?w.ph:'rest',old=coop.ph;if(Array.isArray(w.it))coop.items=w.it.slice(0,14).map(okItem).filter(Boolean);if(w.wi&&typeof w.wi==='object')coop.wins=w.wi;coop.champ=String(w.ch||'');if(MAP.NM[w.m]){coop.map=w.m;if(!w.n)bgk=w.m}coop.wave=num(w.n,0,TTOP)|0;coop.t=num(w.t,-99,99);coop.qn=num(w.q,0,20)|0;coop.ph=ph;if(ph!==old)phase(ph)}}
   return o}
 function coopEvent(id,q){if(!coop)return;const f=coop.ents.get(q.id);
@@ -165,14 +167,14 @@ function coopEvent(id,q){if(!coop)return;const f=coop.ents.get(q.id);
 function give(f,to){if(to===Net.me||!Net.peers.has(to))return;f.vs='';f.ep++;f.owner=to;f.tx=f.x;f.ty=f.y;f.tf=f.f;f.seen=clock;Net.send({k:'own',id:f.id,to,e:packE(f)})}
 
 /* ---------- 流程（房主決定） ---------- */
-function spawn(){const c=coop,ids=[Net.me,...mates().filter(m=>m.st!=='dead').map(m=>m.id)],list=c.md===4?towerList(c.wave,clamp(ids.length,1,3)):WAVES[c.md][clamp(ids.length,1,3)][c.wave-1],a0=rnd(0,6.28),fk=k=>FOE[ESC[k]].an?'a':k==='B'?'v':FMAP[k]||k,G=c.br?[...new Set([...list].map(fk))]:null,gn={};
+function spawn(){const c=coop,ids=[Net.me,...mates().filter(m=>m.st!=='dead').map(m=>m.id)],list=c.md===4?towerList(c.wave,clamp(ids.length,1,MAXP)):WAVES[c.md][clamp(ids.length,1,MAXP)][c.wave-1],a0=rnd(0,6.28),fk=k=>FOE[ESC[k]].an?'a':k==='B'?'v':FMAP[k]||k,G=c.br?[...new Set([...list].map(fk))]:null,gn={};
   // 分批進場：先來一半（至少每人一個），其餘排隊，隔幾秒補一批；霸主先到，大混戰每個陣營都先來一點
   let L=[...list];const N0=Math.max(ids.length,Math.ceil(L.length*(c.md===4?.6:.5)));
   if(G){const by=G.map(g=>L.filter(k=>fk(k)===g));L=[];for(let i=0;by.some(q=>q[i]);i++)for(const q of by)if(q[i])L.push(q[i])}else L.sort((a,b)=>/[BG]/.test(b)-/[BG]/.test(a));
   const n0=G?Math.max(N0,G.length+1):N0,Q=L.map((k,i)=>{const g=G?fk(k):'';return[k,G?a0+G.indexOf(g)*6.283/G.length+(gn[g]=(gn[g]||0)+1)*.26-.4:a0+i*6.283/Math.min(n0,L.length)+rnd(-.2,.2)]});c.que=Q.slice(n0);c.qt=11;Q.slice(0,n0).forEach(([k,w],i)=>comeIn(k,w,ids[i%ids.length]))}
 function comeIn(k,a,to){const c=coop,f=mkFoe(k,'e'+(++c.id)+'w'+c.wave,7.6*GS*Math.cos(a),7.6*GS*Math.sin(a));c.ents.set(f.id,f);if(to!==Net.me)give(f,to)}
 /* 補一批人進場：從離活著的玩家最遠的那一側進來，不會冒在背後 */
-function reinforce(){const c=coop,up=[...(alive()?[p]:[]),...mates().filter(m=>m.st!=='dead')],ids=up.map(m=>m===p?Net.me:m.id);if(!up.length)return;const n=Math.min(c.que.length,ids.length>1?2:1),mx=up.reduce((s,m)=>s+m.x,0)/up.length,my=up.reduce((s,m)=>s+m.y,0)/up.length,a=Math.hypot(mx,my)>1?Math.atan2(-my,-mx):rnd(0,6.28);
+function reinforce(){const c=coop,up=[...(alive()?[p]:[]),...mates().filter(m=>m.st!=='dead')],ids=up.map(m=>m===p?Net.me:m.id);if(!up.length)return;const n=Math.min(c.que.length,ids.length>3?3:ids.length>1?2:1),mx=up.reduce((s,m)=>s+m.x,0)/up.length,my=up.reduce((s,m)=>s+m.y,0)/up.length,a=Math.hypot(mx,my)>1?Math.atan2(-my,-mx):rnd(0,6.28);
   for(let i=0;i<n;i++)comeIn(c.que.shift()[0],a+(i-(n-1)/2)*.35+rnd(-.15,.15),ids[(c.qk=(c.qk||0)+1)%ids.length]);c.qt=9;say('又有人進場了','#ff9a5a',0,120);sfx.drum(.6)}
 function phase(ph){const c=coop;c.ph=ph;
   if(ph==='fight'&&!c.prac){if(Net.state.host){c.map=c.md===4?towerMap(c.wave):MAP.next(c,lobby.host().map|0,c.wave)}bgk=c.map||'s';if(Net.state.host)c.items.forEach(MAP.free)}
@@ -466,7 +468,7 @@ function stepCoop(dt){const c=coop;clock+=dt;c.inv=Math.max(0,c.inv-dt);
   if(!L_())c.lock=null;
   const D=c.pvp?0:mates().filter(m=>m.st==='dead'&&dist(m,p)<2)[0];c.near=alive()&&D||null;
   if(c.near&&inp.r&&p.state!=='hit'){c.rev+=dt;if(c.rev>1.6){c.rev=0;Net.send({k:'rev',to:D.id});stat.rev++;sfx.perfect();say('救起 '+D.name,'#8fdc78',0,112)}}else c.rev=0;
-  if((c.out-=dt)<=0){c.out=1/15;sendCoop()}}
+  if((c.out-=dt)<=0){c.out=1/(c.n>3?12:15);sendCoop()}}
 function endCoop(){coop=null;V3.clear();bgk='s';endT=0;paused=false;wheel=null;unlock()}
 function toLobby(){if(!coop)return;const solo=!Net.on;endCoop();if(solo){Net.close();scene='solo';render();return}scene='room';lobby.goT=0;Net.set({ready:false,g:null,...(Net.state.host?{phase:'lobby'}:{})});sfx.drum(.6);render()}
 /* ---------- 表情動作 ---------- */
@@ -490,13 +492,13 @@ function onKill(who,by,w,x,y){const c=coop;if(!c||!c.pvp)return;c.feed.push({t:b
 function pvpTick(dt){const c=coop,up=[...(alive()?[Net.me]:[]),...mates().filter(m=>m.st!=='dead').map(m=>m.id)];
   if(c.ph==='rest'){if(c.t<=0){c.wave++;c.ai=5;c.t=0;phase('fight')}return}
   if(c.ph!=='fight')return;const el=-c.t;
-  if(el>1.5&&up.length<=1){const w=up[0]||'';if(w)c.wins[w]=(c.wins[w]||0)+1;if(w&&c.wins[w]>=2||Net.peers.size<2){c.champ=w||Net.me;phase('win')}else{c.champ=w;c.t=6;c.items=[];scatter(3);phase('rest')}return}
+  if(el>1.5&&up.length<=1){const w=up[0]||'';if(w)c.wins[w]=(c.wins[w]||0)+1;if(w&&c.wins[w]>=2||Net.peers.size<2){c.champ=w||Net.me;phase('win')}else{c.champ=w;c.t=6;c.items=[];scatter(Math.max(3,c.n));phase('rest')}return}
   c.ai-=dt;if(c.ai<=0){c.ai=17;const n=Math.min(2,3+(el>60?1:0)-upFoes().length);for(let i=0;i<n;i++){const a=rnd(0,6.283),r=Math.min(7.6*GS,zoneR()),f=mkFoe(pick(['s','n','h','d','k','v','w','w','b','t']),'e'+(++c.id)+'r'+c.wave,r*Math.cos(a),r*Math.sin(a));f.hp=f.max=f.max*.75;c.ents.set(f.id,f);const to=pick(up);if(to!==Net.me)give(f,to)}}
   for(const f of c.ents.values())if(f.owner!==Net.me&&f.state!=='dead'&&clock-f.seen>(Net.peers.has(f.owner)?4:.6)){f.ep+=2;f.owner=Net.me;f.cool=1;set(f,'ready',0)}}
 const ZR=8.8*GS,zoneR=()=>coop.ph==='fight'?clamp(ZR-(-coop.t-45)*.115,2.6,ZR):ZR;
 function stepZone(dt){if(alive()&&coop.ph==='fight'&&Math.hypot(p.x,p.y)>zoneR()+.1){p.hp-=7*dt;coop.hurt=Math.max(coop.hurt,.5);coop.zt=(coop.zt||0)-dt;if(coop.zt<=0){coop.zt=1.5;say('快回到圈內','#ff5a3a',0,120);sfx.warn()}if(p.hp<=0)downMe()}}
 function phasePvp(ph){const c=coop;if(ph==='rest'){for(const id of c.ents.keys())c.gone.add(id);c.ents.clear();if(c.wave){const w=c.champ;banner(w?nameOf(w)+' 拿下這回合':'平手','下一回合馬上開始',GOLD_)}
-    const i=Math.max(0,lobby.seats().indexOf(Net.me)),a=i*2.09;for(const k in p.inj)p.inj[k]=0;wield(CW[Net.state.char]);wear(Net.state.char);p.cd={};p.rage=0;p.cut=0;Object.assign(p,{po:0,brk:0,sp:Math.max(1,p.sp||0),fr:0,noP:0,eye:0,holy:0,ls:0,hid:0,du:null,am:{},load:0});c.proj=[];c.resT=c.wave?2:0;p.nx=5.4*GS*Math.cos(a);p.ny=5.4*GS*Math.sin(a);p.hp=100;p.st=PST;p.x=p.nx;p.y=p.ny;p.f=a+Math.PI;p.vx=p.vy=0;c.cy=p.f;c.cam=null;c.lock=null;set(p,'ready',0)}
+    const i=Math.max(0,lobby.seats().indexOf(Net.me)),a=i*6.283/Math.max(1,lobby.seats().length);for(const k in p.inj)p.inj[k]=0;wield(CW[Net.state.char]);wear(Net.state.char);p.cd={};p.rage=0;p.cut=0;Object.assign(p,{po:0,brk:0,sp:Math.max(1,p.sp||0),fr:0,noP:0,eye:0,holy:0,ls:0,hid:0,du:null,am:{},load:0});c.proj=[];c.resT=c.wave?2:0;p.nx=5.4*GS*Math.cos(a);p.ny=5.4*GS*Math.sin(a);p.hp=100;p.st=PST;p.x=p.nx;p.y=p.ny;p.f=a+Math.PI;p.vx=p.vy=0;c.cy=p.f;c.cam=null;c.lock=null;set(p,'ready',0)}
   if(ph==='fight'){banner('第 '+c.wave+' 回合','先贏兩回合的人獲勝，火圈會縮小','#ff7a4a');c.hype=1;sfx.drum(1);sfx.drum(1,.35);sfx.crowd()}
   if(ph==='win'){c.over=c.champ===Net.me?'win':'lose';slow=0;endT=.001;c.hype=1.5;sfx.crowd(.4);sfx.drum(1);if(alive())emote(1)}}
 function startSolo(ch){solo_(ch);startCoop()}
