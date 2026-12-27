@@ -65,6 +65,9 @@ function elbow(o,S,E,H,i,dt){const e=o.ea||(o.ea=[0,0]),s=i?-1:1,b=bodyOf(o);_ti
   const r=NOFIX.has(o.mst)?24:11;e[i]=wrapA(e[i]+wrapA(best-e[i])*Math.min(1,dt*r));if(o.eaG!==o.wp&&i){o.eaG=o.wp;e[i]=best}
   E.copy(_a).multiplyScalar(k).addScaledVector(_pp,Math.cos(e[i])*h).addScaledVector(_w,Math.sin(e[i])*h*s).applyQuaternion(o.up.quaternion).add(S)}
 const _d1=new T.Vector3();
+/* 長柄滑握：柄尾會掃進身體時，手往柄尾滑、武器往前送，跟真人揮長柄一樣。回傳往前送多少 */
+function slideGrip(o,h,d,dt){let to=0;if(o.wid!=='non'&&!o.off&&!(o.cut&2)){const b=wpnOf(o),g=o.big||1,lo=b.lo*g;if(lo<-.3)for(let i=0;i<=12;i++){const y=lo*(1-i/12);if(inBody(o,_m.copy(h).addScaledVector(d,y),.02)>.015)to=y-lo+.03}to=Math.min(to,.42,Math.max(0,-lo-.12))}
+  return o.slg=(o.slg||0)+(to-(o.slg||0))*Math.min(1,dt*(to>(o.slg||0)?45:12))}
 /* 手腕：單手武器跟前臂的夾角不超過真人能折的範圍，多出來的由武器轉回來 */
 function wrist(o,E,H,d){if(WNO.has(o.wid)||o.lk>.5&&!o.shield&&!o.off)return;_w.subVectors(H,E).normalize();const c=_w.dot(d),m=.87;if(Math.abs(c)<=m)return;const k=Math.sign(c)*m;_v.copy(d).addScaledVector(_w,-c);if(_v.lengthSq()<1e-4)_v.set(0,1,0).addScaledVector(_w,-_w.y);d.copy(_v.normalize()).multiplyScalar(Math.sqrt(1-k*k)).addScaledVector(_w,k)}
 /* ---- 跑步拿武器：雙手刀扛在右肩前、長柄夾在身側、單手刀收在腰旁 ---- */
