@@ -18,9 +18,19 @@ const ORN={
   fei:{n:'飛踢靴',s:'w',g:'踢',c:'#ffb04a',d:'奔跑翻滾變成飛踢，踢倒前面的人',w:'飛踢時躲不掉攻擊'},
   yan:{n:'煙囊',s:'w',g:'煙',c:'#c0c8e0',d:'掙脫時放煙，敵人兩秒找不到你',w:'掙脫多耗 12 體力'},
   zhui:{n:'千斤墜',s:'w',g:'墜',c:'#9fb0cc',d:'推撞推不動你，對手自己跌倒',w:'不能奔跑'},
-  gou:{n:'鉤索',s:'w',g:'鉤',c:'#8fdc78',d:'往目標閃步，會飛到他面前',w:'飛過去多耗 12 體力'}};
-const OID=Object.keys(ORN),LOCK={hun:4,ci:3,gou:4};
-const fresh=()=>({on:{n:'',h:'',w:''},st:0,z:-9,fire:0,pc:0,mg:0,th:'',kick:null,hook:null});
+  gou:{n:'鉤索',s:'w',g:'鉤',c:'#8fdc78',d:'往目標閃步，會飛到他面前',w:'飛過去多耗 12 體力'},
+  // 第二批：新的加在最後，因為封包傳的是順序編號
+  zai:{n:'擋災錢',s:'n',g:'錢',c:'#ffcf5a',d:'受傷時用銀兩擋掉一半傷害',w:'每次花 6 銀兩'},
+  dan:{n:'獨膽珠',s:'n',g:'膽',c:'#ff8a4a',d:'被三人圍住時，每刀掃到旁邊的人',w:'單挑時格擋更耗體力'},
+  gui:{n:'鬼面',s:'n',g:'鬼',c:'#b08aff',d:'處決後，旁邊的敵人嚇得後退',w:'鬥志漲得比較慢'},
+  yanw:{n:'燕尾環',s:'h',g:'燕',c:'#6ad0ff',d:'閃過攻擊後，下一刀快一倍',w:'格擋不能彈刀'},
+  shun:{n:'順勢環',s:'h',g:'順',c:'#7fe0c0',d:'彈刀後，你會繞到對手背後',w:'彈刀多耗 10 體力'},
+  bian:{n:'變招環',s:'h',g:'變',c:'#ff7ad8',d:'連換三個方向砍中，重創架勢',w:'重複同方向，傷害減半'},
+  tong:{n:'火藥帶',s:'w',g:'爆',c:'#ff6a3a',d:'翻滾時往後丟一桶火藥，八秒一次',w:'自己也會被炸到'},
+  man:{n:'蠻牛帶',s:'w',g:'牛',c:'#d08a5a',d:'奔跑時會把敵人撞倒',w:'撞一次花 15 體力'},
+  mac:{n:'馬刺',s:'w',g:'刺',c:'#e04a5a',d:'翻滾穿過敵人，讓他流血',w:'翻滾多耗 6 體力'}};
+const OID=Object.keys(ORN),LOCK={hun:4,ci:3,gou:4,shun:4,tong:3};
+const fresh=()=>({on:{n:'',h:'',w:''},st:0,z:-9,fire:0,pc:0,mg:0,ev:-9,dan:-9,dirs:[],sw:-1,sn:0,tg:0,mn:0,ms:null,th:'',kick:null,hook:null});
 let A=fresh();
 const has=id=>on()&&A.on[ORN[id].s]===id,tier=()=>towerTier(Math.max(1,coop.wave));
 const calm=()=>['ready','block'].includes(p.state)&&!(inp.w||inp.a||inp.s||inp.d);
@@ -38,23 +48,33 @@ const PIX={
   fei:'..ooooo.....|..obaao.....|..obaao.....|..obaao.....|..oggggo....|..obaaaoo...|..obaaaaaoo.|..obaaaaaaao|..oaaaaaaaco|.oooooooooo.|.ow.ow.ow...|............',
   yan:'....o..o....|.....oo.....|....oggo....|...oooooo...|..oabbaaao..|.oabbaaaaco.|.oabaaaaaco.|.oaaaaaaaco.|.oaaaaaacco.|..oaaaacco..|...oooooo...|............',
   zhui:'....oooo....|...og..go...|...og..go...|....oooo....|...obaaco...|..obbaaaco..|..obaaaaco..|.obaaaaaaco.|.obaaaaaaco.|obaaaaaaacco|oaaaaaaaccco|oooooooooooo',
-  gou:'.....oo.....|....obao....|....obao....|.....oo.....|....obao....|.o..obao..o.|oao.obao.oao|obo.obao.oao|obaoobaooaao|.obaabaaaao.|..oooaaooo..|.....oo.....'};
+  gou:'.....oo.....|....obao....|....obao....|.....oo.....|....obao....|.o..obao..o.|oao.obao.oao|obo.obao.oao|obaoobaooaao|.obaabaaaao.|..oooaaooo..|.....oo.....',
+  zai:'...oooooo...|..obbaaaao..|.obbaaaaaao.|obbaooooaaao|obaaobboaaao|obaaobboaaco|oaaaobboaaco|oaaaobboaaco|oaaaooooaaco|.oaaaaaacco.|..oaaaacco..|...oooooo...',
+  dan:'.....gg.....|....oggo....|...oooooo...|..obbaaaao..|.obwbaaaaao.|.obbaaaaaao.|.oaaaooaaco.|.oaaaooaaco.|.oaaaaaacco.|..oaaaacco..|...oooooo...|............',
+  gui:'.oo......oo.|.ogo....ogo.|.ogoooooogo.|..obbaaaao..|.obaaaaaaao.|.oowoaaowoo.|.oaowaawoao.|.oaaaaaaaco.|.oawowowaco.|..owowowco..|...oacco....|....oooo....',
+  yanw:'............|.oo......oo.|obao....obao|obaao..obaao|.obaaooaaao.|..obaaaaco..|...oawwao...|...oaggao...|..oaaooaao..|.oaao..oaao.|oaao....oaao|.oo......oo.',
+  shun:'............|...oooooo...|..obbaaaao..|.obaooooaao.|.obo....oao.|.ooo...oaaao|......ooaaao|oaaao...oao.|.oao....oco.|.oaaooooaco.|..oaaaacco..|...oooooo...',
+  bian:'.....oo.....|....obao....|...obaao....|....oaao....|.ooooaaoooo.|obbaawwaaaao|oaaaawwaacco|.ooooaaoooo.|....oaao....|...oaaco....|....oaco....|.....oo.....',
+  tong:'.......oo...|......owwo..|......ogo...|...ooogoo...|..obbaaaao..|..oggggggo..|..obaaaaco..|..obaaaaco..|..oggggggo..|..oaaaacco..|...oooooo...|............',
+  man:'oo........oo|owo......owo|owwoooooowwo|.owbaaaabwo.|..obaaaaao..|..oaoaaoao..|..oaaaaaco..|...oaaaao...|...obbbbo...|...oboobo...|....oooo....|............',
+  mac:'.....oo.....|.....bo.....|.o..obbo..o.|obo.oaao.obo|.oboobbooobo|..obaaaabo..|bbooawwaoobb|..obaaaabo..|.oboobbooobo|obo.oaao.obo|.o..obbo..o.|.....oo.....'};
 const mixC=(c,t,k)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*(1-k)+parseInt(t.slice(i,i+2),16)*k).toString(16).padStart(2,'0')).join(''),icons={};
 function icon(id){if(icons[id]||!ORN[id])return icons[id]||null;const v=document.createElement('canvas');v.width=v.height=16;const x=v.getContext('2d'),c=ORN[id].c,P={o:'#0e0a10',a:c,b:mixC(c,'#ffffff',.5),c:mixC(c,'#20143a',.45),g:'#ffd75a',w:'#ffffff'};PIX[id].split('|').forEach((r,j)=>[...r].forEach((q,i)=>{if(P[q]){x.fillStyle=P[q];x.fillRect(i+2,j+2,1,1)}}));return icons[id]=v}
+const near3=()=>upFoes().filter(f=>dist(f,p)<3.6).length;
 /* 介面用：三格各是什麼、現在有沒有效、充能或冷卻 0 到 1 */
-function state(id){if(id==='jing')return[A.st>=1,Math.min(1,A.st)];if(id==='ni')return[p.hp<p.max*.4,1];if(id==='huo')return[A.fire>0,A.fire>0?A.fire/6:0];if(id==='hun')return[A.z!==tier(),A.z!==tier()?1:0];if(id==='duo')return[A.pc%2===1,A.pc%2?1:.5];if(id==='ci')return[!(A.mg>0),1-Math.max(0,A.mg)/4];return[true,1]}
+function state(id){if(id==='jing')return[A.st>=1,Math.min(1,A.st)];if(id==='ni')return[p.hp<p.max*.4,1];if(id==='huo')return[A.fire>0,A.fire>0?A.fire/6:0];if(id==='hun')return[A.z!==tier(),A.z!==tier()?1:0];if(id==='duo')return[A.pc%2===1,A.pc%2?1:.5];if(id==='ci')return[!(A.mg>0),1-Math.max(0,A.mg)/4];if(id==='zai')return[(rm().ag|0)>=6,1];if(id==='dan')return[near3()>2,1];if(id==='yanw')return[clock-A.ev<2,1];if(id==='bian')return[A.dirs.length>1,A.dirs.length/3];if(id==='tong')return[!(A.tg>0),1-Math.max(0,A.tg)/8];return[true,1]}
 const mine_=()=>[...SK_].map(s=>{const id=A.on[s];if(!id)return null;const[o,k]=state(id);return{id,on:!!o,k:clamp(k,0,1)}});
 /* m 可以是隊友的編號，或 coop.mp 裡的隊友 */
 const of=m=>{const s=m&&Net.peers.get(m.id||m);return s&&s.g&&s.g.me&&s.g.me.or||['','','']};
 
 /* ---------- 拿到、換掉 ---------- */
-function put(id){if(!ORN[id])return;const s=ORN[id].s;A.on[s]=id;if(id==='hun')A.z=-9;A.st=A.fire=A.pc=A.mg=0;sfx.pick('a');say('戴上'+ORN[id].n,ORN[id].c,0,120);sendCoop()}
+function put(id){if(!ORN[id])return;const s=ORN[id].s;A.on[s]=id;if(id==='hun')A.z=-9;A.st=A.fire=A.pc=A.mg=0;A.ms=null;A.dirs=[];sfx.pick('a');say('戴上'+ORN[id].n,ORN[id].c,0,120);sendCoop()}
 const pool=()=>OID.filter(id=>A.on[ORN[id].s]!==id&&(!LOCK[id]||META.has('o_'+id)));
 const tagOf=id=>{const w=A.on[ORN[id].s];return w?'換掉'+ORN[w].n:SLOT[ORN[id].s]};
 const opt=(id,o={})=>({n:ORN[id].n,d:ORN[id].d,w:ORN[id].w,c:ORN[id].c,ic:id,tag:tagOf(id),tc:A.on[ORN[id].s]?'#ff9a5a':STEEL,f:()=>put(id),...o});
 /* 還有空格時，至少一個是空格能戴的；三個盡量不同格 */
 function draw3(n=3){const L=pool().sort(()=>Math.random()-.5),out=[];const E=L.find(id=>!A.on[ORN[id].s]);if(E)out.push(E);for(const id of L)if(out.length<n&&!out.some(o=>ORN[o].s===ORN[id].s))out.push(id);for(const id of L)if(out.length<n&&!out.includes(id))out.push(id);return out.slice(0,n).sort(()=>Math.random()-.5)}
-function dlg(){const L=draw3(),o=L.map(id=>opt(id));o.push({n:'不戴，換 20 銀兩',d:'',c:STEEL,small:1,f:()=>PATH.gold(20)});return{t:'選一個飾品',o,auto(){(o.find((q,i)=>L[i]&&!A.on[ORN[L[i]].s])||o.at(-1)).f()}}}
+function dlg(){const L=draw3(),o=L.map(id=>opt(id));o.push({n:'不戴，換 10 銀兩',d:'',c:STEEL,small:1,f:()=>PATH.gold(10)});return{t:'選一個飾品',o,auto(){(o.find((q,i)=>L[i]&&!A.on[ORN[L[i]].s])||o.at(-1)).f()}}}
 H.build.orn=()=>[dlg()];
 /* 排在神兵、淬鍊之前；從高樓開始時排在神兵之後 */
 {const n0=H.next;H.next=G=>{const R=rm(),n=coop.wave;
@@ -62,7 +82,7 @@ H.build.orn=()=>[dlg()];
   if(G.k==='arms'&&R.arG&&R.arG.k==='start'&&!R.orS){R.orS=1;R.orG=G;RUN.open('orn');return true}
   if(G.k==='orn')G=R.orG||{k:'pick',n};return n0(G)}}
 /* 商店多賣一個 */
-H.room=H.room||{};{const s0=H.room.s||PATH.shop;H.room.s=()=>{const D=s0(),id=draw3(1)[0];if(!id)return D;const i=D.o.findIndex(o=>o.small);let sold=0;D.o.splice(i<0?D.o.length:i,0,{n:ORN[id].n,d:ORN[id].d,w:ORN[id].w,c:ORN[id].c,ic:id,stay:1,tc:GOLD,get no(){return sold||rm().ag<40},get tag(){return sold?'賣完':'40 銀'},f(){sold=1;rm().ag-=40;put(id)}});return D}}
+H.room=H.room||{};{const s0=H.room.s||PATH.shop;H.room.s=()=>{const D=s0(),id=draw3(1)[0];if(!id)return D;const i=D.o.findIndex(o=>o.small);let sold=0;const c=PATH.px(40);D.o.splice(i<0?D.o.length:i,0,{n:ORN[id].n,d:ORN[id].d,w:ORN[id].w,c:ORN[id].c,ic:id,stay:1,tc:GOLD,get no(){return sold||rm().ag<c},get tag(){return sold?'賣完':c+' 銀'},f(){sold=1;rm().ag-=c;put(id)}});return D}}
 {const b0=H.begin;H.begin=()=>{b0&&b0();A=fresh()}}
 for(const id in LOCK)META.ALL.push({id:'o_'+id,n:ORN[id].n,d:ORN[id].d+'，但'+ORN[id].w,c:LOCK[id],g:'飾'});META.load();
 
@@ -108,6 +128,28 @@ const blood=n=>{if(!on()||!has('ming')||!alive()||p.st>=n||p.hp<=p.max*.05)retur
 /* ---------- 腰飾 ---------- */
 {const r0=rollGo;rollGo=function(dx,dy){const run=p.run&&p.state==='ready';r0(dx,dy);if(on()&&has('fei')&&run&&p.state==='roll'){A.kick=new Set();p.kick=1;sfx.grunt(1.1)}else p.kick=0}}
 {const b0=breakOut;breakOut=function(){b0();if(!on()||!has('yan'))return;spend(p,12);p.hid=2.2;V3.smoke(p.x,p.y,1);for(const f of mine())if(!f.boss&&!f.vs&&dist(f,p)<6){f.hv=0;if(f.state==='wind'||f.state==='ready')set(f,'ready',0);f.cool=Math.max(f.cool,1.2)}sendCoop()}}
+/* ---------- 第二批 ---------- */
+{const t0=take;take=function(v,a,by){if(on()&&has('zai')&&v>=3&&alive()&&!(coop.inv>0)&&rm().ag>=6){rm().ag-=6;v*=.5;sfx.tick();V3.spark({x:p.x,u:1.3,y:p.y},8,.8)}return t0(v,a,by)}}
+{const s0=spend;spend=function(f,c){return s0(f,f===p&&c>0&&p.state==='block'&&on()&&has('dan')&&upFoes().length===1?c*1.6:c)}}
+{const g0=gain;gain=function(v){return g0(v>0&&on()&&has('gui')?v*.7:v)}}
+{const e0=execDm;execDm=function(f,dm,so){const r=e0(f,dm,so);if(on()&&has('gui')){V3.shock(f.x,f.y,3.6,ORN.gui.c);const L=upFoes().filter(o=>o!==f&&!o.boss&&dist(o,f)<4.2);for(const o of L){ARMS.push(o,ang(p,o),.9);if(o.owner===Net.me){o.hv=0;set(o,'fear',1.5);icon_(o)}}if(L.length)say('嚇退了！',ORN.gui.c,0,30)}return r}}
+/* 砍中：獨膽珠掃到旁邊、變招環記方向。同一刀砍到好幾個人只算一次 */
+{const h0=hitFoe;hitFoe=function(f,dir,k=1){if(!on()||f.pl||p.shotHit||p.state!=='strike'||dir==='S')return h0(f,dir,k);const b=has('bian'),L=A.dirs,nw=A.sw!==A.sn,cl=p.cl;let big=0;
+  if(b){if(nw)A.rep=L.at(-1)===dir;if(A.rep)k*=.5}
+  const r=h0(f,dir,k);if(!r||p.cl===clock&&p.cl!==cl)return r;
+  if(nw){A.sw=A.sn;if(b){if(L.includes(dir))L.length=0;L.push(dir);if(L.length>2){L.length=0;L.push(dir);big=1}}}
+  if(big&&f.state!=='dead'){poise(f,f.boss?25:45);V3.shock(f.x,f.y,1.8,ORN.bian.c);sfx.brk();say('變招！',ORN.bian.c,0,30)}
+  if(has('dan')&&clock-A.dan>.3&&near3()>2){A.dan=clock;ARMS.blast(p,3,7,12,0,ORN.dan.c,f)}return r}}
+{const e0=evaded;evaded=function(){e0();if(on())A.ev=clock}}
+{const a0=startAtk;startAtk=function(t){const s=p.state;a0(t);A.sn++;if(on()&&has('yanw')&&p.state==='wind'&&s!=='wind'&&!p.shot&&clock-A.ev<2){A.ev=-9;p.minW*=.5;V3.shock(p.x,p.y,1,ORN.yanw.c)}}}
+{const h0=hitP;hitP=function(f){if(!on())return h0(f);if(has('yanw')&&p.state==='block')p.perfect=false;const n=stat.perfect;h0(f);
+  if(stat.perfect>n&&has('shun')&&alive()&&f.state!=='dead'&&dist(f,p)<4){spend(p,10);const a=ang(p,f),o={x:f.x+1.3*Math.cos(a),y:f.y+1.3*Math.sin(a),K:'s'};MAP.solve(o);inField(o,FIELD-.2);V3.smoke(p.x,p.y,.4);p.x=o.x;p.y=o.y;p.vx=p.vy=0;p.f=ang(p,f);sfx.dodge()}}}
+{const r0=rollGo;rollGo=function(dx,dy){r0(dx,dy);if(!on()||p.state!=='roll')return;if(has('mac')){spend(p,6);A.ms=new Set()}
+  if(has('tong')&&!(A.tg>0)&&coop.ph==='fight'){A.tg=8;ENV.hurl(2,p,Math.atan2(-dy,-dx),1.4,1,'@'+Net.me,'me')}}}
+{const s0=stepCoop;stepCoop=function(dt){const c=coop;s0(dt);if(coop!==c||!on()||!alive())return;A.tg=Math.max(0,A.tg-dt);A.mn=Math.max(0,A.mn-dt);
+  if(A.ms){if(p.state!=='roll')A.ms=null;else for(const f of upFoes())if(!A.ms.has(f.id)&&dist(f,p)<1.3+(f.boss?.4:0)){A.ms.add(f.id);RUN.one('bl',f,2);V3.blood({x:f.x,u:1,y:f.y},8)}}
+  if(has('man')&&p.run&&p.state==='ready'&&!(A.mn>0)&&p.st>=15){const f=upFoes().find(f=>dist(f,p)<1.5+(f.boss?.3:0)&&off(p,f)<.8);if(f){A.mn=.9;spend(p,15);strikeOn(f,'S',1,{dm:7,ch:0,stag:.9,push:1.8});sfx.brk();shake=5;say('撞開！',ORN.man.c,0,30)}}}}
+
 /* 自己著火燒兩倍久 */
 {const s0=stepCoop;let b=0;stepCoop=function(dt){s0(dt);if(!coop||!p)return;if(on()&&has('huo')&&p.bu>0&&!(b>0))p.bu*=2;b=p.bu>0?p.bu:0}}
 

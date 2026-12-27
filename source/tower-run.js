@@ -80,7 +80,7 @@ function after(){if(!R.Q.length&&R.done<R.q){R.done=R.q;sendCoop()}}
 function finish(){while(R.Q.length){const D=R.Q.shift();D.auto&&D.auto()}after()}
 /* 每個人收到新階段：準備自己的選單。選單在輪到時才抽卡，前一張選了什麼會影響後一張 */
 function onStage(G){if(!G||G.q<=R.q)return;if(R.Q.length)finish();R.q=G.q;R.v=-1;R.S=G;const B=hooks.build[G.k]||build[G.k];R.Q=(B?B(G):[]).filter(Boolean);R.at=clock_t,R.ms=performance.now();if(R.Q.length)sfx.gong();after()}
-const lazy=(kind,t)=>{let D=null;const get=()=>D||(D=cardDlg(kind,t)||{t:'',o:[{n:'繼續',d:'',c:STEEL,f(){}}],auto(){}});return{get t(){return get().t},get o(){return get().o},auto(){get().auto()}}};
+const lazy=(kind,t)=>{let D=null;const get=()=>D||(D=cardDlg(kind,t)||{t:'',o:[{n:'繼續',d:'',c:STEEL,f(){}}],auto(){}});return{mk:()=>lazy(kind,t),get t(){return get().t},get o(){return get().o},auto(){get().auto()}}};
 const build={
   pick:G=>{const k=rewardOf(G.n);return[k&&lazy(k),...Array(G.x|0).fill(0).map(()=>lazy([45,45,10],'精英獎勵'))]},
   start:G=>Array(G.x|0).fill(0).map((_,i)=>lazy('big','開局獎勵 '+(i+1)+' / '+G.x))};

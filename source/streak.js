@@ -48,7 +48,7 @@ function spawn(){const c=coop,q=S.next&&S.next.n===c.wave?S.next:(plan(c.wave),S
     // 防守的本事也跟著場次長：看得更快、擋得更準、更會彈刀
     react:m.react*(1-.55*s),def:m.def+(.94-m.def)*s,perf:Math.min(.5,Math.max(m.perf,.04+(kn('rus')?.04:0))*D.parry)}});
   if(kn('dir'))f.mem={[q.top]:4};f.hp=f.max=f.vis=F.hp*VIG;c.ents.set(f.id,f);S.foe=f.id}
-function intro(){const q=S.next,k=S.kn[0];banner(q.n>=N?'最後一場　你的影子':'第 '+q.n+' 場　'+q.nm,q.n>=N?'他用你的武器，也懂你的打法':k?'他知道你'+k.n:WPN[q.w].nm+'：'+WPN[q.w].tip,'#ff7a4a');if(q.n>=N){const f=coop.ents.get(S.foe);if(f)V3.smoke(f.x,f.y,1.2)}}
+function intro(){const q=S.next,k=S.kn[0];banner(q.n>=N?'最後一場　你的影子':'第 '+q.n+' 場　'+q.nm,q.n>=N?'他用你的武器，也懂你的打法':k?'他知道你'+k.n:WPN[q.w].nm+'：'+WPN[q.w].tip.split('；')[0],'#ff7a4a');if(q.n>=N){const f=coop.ents.get(S.foe);if(f)V3.smoke(f.x,f.y,1.2)}}
 /* 打倒對手：他的武器歸你 */
 function down(f){if(f.id!==S.foe||S.last===f.id)return;S.last=f.id;S.won=coop.wave;if(coop.wave>(SET.stk|0)){SET.stk=coop.wave;save()}
   if(coop.wave<N&&WPN[f.w0]){if(!S.got.includes(f.w0))S.got.push(f.w0);S.pend=f.w0;S.pt=clock+.7}}
@@ -67,7 +67,7 @@ function watch(dt){if(coop.ph==='fight'&&alive()&&!coop.over){Y_.t+=dt;if(p.stat
     if(stat.perfect>S.pf)Y_.par+=stat.perfect-S.pf;S.pf=stat.perfect;
     // 已經被看穿的習慣，讓對手一開場就照著打，不用重新觀察
     if(kn('blk'))coop.hb=Math.max(coop.hb,.5);if(kn('rol'))coop.hd=Math.max(coop.hd,.55);if(kn('par'))coop.hpf=Math.max(coop.hpf,.55)}
-  S.st=p.state;if(S.pend&&clock>S.pt&&alive()&&['ready','block','recover','emote'].includes(p.state)){const w=S.pend;S.pend='';p.shot=0;inp.held=null;wield(w);sfx.pick('w');V3.shock(p.x,p.y,1.6,'#ffd75a');banner('奪下'+wp.nm,wp.tip,GOLD_);sendCoop()}}
+  S.st=p.state;if(S.pend&&clock>S.pt&&alive()&&['ready','block','recover','emote'].includes(p.state)){const w=S.pend;S.pend='';p.shot=0;inp.held=null;wield(w);sfx.pick('w');V3.shock(p.x,p.y,1.6,'#ffd75a');banner('奪下'+wp.nm,wp.tip.split('；')[0],GOLD_);sendCoop()}}
 {const s0=startCoop;startCoop=function(prac){s0(prac);if(on())begin()}}
 {const s0=stepCoop;stepCoop=function(dt){const c=coop;s0(dt);if(coop===c&&on())watch(dt)}}
 {const s0=swing;swing=function(n2){if(on()&&!n2){Y_.att++;if(p.feinted)Y_.fei++;S.use[p.w]=(S.use[p.w]||0)+1;Y_.dirs[p.adir]=(Y_.dirs[p.adir]||0)+1;let s=0;for(const k in Y_.dirs){s+=Y_.dirs[k];if(Y_.dirs[k]>(Y_.dirs[Y_.top]||0))Y_.top=k}Y_.share=(Y_.dirs[Y_.top]||0)/s}return s0(n2)}}

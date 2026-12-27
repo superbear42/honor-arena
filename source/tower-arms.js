@@ -58,14 +58,14 @@ const poolA=()=>AID.filter(id=>id!==A.id&&(!LOCK[id]||META.has('a_'+id)));
 function draw3(){const L=poolA().sort(()=>Math.random()-.5),m=L.findIndex(id=>ARM[id].b===p.w);if(m>2)L.unshift(...L.splice(m,1));return L.slice(0,3).sort(()=>Math.random()-.5)}
 function newDlg(){const o=draw3().map(id=>armOpt(id,A.w?{w:'要重新覺醒'}:{}));
   if(A.w.length===1&&coop.wave>=30){const k=A.w==='A'?'B':'A',K=cur();o.splice(2,1,{n:K[k][0],d:K[k][1],c:K.c,tag:'雙覺醒',f:()=>wake(k)})}
-  o.push({n:A.id?'留著'+cur().n:'不拿，換 25 銀兩',d:'',c:STEEL,small:1,f:()=>{if(!A.id)silver(25)}});return{t:A.id?'換一把神兵？':'選一把神兵',o,auto(){(A.id?o.at(-1):o[0]).f()}}}
+  o.push({n:A.id?'留著'+cur().n:'不拿，換 15 銀兩',d:'',c:STEEL,small:1,f:()=>{if(!A.id)silver(15)}});return{t:A.id?'換一把神兵？':'選一把神兵',o,auto(){(A.id?o.at(-1):o[0]).f()}}}
 const silver=n=>{const R=rm();R.ag=Math.max(0,(R.ag|0)+n);if(n>0)say('銀兩 +'+n,GOLD,0,120)};
 function wake(k){A.w=[...new Set(A.w+k)].sort().join('');A.n=0;sfx.perfect();V3.shock(p.x,p.y,3,cur().c);say(cur().n+'覺醒：'+cur()[k][0],cur().c,0,120);sendCoop()}
 function wakeDlg(){const K=cur(),o=['A','B'].map(k=>({n:K[k][0],d:K[k][1],c:K.c,tag:'覺醒',f:()=>wake(k)}));o.push({n:'換一把神兵',d:'',c:STEEL,small:1,f:()=>{rm().Q.splice(1,0,newDlg())}});return{t:K.n+'覺醒',o,auto(){o[0].f()}}}
 function addT(id){A.tm.push(id);sfx.pick('w');say('武器淬上'+TMP[id].n,TMP[id].c,0,120);sendCoop()}
 function temperDlg(t='淬鍊武器'){const L=TID.filter(id=>!A.tm.includes(id)).sort(()=>Math.random()-.5).slice(0,3),o=L.map(id=>({n:TMP[id].n,d:TMP[id].d,w:TMP[id].w,c:TMP[id].c,tag:'淬鍊',f:()=>{if(A.tm.length<2)return addT(id);
     const D={t:'最多兩種，換掉哪一種',o:A.tm.map((x,i)=>({n:TMP[x].n,d:TMP[x].d,c:TMP[x].c,tag:'換掉',f:()=>{A.tm.splice(i,1);addT(id)}})),auto(){}};D.o.push({n:'不換了',d:'',c:STEEL,small:1,f(){}});rm().Q.splice(1,0,D)}}));
-  o.push({n:'不淬，換 15 銀兩',d:'',c:STEEL,small:1,f:()=>silver(15)});return{t,o,auto(){A.tm.length<2?o[0].f():o.at(-1).f()}}}
+  o.push({n:'不淬，換 10 銀兩',d:'',c:STEEL,small:1,f:()=>silver(10)});return{t,o,auto(){A.tm.length<2?o[0].f():o.at(-1).f()}}}
 /* 階段：插在原本的獎勵和選路之間 */
 H.build.arms=()=>[A.id&&!A.w?wakeDlg():newDlg()];
 H.build.forge=()=>[temperDlg()];
@@ -83,6 +83,10 @@ for(const id in LOCK)META.ALL.push({id:'a_'+id,n:'神兵 '+ARM[id].n,d:WPN[ARM[i
 /* ---------- 封包 ---------- */
 {const s0=Net.set;Net.set=function(d){if(d&&d.g&&on()&&A.id)d.g.me.ar=[AID.indexOf(A.id),act_()?1:0,['','A','B','AB'].indexOf(A.w)];return s0.call(this,d)}}
 {const r0=readCoop;readCoop=function(id,raw,s){const o=r0(id,raw,s),a=raw&&raw.me&&raw.me.ar;if(o&&Array.isArray(a)&&AID[a[0]])o.me.ar={id:AID[a[0]],on:a[1]?1:0,w:num(a[2],0,3)|0};return o}}
+
+/* 淬鍊種類給隊友看：me.gt 放編號，最多兩個 */
+{const s0=Net.set;Net.set=function(d){if(d&&d.g&&on()&&A.tm.length)d.g.me.gt=A.tm.slice(0,2).map(k=>TID.indexOf(k));return s0.call(this,d)}}
+{const r0=readCoop;readCoop=function(id,raw,s){const o=r0(id,raw,s),a=raw&&raw.me&&raw.me.gt;if(o&&Array.isArray(a))o.me.gt=a.slice(0,2).map(i=>TID[i]).filter(Boolean);return o}}
 
 /* ---------- 每一步 ---------- */
 function charge(n=1){const m=A.id==='yan'&&wk('A')?4:A.id==='bud'&&wk('B')?4:cur().mx,b=A.n;A.n=Math.min(m,A.n+n);if(A.n>b&&A.n>=m)sfx.ok()}
@@ -142,7 +146,7 @@ function parry_(f){if(!act_())return;if(A.id==='lei'){if(A.n>=3&&wk('B')){A.n=0;
 {const d0=dodgeBtn;dodgeBtn=function(){const s=p.state;d0();if(on()&&p.state!==s&&(p.state==='dodge'||p.state==='roll'))A.ev=clock}}
 {const e0=evaded;evaded=function(){e0();if(!act_('yan')||clock-(A.et||-9)<.45)return;A.et=clock;charge(cap());if(wk('B')){const f=foes(p,3.6).filter(f=>f.state==='strike'||f.state==='wind'||f.hv).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(f){V3.smoke(p.x,p.y,.4);const a=f.f+Math.PI,o={x:f.x+1.25*Math.cos(a),y:f.y+1.25*Math.sin(a),K:'s'};MAP.solve(o);inField(o,FIELD-.2);p.x=o.x;p.y=o.y;p.vx=p.vy=0;p.dx=p.dy=0;p.f=ang(p,f);coop.inv=Math.max(coop.inv,.15)}}}}
 {const c0=clash;clash=function(f){const r=c0(f);if(tm('gon'))blast(p,2.8,4,22,.9,TMP.gon.c,f);return r}}
-{const e0=execDm;execDm=function(f,dm,so){if(tm('tan'))silver(6);return e0(f,dm,so)}}
+{const e0=execDm;execDm=function(f,dm,so){if(tm('tan'))silver(3);return e0(f,dm,so)}}
 {const k0=ENV.harm;if(k0){/* 借山：撞上東西的敵人留一道裂縫。撞擊都從 partE 進來（quiet、sv＝-1） */const q0=partE;partE=function(f,k,dm,quiet,sv){const cr=on()&&quiet&&sv===-1&&act_('duan')&&wk('B')&&f.kb==='me'&&Math.hypot(f.kx||0,f.ky||0)>2.5&&!(f.ckT>clock);q0(f,k,dm,quiet,sv);if(cr){f.ckT=clock+.8;later(.05,()=>crack(f.x,f.y))}}}}
 {const d0=foeDown;foeDown=function(f){d0(f);if(!on()||f.ally)return;const mine_=clock-(f.mine||-99)<8;
   if(A.st.has(f.id)){const n=A.st.get(f.id);A.st.delete(f.id);if(act_('xing')&&wk('A')){const o=foes(f,5).filter(o=>o!==f).sort((a,b)=>dist(a,f)-dist(b,f))[0];if(o){A.st.set(o.id,Math.min(3,(A.st.get(o.id)|0)+n));fx('b',f.x,f.y,o.x,o.y,ARM.xing.c)}}}

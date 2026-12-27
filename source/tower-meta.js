@@ -72,5 +72,7 @@ function show(){const v=on()&&scene==='end'&&!sub_;if(!v){if(html){html=tip='';b
 {const d0=draw;draw=function(dt){d0(dt);show()}}
 box.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.dataset.t)act(b.dataset.t);else if(unlock(b.dataset.u)){sfx.perfect();tip='';show()}});
 for(const t of['mouseover','focusin'])box.addEventListener(t,e=>{const b=e.target.closest('[data-u]'),p_=box.querySelector('.d');if(b&&p_){const a=ALL.find(a=>a.id===b.dataset.u);p_.textContent=a.n+'：'+a.d}});
-return{D,ALL,LOCK,has,left,seal,unlock,load,startDlg,style}})();
+/* 還缺塔印嗎：手上的已經夠買完全部就不缺 */
+const room=()=>left().reduce((a,b)=>a+b.c,0)>D.s;
+return{room,D,ALL,LOCK,has,left,seal,unlock,load,startDlg,style}})();
 window.towerMeta=META;

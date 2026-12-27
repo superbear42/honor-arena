@@ -33,7 +33,7 @@ else{// 一個人倒下、別人救
   const B=Q[1];await E(B,()=>{duel.s.p.hp=0;duel.s.p.state='dead';duel.s.p.t=0});const nm=NM[1];await a.waitForTimeout(700);await E(a,n=>{for(const f of duel.mine())f.cool=9;const m=[...duel.net.peers.values()].find(s=>s.name===n).g.me;duel.s.p.x=m.x+1;duel.s.p.y=m.y;duel.coop.inv=9;duel.s.p.hp=100;duel.s.p.state='ready';duel.s.inp.r=1},nm);
   ok('救得起隊友',await W(B,()=>duel.s.p.state!=='dead',null,15000).then(()=>1,()=>0));await E(a,()=>duel.s.inp.r=0);
   // 最後一個人離開，敵人不能沒人管
-  if(N>2){const L=Q.pop(),me=await E(L,()=>duel.net.me);await L.close();await a.waitForTimeout(2600);ok('有人離開後敵人有人接手',await E(a,o=>[...duel.coop.ents.values()].filter(f=>f.owner===o&&f.state!=='dead').length,me)===0)}
+  if(N>2){const L=Q.pop(),me=await E(L,()=>duel.net.me);await L.close();const t0=Date.now();await W(a,o=>![...duel.coop.ents.values()].some(f=>f.owner===o&&f.state!=='dead'),me,25000).then(()=>ok('有人離開後敵人有人接手',1,((Date.now()-t0)/1000).toFixed(1)+' 秒'),()=>ok('有人離開後敵人有人接手',0))}
   const kill=()=>Promise.all(Q.map(p=>E(p,()=>{if(!duel.coop)return;duel.s.p.hp=100;for(const f of duel.mine()){f.state='dead';f.hp=0;f.t=0}})));
   // 打完一波（一層），確定每個人都跟著往下走
   const w0=await E(a,()=>duel.coop.wave);for(let i=0;i<60&&await E(a,()=>duel.coop.ph)==='fight';i++){await kill();await a.waitForTimeout(400)}

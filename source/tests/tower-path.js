@@ -18,7 +18,7 @@ ok('不打的樓層：每區最多兩個、不連續',r.every(x=>[0,1,2,3,4].eve
 ok('第 9 層一定可以選休息或商店',r.every(x=>[9,19,29,39,49].every(n=>x.opts[n]==='nrs')));ok('銀兩不會變負的',r.every(x=>!x.neg));console.log('路線',r.map(x=>Object.values(x.kind).join('')).join('\n     '),'卡片',r.map(x=>x.cards).join());
 const T=async(n,f)=>{const v=await q.evaluate(f);ok(n,v===true||v&&v.ok,v)};
 await q.evaluate(()=>{duel.startSolo('s');window.dlg=D=>{const R=towerRun.R;R.Q.length=0;R.Q.push(D);R.q=9;R.done=0;R.S={k:'room',q:9}}});
-await T('商店：買得到、錢會扣、不能重買、錢不夠不能買',()=>{const R=towerRun.R;R.cards={xuez:1};R.ag=200;dlg(towerPath.shop());const D=R.Q[0],c=+D.o[0].tag.split(' ')[0];towerRun.choose(0);const a=R.ag===200-c&&!!R.cards[D.o[0].id]&&D.o[0].no;towerRun.choose(0);const b=R.ag===200-c;R.ag=5;const p=D.o[1].no;R.ag=15;const i=D.o.findIndex(o=>o.n.startsWith('丟掉'));towerRun.choose(i);const d=!R.cards.xuez&&R.ag===0;towerRun.choose(D.o.length-1);return{ok:a&&b&&p&&d&&!R.Q.length,a,b,p,d}});
+await T('商店：買得到、錢會扣、不能重買、錢不夠不能買',()=>{const R=towerRun.R;R.cards={xuez:1};R.ag=200;dlg(towerPath.shop());const D=R.Q[0],c=+D.o[0].tag.split(' ')[0];towerRun.choose(0);const a=R.ag===200-c&&!!R.cards[D.o[0].id]&&D.o[0].no;towerRun.choose(0);const b=R.ag===200-c;R.ag=5;const p=D.o[1].no;R.ag=15;const i=D.o.findIndex(o=>o.n.startsWith('丟代價'));towerRun.choose(i);const d=!R.cards.xuez&&R.ag===0;towerRun.choose(D.o.length-1);return{ok:a&&b&&p&&d&&!R.Q.length,a,b,p,d}});
 await T('休息：回血',()=>{const R=towerRun.R,p=duel.s.p;R.cards={};p.hp=20;dlg(towerPath.rest());towerRun.choose(1);const s=R.Q.length===1;towerRun.choose(0);return s&&p.hp===70});
 await T('休息：升級',()=>{const R=towerRun.R;R.cards={zhen:1};dlg(towerPath.rest());towerRun.choose(1);const n=R.Q.length;towerRun.choose(0);return n===1&&R.cards.zhen===2&&!R.Q.length});
 await T('事件：六種都能選、離開沒有代價、不會死',()=>{const R=towerRun.R,p=duel.s.p,o=[];for(let i=0;i<6;i++){R.cards={zhen:1};R.ag=30;p.hp=30;p.ap=p.apm;dlg(towerPath.event(i));if(R.Q[0].o[0].no)o.push(i+'不能選');if(!R.Q[0].o[0].w)o.push(i+'沒寫代價');towerRun.choose(1);if(p.hp!==30||R.ag!==30||!R.cards.zhen)o.push(i+'離開有代價');dlg(towerPath.event(i));towerRun.choose(0);if(!(p.hp>0)||R.ag<0||R.Q.length)o.push(i+'壞掉')}R.amb=0;return{ok:!o.length,o}});
@@ -34,12 +34,12 @@ await all(()=>{window.keep=setInterval(()=>{if(!duel.coop)return;duel.coop.inv=9
 const jump=async n=>{await a.evaluate(n=>{const c=duel.coop;c.ents.clear();c.ph='rest';c.wave=n-1;c.t=.1},n);for(const q of P)if(!q.isClosed()&&!q.left_)await W(q,n=>duel.coop.wave===n&&duel.coop.ph==='fight',15000,n)};
 const pass=async()=>{await all(()=>{window.kill=1},P.filter(q=>!q.left_));for(const q of P)if(!q.left_)await W(q,()=>duel.coop.ph==='rest',15000);await all(()=>{window.kill=0},P.filter(q=>!q.left_))};
 const stage=async(k,L=P)=>{for(const q of L)await W(q,k=>towerRun.R.S&&towerRun.R.S.k===k&&towerRun.R.Q.length>0,12000,k)};
-await pass();await stage('path');ok('第 1 層打完，三個人都拿 10 銀兩',(await all(()=>towerRun.R.ag)).join()==='10,10,10');
+await pass();await stage('path');ok('第 1 層打完，三個人都拿 10 銀兩（含無傷）',(await all(()=>towerRun.R.ag)).join()==='10,10,10');
 await jump(2);await pass();await stage('pick');await all(()=>towerRun.choose(0));await stage('path');
 const o=await all(()=>towerRun.R.S.o.join(''));ok('三台看到一樣的路',o[0]===o[1]&&o[1]===o[2]&&o[0].length===3,o);
 await a.evaluate(()=>towerRun.choose(1));await B.evaluate(()=>towerRun.choose(1));await c.evaluate(()=>towerRun.choose(0));for(const q of P)await W(q,()=>duel.coop.wave===3&&duel.coop.ph==='fight'&&duel.upFoes().some(f=>f.af),14000);
 const e=await all(()=>duel.upFoes().filter(f=>f.af).map(f=>f.id+f.nm+(f.max|0)).join());ok('兩票對一票：走精英，三台敵人一樣',e[0]&&e[0]===e[1]&&e[1]===e[2],e);
-await pass();await stage('pick');ok('精英多一次獎勵',(await all(()=>towerRun.R.Q[0].t)).every(x=>x==='精英獎勵'));ok('精英給 20 銀兩',(await all(()=>towerRun.R.ag)).every(x=>x>=20),await all(()=>towerRun.R.ag));await all(()=>towerRun.choose(0));await stage('arms');await all(()=>towerRun.choose(0));await stage('path');
+await pass();await stage('pick');ok('精英多一次獎勵',(await all(()=>towerRun.R.Q[0].t)).every(x=>x==='精英獎勵'));ok('精英給銀兩',(await all(()=>towerRun.R.ag)).every(x=>x>=20),await all(()=>towerRun.R.ag));await all(()=>towerRun.choose(0));await stage('arms');await all(()=>towerRun.choose(0));await stage('path');
 // 沒人投票：走普通
 await a.evaluate(()=>{duel.coop.t=3});for(const q of P)await W(q,()=>duel.coop.wave===4&&duel.coop.ph==='fight',15000);ok('沒人投票：時間到走普通',!(await a.evaluate(()=>duel.upFoes().some(f=>f.af))));
 // 第 9 層的休息

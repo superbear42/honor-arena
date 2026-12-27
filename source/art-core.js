@@ -6,7 +6,7 @@ const CU={uPx:{value:0},uLit:{value:C('#fff')},uShade:{value:C('#667')},uRim:{va
 const LOOK={s:[[1.24,1.06,.88],[.47,.32,.50],[1.3,.62,.3]],k:[[1.04,1.10,1.18],[.36,.42,.62],[.55,.8,1.2]],v:[[1.0,1.04,1.18],[.27,.36,.64],[.2,1.15,.8]],j:[[1.18,1.18,.92],[.36,.52,.42],[.9,1.1,.45]],n:[[1.12,1.06,1.02],[.46,.54,.86],[1.1,.85,.8]],r:[[1.24,1.12,.94],[.52,.39,.44],[1.2,.9,.5]]};
 const METAL=new Set('#9cabbd #aeb9c8 #d6e2e6 #dfe2e2 #8a93a8 #66738f #f0c14b #c8963a #dcae52 #a8782c #b8863a #e0a840 #c07a24 #e8d8a0 #ffffff #474660 #e8eef2 #b9c6d6 #f4f8ff #e0e9f5 #e4ecf6 #8c9cb2 #9fb0c4 #8a6024 #f0d890'.split(' ')),SKIN=new Set('#e6a878 #c98858 #d8a070 #a8683c #d8906a #f0b68a'.split(' '));
 const kindOf=c=>METAL.has(c)?1:SKIN.has(c)?2:0;
-let idn=0;let RIG=0;const nid=()=>.06+.88*((idn=(idn+.618034)%1)),bid=i=>i?RIG?.53+.41*i:.05+.41*i:0;
+let idn=0;let RIG=0,DRAB=0;const nid=()=>.06+.88*((idn=(idn+.618034)%1)),bid=i=>i?RIG?Math.round((.53+.41*i)*256)/256:.05+.41*i:0;
 function celPatch(s){const u=this.userData;Object.assign(s.uniforms,CU);s.uniforms.uK={value:new T.Vector2(u.k||0,u.id||0)};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aK;varying vec2 vK;varying vec3 vO;uniform vec2 uK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aK+uK;vO=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));');
   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vK;varying vec3 vO;uniform float uPx;uniform vec4 uScn;uniform vec3 uLit,uShade,uRim;float gN=0.,gS=1.;vec3 gL=vec3(0.,1.,0.);')
@@ -125,15 +125,17 @@ function palLUT(){const lab=c=>{const f=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2
 const POSTF=`varying vec2 v;uniform sampler2D t,z;uniform vec2 px;uniform float hurt,grey,th,cl;uniform sampler2D lut;uniform float rim;
 float D(vec2 o){float d=texture2D(z,v+o*px).r;return .1*80./(80.-d*79.9);}
 float B(vec2 p){p=mod(floor(p),4.);vec2 a=mod(p,2.),b=floor(p/2.);float m=a.x*2.+a.y*3.-4.*a.x*a.y,n=b.x*2.+b.y*3.-4.*b.x*b.y;return (4.*m+n)/16.;}
+/* 分組：編號的尾數，1 自己金、2 隊友綠、3 敵人暗紅 */
+vec4 TM(float a){float k=mod(floor(a*1024.+.5),4.);return k<.5?vec4(.84,.8,.7,0.):k<1.5?vec4(1.,.56,.07,1.):k<2.5?vec4(.04,.86,.32,1.):vec4(.62,.13,.08,.9);}
 void main(){vec4 c4=texture2D(t,v);vec3 c=c4.rgb;vec2 q=v*2.-1.;
 vec3 bl=vec3(0.);for(int i=0;i<8;i++){float a=float(i)*.785;vec2 r=vec2(cos(a),sin(a))*px;bl+=max(texture2D(t,v+r*mix(3.,th*4.,cl)).rgb-1.05,0.);if(cl>.5)bl+=max(texture2D(t,v+r.yx*th*9.).rgb-1.05,0.)*.5;}c+=min(bl,vec3(4.))*.07;
 float d=D(vec2(0.)),mn=d;vec2 at_=vec2(0.);float hit=0.;
 for(int i=0;i<8;i++){float a=float(i)*.7854;vec2 o=vec2(cos(a),sin(a))*th;if(cl<.5){if(i>3)break;o=i==0?vec2(1.,0.):i==1?vec2(-1.,0.):i==2?vec2(0.,1.):vec2(0.,-1.);}float e=D(o);if(d-e>.13+e*.03)hit+=1.;if(e<mn){mn=e;at_=o;}}
 float ln=(cl>.5?smoothstep(.5,2.5,hit):step(.5,hit))*(1.-smoothstep(13.,20.,mn));
-if(ln>0.){vec3 s=texture2D(t,v+at_*px*1.5).rgb;c=mix(c,s*.13+vec3(.012,.006,.018),ln*.96);}
+if(ln>0.){vec3 s=texture2D(t,v+at_*px*1.5).rgb;c=mix(c,s*.13+vec3(.012,.006,.018),ln*.96);if(cl>.5&&mn<9.5){float a=texture2D(t,v+at_*px).a;if(a>.5&&a<.97){vec4 q4=TM(a);c=mix(c,q4.rgb*.75,q4.a*ln*.8);}}}
 float a0=c4.a,ie=0.;if(a0<.97&&a0>.01&&d<13.){vec2 e=vec2(cl>.5?th*.5:1.,0.);for(int i=0;i<4;i++){vec2 o=i==0?e:i==1?-e:i==2?e.yx:-e.yx;if(cl<.5&&(i==1||i==3))continue;float a=texture2D(t,v+o*px).a;if(a<.97&&a>.01&&abs(a-a0)>.012)ie+=cl>.5?.5:1.;}
 c=mix(c,c*c*.35+c*.12,min(ie,1.)*(1.-ln)*mix(.55,.9,cl)*(1.-smoothstep(mix(4.,7.,cl),mix(7.,12.,cl),d)));}
-bool rm=ln>.5;if(cl<.5&&rim>0.&&ln<.5&&!(a0<.97&&a0>.5&&d<11.)){float r=0.;for(int i=0;i<12;i++){vec2 o=i<4?(i==0?vec2(2.,0.):i==1?vec2(-2.,0.):i==2?vec2(0.,2.):vec2(0.,-2.)):i<8?(i==4?vec2(1.,1.):i==5?vec2(-1.,1.):i==6?vec2(1.,-1.):vec2(-1.,-1.)):(i==8?vec2(1.,0.):i==9?vec2(-1.,0.):i==10?vec2(0.,1.):vec2(0.,-1.));float a=texture2D(t,v+o*px).a,e=D(o);if(a<.97&&a>.5&&e<9.5&&d-e>.35+e*.04)r=1.;}c=mix(c,vec3(.84,.8,.7),r*rim);rm=r>0.;}
+bool rm=ln>.5;if(cl<.5&&rim>0.&&ln<.5&&!(a0<.97&&a0>.5&&d<11.)){float r=0.,ra=0.;for(int i=0;i<12;i++){vec2 o=i<4?(i==0?vec2(2.,0.):i==1?vec2(-2.,0.):i==2?vec2(0.,2.):vec2(0.,-2.)):i<8?(i==4?vec2(1.,1.):i==5?vec2(-1.,1.):i==6?vec2(1.,-1.):vec2(-1.,-1.)):(i==8?vec2(1.,0.):i==9?vec2(-1.,0.):i==10?vec2(0.,1.):vec2(0.,-1.));float a=texture2D(t,v+o*px).a,e=D(o);if(a<.97&&a>.5&&e<9.5&&d-e>.35+e*.04){r=1.;ra=a;}}vec4 tc=TM(ra);c=mix(c,tc.rgb,r*max(rim,tc.a));rm=r>0.;}
 c=pow(clamp(c,0.,1.),vec3(1./2.2));
 float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.07-grey);c=mix(c,c*c*(3.-2.*c),.28);
 float vg=dot(q,q);c*=1.-.2*vg*vg*.45;c=mix(c,vec3(.62,.05,.08),clamp(hurt*(vg*.75-.1),0.,.85));

@@ -64,7 +64,7 @@
 ## 5. 改程式要知道的事
 
 - 全部 JS 會併成一支 script，**全域名稱不能重複**。
-- `env.js`、`brk.js`、`sandbox.js`、`lockon.js` 和八個 `tower-*.js` 用「包住前面函式」的方式接上，**載入順序不能動**：`net.js`、`env.js`、`brk.js`、`sandbox.js`、`lockon.js`、`tower-run.js`、`tower-path.js`、`tower-meta.js`、`tower-arms.js`、`tower-scene.js`、`tower-boss.js`、`tower-orn.js`、`tower-ui.js`、`tryout.js`、`streak.js`、`feel.js`、`ui.js`。新增檔案時，`main.html` 和 `build.py`（有兩份檔名清單）都要加。
+- `env.js`、`brk.js`、`sandbox.js`、`lockon.js` 和九個 `tower-*.js` 用「包住前面函式」的方式接上，**載入順序不能動**：`net.js`、`env.js`、`brk.js`、`sandbox.js`、`lockon.js`、`tower-run.js`、`tower-path.js`、`tower-meta.js`、`tower-arms.js`、`tower-scene.js`、`tower-boss.js`、`tower-orn.js`、`tower-coin.js`、`tower-ui.js`、`tryout.js`、`streak.js`、`feel.js`、`ui.js`。新增檔案時，`main.html` 和 `build.py`（有兩份檔名清單）都要加。
 - **誰負責計算：** 敵人由牠鎖定的玩家的電腦算；玩家互打由被打的人判定；箭由射的人判定；物品、波次、地圖由房主管；場景事件每台各算自己負責的人。
 - `net.js` 的 `okState` 和 `core.js` 的 `readCoop` 會過濾收到的欄位與範圍。加職業、武器、模式、數值上限時要一起放行。
 - 大廳現在是 `coop.box=1` 的特別場次，不是獨立畫面。判斷「正式開打了沒」用 `duel.coop&&!duel.coop.box`。
