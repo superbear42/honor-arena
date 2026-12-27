@@ -72,27 +72,31 @@ const r0=V3.render;V3.render=function(L,cm,dt){const on=boxed();if(!on&&!DM.size
   for(const[id,d]of DM)if(!keep.has(id)){S.remove(d.G);d.G.traverse(m=>m.isMesh&&m.geometry.dispose());DM.delete(id)}return r0(L,cm,dt)}}
 
 /* ---------- 畫面上的介面 ---------- */
-/* 招式一排：E、C、V、X。戰鬥和沙盒共用；放不下就往上疊 */
-function skillRow(x0,y,mid){const N=ENV.nearP&&ENV.nearP(),PN=['木箱','油罐','火藥桶'],sh=p.cd.shov||0,L=[0,1,2].map(i=>{const id=skOf(i),cd=p.cd[id]||0;return{k:'ECV'[i],t:SK[id].nm,cd,q:cd>0?clamp(1-cd/cdOf(id,i),0,1):1,no:cd>0||p.st<SK[id].st*.4||(p.sp||0)+1e-6<costOf(i),c:i===2?'#ff9a5a':GOLD}});
-  L.push({k:'X',t:N?'丟'+PN[N.K]:'肩撞',cd:N?0:sh,q:sh>0&&!N?clamp(1-sh/2.5,0,1):1,no:!N&&(sh>0||p.st<10),c:N?'#ffffff':GOLD});
-  const w=L.map(s=>21+tw(s.t)+5),all=w.reduce((a,b)=>a+b+3,-3),lim=W-72;let x=mid?W/2-all/2|0:x0;
-  L.forEach((s,i)=>{if(!mid&&x+w[i]>lim){x=x0;y-=19}panel(x,y,w[i],17,.8);if(s.cd>0)rect(x+18,y+14,(w[i]-20)*s.q,2,STEEL);rect(x+1,y+1,15,15,s.no?'#3a3252':s.c);text(s.cd>0?Math.ceil(s.cd):s.k,x+8,y+2,s.no?PAPER:INK,1,1,'');text(s.t,x+20,y+1,s.no?'#8d86a6':PAPER);x+=w[i]+3});return y}
+/* 招式木牌：E、C、V、X，一張一招，字排成兩列。戰鬥和沙盒共用。冷卻時木牌由下往上亮回來 */
+function skillRow(x0,y,mid){const N=ENV.nearP&&ENV.nearP(),PN=['木箱','油罐','火藥桶'],sh=p.cd.shov||0,L=[0,1,2].map(i=>{const id=skOf(i),cd=p.cd[id]||0;return{k:'ECV'[i],t:SK[id].nm,n:costOf(i),cd,q:cd>0?clamp(1-cd/cdOf(id,i),0,1):1,no:cd>0||p.st<SK[id].st*.4||(p.sp||0)+1e-6<costOf(i),c:i===2?HU.red:'#7a4a2c'}});
+  L.push({k:'X',t:N?'丟'+PN[N.K]:'肩撞',n:0,cd:N?0:sh,q:sh>0&&!N?clamp(1-sh/2.5,0,1):1,no:!N&&(sh>0||p.st<10),c:N?'#a8762c':HU.lac2});
+  const S=30;let x=mid?W/2-66|0:x0|0;
+  for(const s of L){const h=S-4,on=s.no?0:h;rect(x+1,y,S-2,S,INK);rect(x,y+1,S,S-2,INK);rect(x+1,y+1,S-2,S-2,s.no?HU.off:HU.brass);rect(x+2,y+2,h,h,HU.lac);if(on)rect(x+2,y+2,h,h,s.c);else if(s.cd>0){const q=Math.round(h*s.q);rect(x+2,y+2+h-q,h,q,HU.lac2)}
+    if(s.cd>0)text(Math.ceil(s.cd),x+S/2,y+3,STEEL,2,1);else{const n=s.t.length,a=n<3?[s.t]:n===3?[s.t.slice(0,2),s.t[2]]:[s.t.slice(0,2),s.t.slice(2,4)];a.forEach((t,i)=>text(t,x+S/2,y+(a.length>1?2+i*12:8),s.no?'#9a8a86':PAPER,1,1))}
+    keycap(x+7,y-13,s.k,!s.no);
+    for(let i=0;i<s.n;i++){const X=x+S/2-s.n*3+i*6;rect(X,y+S,6,4,INK);rect(X+1,y+S,4,3,(p.sp||0)+1e-6>=s.n?HU.lit:HU.off)}
+    x+=S+4}return y}
 function sayWheel(){const cx=W/2,cy=H/2,R=Math.min(70,H*.22);g.globalAlpha=.55;rect(0,0,W,H,INK);g.globalAlpha=1;SAY.forEach((t,i)=>{const a=i/SAY.length*6.283,w=tw(t)+22,x=cx+Math.sin(a)*R*1.5,y=cy-Math.cos(a)*R,on=wheel.i===i;panel(x-w/2,y-13,w,25,on?1:.85);if(on){rect(x-w/2,y-13,w,2,GOLD);rect(x-w/2,y+10,w,2,GOLD)}text(t,x,y-7,on?GOLD:PAPER,1,1)});if(wheel.i<0)text('移動滑鼠選一句',cx,cy-7,STEEL,1,1)}
 {const d0=drawWheel;drawWheel=function(){wheel.say?sayWheel():d0()}}
 function balloon(t,x,y){const w=tw(t)+16;x|=0;y|=0;rect(x-w/2-2,y-20,w+4,20,INK);rect(x-w/2,y-18,w,16,PAPER);poly([[x-5,y-3],[x+5,y-3],[x,y+5]],INK);poly([[x-3,y-3],[x+3,y-3],[x,y+2]],PAPER);text(t,x,y-17,INK,1,1,'')}
 {const o0=overhead;overhead=function(){const c=coop;if(!c.box)return o0();c.pvp=0;const H=[...c.ents.values()].filter(f=>f.dm&&f.hp>=f.max-1&&f.state!=='dead').map(f=>[f,f.state]);for(const q of H)q[0].state='dead';try{o0()}finally{c.pvp=1;for(const[f,s]of H)f.state=s}
   const put=(o,id)=>{const b=lobby.bub.get(id);if(!b)return;const q=at(o,2.2);if(q.x>0&&q.x<W)balloon(b.t,q.x,clamp(q.y-(id===Net.me?0:16),24,H-60))};put(p,Net.me);
   for(const v of c.mp.values()){const m=v.m;if(!m)continue;put(v,m.id);if(m.hd)continue;const q=at(v,2.2);if(q.x<0||q.x>W)continue;const y=clamp(q.y-14,4,H-60);if(m.hp<99)hbar(q.x-17|0,y+16|0,34,3,m.hp/100,0,JADE,'#a8f0b0')}}}
-{const h0=hud;hud=function(){if(!boxed())return h0();const c=coop,L=L_(),y=H-23,calm_=BOX.pn||sub_;
+{const h0=hud;hud=function(){if(!boxed())return h0();const c=coop,L=L_(),y=H-38,calm_=BOX.pn||sub_;
   if(!calm_&&!wheel&&alive())reticle();
-  if(L&&!calm_){const w=150,x=W/2-75;panel(x-6,6,w+12,L.po>4||L.brk>0?26:21);text(L.nm+(L.dm?'':'・'+wOf(L).nm),W/2,8,PAPER,1,1);hbar(x,22,w,3,L.hp/L.max,(L.vis||L.hp)/L.max,'#c92a35','#ff7058');poBar(W/2|0,28,w,L,3)}
+  if(L&&!calm_){const w=150,x=W/2-75;text(L.nm+(L.dm?'':'　'+wOf(L).nm),W/2,5,PAPER,1,1);hbar(x,21,w,5,L.hp/L.max,(L.vis||L.hp)/L.max,'#c92a35','#ff7058');poBar(W/2|0,29,w,L,3)}
   if(BOX.n&&clock-BOX.last<2.6&&!calm_){const a=Math.min(1,(2.6-(clock-BOX.last))*2);g.globalAlpha=a;const X=W/2+92,Y=H*.36|0;text(Math.round(BOX.sum),X,Y-(BOX.pop>.5?2:0),GOLD,2);text(BOX.n+' 下',X+2,Y+28,PAPER);g.globalAlpha=1}
   // 自己：生命、體力、招式，靠中間一小排
-  if(!(calm_&&W<700)){const X=W/2-60;hbar(X,y-12,120,3,p.hp/p.max,p.vis/p.max,'#46a864','#9df0a8');hbar(X,y-7,120,2,p.st/PMX(),0,p.st<20?'#e2603a':'#d09a30','#ffe27a');if(p.po>8||p.brk>0)poBar(W/2|0,H/2+58|0,110,p,4);skillRow(0,y,1);
-    if(wp.rng&&!wp.rng.ld){const n=ammo();for(let i=0;i<wp.rng.am;i++){rect(X+124+i*5,y-14,4,9,INK);rect(X+125+i*5,y-13,2,7,i<n?GOLD:'#4a4260')}}
+  if(!(calm_&&W<700)){const X=W/2-60;hbar(X,y-25,120,3,p.hp/p.max,p.vis/p.max,'#46a864','#9df0a8');hbar(X,y-19,120,2,p.st/PMX(),0,p.st<20?'#e2603a':'#d09a30','#ffe27a');if(p.po>8||p.brk>0)poBar(W/2|0,H/2+58|0,110,p,4);skillRow(0,y,1);
+    if(wp.rng&&!wp.rng.ld){const n=ammo();for(let i=0;i<wp.rng.am;i++){rect(X+124+i*5,y-27,4,9,INK);rect(X+125+i*5,y-26,2,7,i<n?GOLD:HU.off)}}
     if(p.state==='wind'&&(wp.chg||p.shot&&wp.rng.dr)){const q=wp.chg?clamp((p.t-p.minW)/.9,0,1):Math.min(1,p.t/wp.rng.dr);hbar(W/2-24,H/2+44,48,4,q,0,q<1?PAPER:GOLD,'#fff')}}
-  let hi=0,lo=0;for(let i=msgs.length;i--;){const m=msgs[i];g.globalAlpha=Math.min(1,m.l*3);if(m.lo)text(m.t,W/2,H-60-lo++*15,m.c,1,1);else text(m.t,c.rx||W/2,(c.ry||H*.45)-56-hi++*15,m.c,1,1);g.globalAlpha=1}
+  let hi=0,lo=0;for(let i=msgs.length;i--;){const m=msgs[i];g.globalAlpha=Math.min(1,m.l*3);if(m.lo)text(m.t,W/2,H-80-lo++*15,m.c,1,1);else text(m.t,c.rx||W/2,(c.ry||H*.45)-56-hi++*15,m.c,1,1);g.globalAlpha=1}
   if(alive()&&!calm_)edges();
-  if(!calm_&&!wheel&&!lobby.goT&&!msgs.some(m=>m.lo)){const t=c.ctl?clock-(BOX.ct||0)<6?'T 做動作　Y 喊話　Esc 放開滑鼠':'':'點一下場地，開始操作';if(t)text(t,W/2,H-60,c.ctl?STEEL:GOLD,1,1)}
+  if(!calm_&&!wheel&&!lobby.goT&&!msgs.some(m=>m.lo)){const t=c.ctl?clock-(BOX.ct||0)<6?'T 做動作　Y 喊話　Esc 放開滑鼠':'':'點一下場地，開始操作';if(t)text(t,W/2,H-80,c.ctl?STEEL:GOLD,1,1)}
   if(wheel)drawWheel()}}
 {const d0=draw;draw=function(dt){if(boxed())lobby.tick(dt);d0(dt)}}

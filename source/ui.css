@@ -50,9 +50,24 @@ output{display:inline-block;min-width:calc(var(--p)*34);text-align:right;color:v
 .keys dt{color:var(--gold);white-space:nowrap}.keys dd{margin:0;color:var(--paper)}
 .stats{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--p)*2) calc(var(--p)*12);margin:calc(var(--p)*6) 0 calc(var(--p)*12)}
 .stats dt{color:var(--steel)}.stats dd{margin:0}
-/* 結算 */
-.res{position:absolute;right:calc(var(--p)*26);top:50%;transform:translateY(-50%);width:calc(var(--p)*270);background:rgba(13,10,24,.86);padding:calc(var(--p)*14)}
-.res table{border-collapse:collapse;width:100%;margin:calc(var(--p)*8) 0 calc(var(--p)*12)}.res th{font-weight:400;color:var(--steel);text-align:right;padding:calc(var(--p)*2)}.res td{text-align:right;padding:calc(var(--p)*3) calc(var(--p)*2);border-top:var(--p) solid #3a3152}.res th:first-child,.res td:first-child{text-align:left}.res{max-height:96vh;overflow:auto}.res.many td{padding-top:calc(var(--p)*1);padding-bottom:calc(var(--p)*1)}.res small{display:block;font-size:inherit;color:var(--gold)}
+/* 結算：右邊一塊漆木牌，左上角壓著大印章 */
+.res{--rh:var(--lac2);position:absolute;right:calc(var(--p)*26);top:50%;transform:translateY(-50%);width:calc(var(--p)*280);max-height:96vh;overflow:auto;scrollbar-width:thin;padding:calc(var(--p)*18);border:0 solid transparent;border-image:var(--f-card) 10 fill/calc(var(--p)*10);image-rendering:pixelated}
+.res .stamp{float:left;width:calc(var(--p)*58);height:calc(var(--p)*58);margin-right:calc(var(--p)*12);font:normal calc(var(--p)*48)/calc(var(--p)*56) Cubic,"Microsoft JhengHei","Noto Sans TC",sans-serif;text-align:center;color:var(--steel);background:var(--rh);box-shadow:inset 0 0 0 calc(var(--p)*2) var(--steel);animation:stamp .28s steps(5) both}
+.res.win .stamp{color:var(--paper);background:#cf3f2c;box-shadow:inset 0 0 0 calc(var(--p)*2) var(--gold)}
+@keyframes stamp{from{transform:scale(2.2);opacity:0}}
+.res h2{padding-top:calc(var(--p)*4)}.res h2:not(.ttl){color:var(--steel)}.res .ttl{padding:0;margin-top:calc(var(--p)*4);display:inline-block}
+.res p{color:var(--paper)}
+.res table{clear:both;border-collapse:collapse;width:100%;margin:0 0 calc(var(--p)*12)}
+.res p+table{border-top:calc(var(--p)*10) solid transparent}
+.res th{font-weight:400;color:var(--steel);text-align:right;padding:calc(var(--p)*2) calc(var(--p)*5)}
+.res td{text-align:right;padding:calc(var(--p)*4) calc(var(--p)*5);border-top:var(--p) solid var(--rh)}
+.res th:first-child,.res td:first-child{text-align:left}
+.res td:first-child{display:flex;align-items:center;gap:calc(var(--p)*6)}
+.res td i{flex:none;font-style:normal;width:calc(var(--p)*18);line-height:calc(var(--p)*18);text-align:center;background:var(--rh)}
+.res .me td{background:var(--rh)}.res .me i{background:#cf3f2c}
+.res.many td{padding-top:var(--p);padding-bottom:var(--p)}
+.res small{display:block;font-size:inherit;line-height:1.15;color:var(--gold)}
+@media (prefers-reduced-motion:reduce){.res .stamp{animation:none}}
 #toast{position:fixed;left:50%;top:calc(var(--p)*44);transform:translateX(-50%);background:var(--paper);color:var(--ink);padding:calc(var(--p)*3) calc(var(--p)*10);opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}#toast.on{opacity:1}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 /* 主選單 */

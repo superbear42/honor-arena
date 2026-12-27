@@ -69,7 +69,7 @@ const kill0=onKill;onKill=function(id,by,...r){kill0(id,by,...r);if(by&&by===Net
 const hud0=hud;hud=function(){hud0();if(!coop||scene!=='fight'||endT||!alive())return;const R=[];
   if(cls('p'))R.push(['盾勢',p.gd||0,3,'#ffd75a']);if(cls('u'))R.push(['氣勢',p.qi||0,5,'#7fdc92']);if(cls('o')&&p.mom>0)R.push(['衝勁',1,1,'#8ad4ff']);
   if(p.tm>0)R.push(['死守 '+Math.ceil(p.tm),0,0,'#ff9a5a']);if(p.hw)R.push(['獵鷹 '+Math.ceil(p.hw.t),0,0,'#ffe0a0']);if(p.fl)R.push(['戰旗',0,0,'#ff9a5a']);
-  let x=208;const y=H-90;for(const[t,n,m,c]of R){text(t,x,y,n||!m?c:'#9fb0cc');x+=tw(t)+5;for(let i=0;i<m;i++){rect(x,y+2,8,8,'#0d0a18');rect(x+1,y+3,6,6,i<n?c:'#4a4260');x+=9}x+=8}};}
+  let x=96;const y=H-58;for(const[t,n,m,c]of R){text(t,x,y,n||!m?c:'#9fb0cc');x+=tw(t)+5;for(let i=0;i<m;i++){rect(x,y+2,8,8,'#0d0a18');rect(x+1,y+3,6,6,i<n?c:'#4a4260');x+=9}x+=8}};}
 sfx.hawk=()=>{tone(1900,1250,.28,.1,'sawtooth');tone(2500,1500,.22,.06,'triangle',.05)};
 /* 固定傷害的一擊，不受武器和當下力道影響 */
 function raw_(f,dir,o){const w=p.pow;p.pow=1;const r=strikeOn(f,dir,1,{raw:1,...o});p.pow=w;return r}
