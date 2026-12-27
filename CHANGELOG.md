@@ -4,6 +4,15 @@
 
 三個人要用同一個版本才能連線，更新後請都重新整理網頁。
 
+## v1.26.0（2026-12-28）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/61e262eb02446fb01e27cd28e84b6ce6835648d9)
+
+- 單挑改成攻防換手：敵人會連續出刀，連續彈刀破勢最快。看到紫光突刺，往前閃可以識破。
+- 團戰敵人會輪流上，各兵種打法不同。處決時不會受傷，重兵器會誤傷自己人。
+- 剋到對方時出現金字，被剋到時出現紅字。
+
+給開發者：新增 `versus.js`（全域名稱 `VS`，在 `arms2.js` 之後、`ui.js` 之前）和 `tests/versus.js`。
+
 ## v1.25.0（2026-12-28）
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/73497b55c3bbd3f2d13aa2d8d7b7296b48e2ff8b)
 
