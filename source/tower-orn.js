@@ -54,7 +54,7 @@ const tagOf=id=>{const w=A.on[ORN[id].s];return w?'換掉'+ORN[w].n:SLOT[ORN[id]
 const opt=(id,o={})=>({n:ORN[id].n,d:ORN[id].d,w:ORN[id].w,c:ORN[id].c,ic:id,tag:tagOf(id),tc:A.on[ORN[id].s]?'#ff9a5a':STEEL,f:()=>put(id),...o});
 /* 還有空格時，至少一個是空格能戴的；三個盡量不同格 */
 function draw3(n=3){const L=pool().sort(()=>Math.random()-.5),out=[];const E=L.find(id=>!A.on[ORN[id].s]);if(E)out.push(E);for(const id of L)if(out.length<n&&!out.some(o=>ORN[o].s===ORN[id].s))out.push(id);for(const id of L)if(out.length<n&&!out.includes(id))out.push(id);return out.slice(0,n).sort(()=>Math.random()-.5)}
-function dlg(){const L=draw3(),o=L.map(id=>opt(id));o.push({n:'不戴，換 20 銀兩',d:'',c:STEEL,small:1,f:()=>PATH.gold(20)});return{t:'選一個飾品',o,auto(){(o.find((q,i)=>L[i]&&!A.on[ORN[L[i]].s])||o.at(-1)).f()}}}
+function dlg(){const L=draw3(),o=L.map(id=>opt(id));o.push({n:'不戴，換 10 銀兩',d:'',c:STEEL,small:1,f:()=>PATH.gold(10)});return{t:'選一個飾品',o,auto(){(o.find((q,i)=>L[i]&&!A.on[ORN[L[i]].s])||o.at(-1)).f()}}}
 H.build.orn=()=>[dlg()];
 /* 排在神兵、淬鍊之前；從高樓開始時排在神兵之後 */
 {const n0=H.next;H.next=G=>{const R=rm(),n=coop.wave;
@@ -62,7 +62,7 @@ H.build.orn=()=>[dlg()];
   if(G.k==='arms'&&R.arG&&R.arG.k==='start'&&!R.orS){R.orS=1;R.orG=G;RUN.open('orn');return true}
   if(G.k==='orn')G=R.orG||{k:'pick',n};return n0(G)}}
 /* 商店多賣一個 */
-H.room=H.room||{};{const s0=H.room.s||PATH.shop;H.room.s=()=>{const D=s0(),id=draw3(1)[0];if(!id)return D;const i=D.o.findIndex(o=>o.small);let sold=0;D.o.splice(i<0?D.o.length:i,0,{n:ORN[id].n,d:ORN[id].d,w:ORN[id].w,c:ORN[id].c,ic:id,stay:1,tc:GOLD,get no(){return sold||rm().ag<40},get tag(){return sold?'賣完':'40 銀'},f(){sold=1;rm().ag-=40;put(id)}});return D}}
+H.room=H.room||{};{const s0=H.room.s||PATH.shop;H.room.s=()=>{const D=s0(),id=draw3(1)[0];if(!id)return D;const i=D.o.findIndex(o=>o.small);let sold=0;const c=PATH.px(40);D.o.splice(i<0?D.o.length:i,0,{n:ORN[id].n,d:ORN[id].d,w:ORN[id].w,c:ORN[id].c,ic:id,stay:1,tc:GOLD,get no(){return sold||rm().ag<c},get tag(){return sold?'賣完':c+' 銀'},f(){sold=1;rm().ag-=c;put(id)}});return D}}
 {const b0=H.begin;H.begin=()=>{b0&&b0();A=fresh()}}
 for(const id in LOCK)META.ALL.push({id:'o_'+id,n:ORN[id].n,d:ORN[id].d+'，但'+ORN[id].w,c:LOCK[id],g:'飾'});META.load();
 

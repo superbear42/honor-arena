@@ -5,7 +5,7 @@
 const TUI=(()=>{
 const on=RUN.on,HK=RUN.hooks,rm=()=>RUN.R,A_=()=>ARMS.A,orn=()=>window.towerOrn;HK.side=1;
 const byN=(O,n)=>Object.keys(O).find(k=>(O[k].n||O[k][0])===n);
-const MISC={養傷:['L','#8fdc78'],磨練:['u','#ffb03a'],拔刀:['n','#6ab8ff'],賣掉:['s','#ffcf5a'],獻血:['b','#ff5a4a'],搶走:['s','#ffcf5a'],交換:['x','#c9a0ff'],離開:['X',STEEL],照常:['n',STEEL],淬鍊:['m','#ffb04a'],分他血:['L','#e0b080'],全力一砍:['z','#ffb04a'],把心得交給他:['t','#8ad4ff'],打一把神兵:['m','#8ad4ff'],流派開局:['t',GOLD],帶錢開局:['s',GOLD],背債開局:['c','#ff4a6a']},SI={p:'p',b:'b',f:'f',h:'h',e:'e',c:'c',x:'x',d:'d',g:'g'};
+const MISC={養傷:['L','#8fdc78'],磨練:['u','#ffb03a'],拔刀:['n','#6ab8ff'],賣掉:['s','#ffcf5a'],獻血:['b','#ff5a4a'],搶走:['s','#ffcf5a'],交換:['x','#c9a0ff'],離開:['X',STEEL],照常:['n',STEEL],淬鍊:['m','#ffb04a'],分他血:['L','#e0b080'],全力一砍:['z','#ffb04a'],把心得交給他:['t','#8ad4ff'],打一把神兵:['m','#8ad4ff'],流派開局:['t',GOLD],帶錢開局:['s',GOLD],背債開局:['c','#ff4a6a'],精鍛:['m','#cfe0f0'],名鍛:['m','#6ad0ff'],絕世:['m','#ffcf5a'],塔印:['t','#c9a0ff']},SI={p:'p',b:'b',f:'f',h:'h',e:'e',c:'c',x:'x',d:'d',g:'g'};
 const WIC={n:'n',e:'E',r:'r',s:'s',v:'v',m:'m',h:'H'};
 /* 一個選項該用什麼圖：飾品、神兵、覺醒、卡片流派、路線、事件 */
 function art(o){let k;if(o.ic&&orn())return{cv:orn().icon(o.ic)};if(o.s&&SI[o.s])return{i:SI[o.s]};if(k=byN(ARMS.ARM,o.n))return{w:ARMS.ARM[k].b,arm:1};if((o.tag==='覺醒'||o.tag==='雙覺醒'||/^覺醒/.test(o.n))&&A_().id)return{w:ARMS.ARM[A_().id].b,arm:1};if(k=byN(ARMS.TMP,o.n))return{i:'m'};if(k=byN(PATH.WAY,o.n))return{i:WIC[k]||'v'};if(k=byN(RUN.SCH,o.n))return{i:SI[k]};if(byN(SCN.HIRE,o.n))return{i:'E'};if(/^押/.test(o.n))return{i:'s'};const m=MISC[o.n];return{i:m?m[0]:'v'}}

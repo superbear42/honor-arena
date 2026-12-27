@@ -44,7 +44,7 @@ await T('迴響',()=>{const[a]=tem('hui');for(let i=0;i<4;i++)hit(a);const h=a.h
 await T('倒鉤：拉過來，BOSS 拉不動',()=>{const[a]=tem('gou',{at:[[2.1,0]]});hit(a);run(.3);const[c]=tem('gou',{at:[[2.1,0]],k:'B',w:20});const x=c.x;hit(c);run(.05);return{ok:a.x<2,a:a.x,c:[x,c.x]}});
 await T('裂地',()=>{const[a,b]=tem('lie',{at:[[1.5,0],[4.2,0]]});const p=duel.s.p;p.state='strike';p.adir='T';p.type='thrust';towerArms.t.swing();return b.hp<500});
 await T('共鳴',()=>{const[a,b]=tem('gon');a.state='strike';a.type='swing';towerArms.t.clash(a);return b.hp<500&&b.po>0});
-await T('貪刃',()=>{const[a]=tem('tan');const g=towerRun.R.ag|0;a.brk=1;a.state='stag';slash(a);return{ok:(towerRun.R.ag|0)===g+6,g:towerRun.R.ag}});
+await T('貪刃',()=>{const[a]=tem('tan');const g=towerRun.R.ag|0;a.brk=1;a.state='stag';slash(a);return{ok:(towerRun.R.ag|0)===g+3,g:towerRun.R.ag}});
 await T('碎甲',()=>{const[a,b]=tem('sui',{bare:0,at:[[1.5,0],[2.4,1]]});for(const k in a.arm)a.arm[k]=1;hit(a);return b.hp<500});
 await T('收割：普通敵人直接倒，BOSS 不會',()=>{const[a]=tem('sho');a.hp=a.max*.17+25;let n=0;while(a.hp>a.max*.17&&n++<9)hit(a);hit(a);const[c]=tem('sho',{k:'B',w:20});c.hp=c.max*.15;hit(c);return{ok:a.state==='dead'&&c.state!=='dead',a:a.hp,c:c.hp}});
 await T('借風：跑起來後起手會飛撲',()=>{const[a]=tem('jie',{at:[[5,0]]});const p=duel.s.p;A.A.rt=duel.s.clock;p.tg=a.id;p.st=60;p.state='ready';towerArms.t.startAtk('swing');towerArms.t.set(p,'strike',.3);p.f=0;const x=p.x;run(.16);return{ok:p.x>x+1,x:p.x}});

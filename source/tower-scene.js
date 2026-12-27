@@ -54,7 +54,7 @@ function npc(q){const f=join('skv'.includes(q.v)&&q.v?q.v[0]:'s',{x:q.x,y:q.y,hp
 /* ---------- 開始、結束 ---------- */
 {const b0=H.begin;H.begin=()=>{b0&&b0();T=fresh();if(host())T.sd=1+(Math.random()*65000|0)}}
 {const p0=phase;phase=function(ph){const c=coop,was=on()&&T.n===c.wave?T.sc:'';if(on()&&!host())c.br=ph==='fight'&&was==='mess'?1:0;if(on()&&ph!=='fight')c.br=0;p0(ph);if(!on())return;
-  if(ph==='rest'){T.z=[];T.sc='';T.n=0;for(const f of pets()){if(f.tmp){f.life=0;continue}f.hp=Math.min(f.max,f.hp+f.max*.5);if(f.np){gold(20);const r=room_();f.np=0;if(!r)f.life=0;say(r?f.nm+' 決定跟你走':f.nm+' 道謝離開了',JADE,0,120)}}}
+  if(ph==='rest'){T.z=[];T.sc='';T.n=0;for(const f of pets()){if(f.tmp){f.life=0;continue}f.hp=Math.min(f.max,f.hp+f.max*.5);if(f.np){gold(15);const r=room_();f.np=0;if(!r)f.life=0;say(r?f.nm+' 決定跟你走':f.nm+' 道謝離開了',JADE,0,120)}}}
   if(ph==='fight'){T.t0=clock;T.ev=-9;T.bk=-9;for(const f of pets())grow(f);const S=T.n===c.wave&&SC[T.sc];
     if(S){const N=T.sc==='nem'?'宿敵 '+FOES_[T.sd%5]:S.n;banner('第 '+c.wave+' 層　'+N,T.sc==='nem'?(c.wave<9?'有人盯上你了':c.wave>=48?'最後一次，做個了斷':'他又來了，還學了新招'):S.d,S.c)}
     if(alive())for(let i=pets().filter(f=>f.K==='w'&&f.dgc).length;i<lv('quan')&&slot_();i++){const f=join('w',{nm:'狼'});if(f)f.dgc=1}}}}
@@ -64,8 +64,8 @@ const spots=()=>[...(alive()?[p]:[]),...mates().filter(m=>m.st!=='dead').map(m=>
 function drop(x,y){T.z.push({x,y,t:1.35,r:1.9});if(dist({x,y},p)<4)sfx.warn()}
 function land(z){V3.shock(z.x,z.y,z.r+.3,'#ff7a3a');V3.dust(z.x,z.y,16,1.7);V3.spark({x:z.x,u:.5,y:z.y},20,1.4);sfx.quake();if(dist(z,p)<5)shake=5;if(alive()&&dist(p,z)<z.r)ENV.harm(p,16,ang(z,p),{stag:.5});
   for(const f of upAll())if(f.owner===Net.me&&dist(f,z)<z.r+.2)ENV.harm(f,(f.ally?8:20)*RUN.scale(),ang(z,f),{stag:.8,po:f.ally?0:35})}
-function flee(f){const n=f.nm;V3.smoke(f.x,f.y,.8);coop.ents.delete(f.id);coop.gone.add(f.id);if(coop.lock===f.id)coop.lock=null;gold(15);say(n+'：下次再算！',SC.nem.c,0,120);sfx.gong()}
-function done_(){T.dn=1;gold(20);sfx.gong();V3.shock(T.x,T.y,8,SC.flag.c);say('旗守住了，敵人全部破勢！',SC.flag.c,0,120);for(const f of mine())poise(f,f.boss?60:400)}
+function flee(f){const n=f.nm;V3.smoke(f.x,f.y,.8);coop.ents.delete(f.id);coop.gone.add(f.id);if(coop.lock===f.id)coop.lock=null;gold(10);say(n+'：下次再算！',SC.nem.c,0,120);sfx.gong()}
+function done_(){T.dn=1;gold(15);sfx.gong();V3.shock(T.x,T.y,8,SC.flag.c);say('旗守住了，敵人全部破勢！',SC.flag.c,0,120);for(const f of mine())poise(f,f.boss?60:400)}
 {const s0=stepCoop;stepCoop=function(dt){const c=coop;s0(dt);if(coop!==c||!on())return;for(const z of T.z)z.t-=dt;for(const z of T.z)if(z.t<=0&&c.ph==='fight')land(z);T.z=T.z.filter(z=>z.t>0);if(c.ph!=='fight'||c.over)return;
   for(const f of mine())if(f.sp_==='q'&&c.wave<48&&f.hp>0&&f.hp<f.max*.25&&!(f.brk>0)&&f.state!=='dead'){Net.send({k:'tv',e:'flee',i:f.id});flee(f)}
   if(alive()&&p.state==='roll'){if(!T.wr)T.rl.clear();T.wr=1;const l=lv('banj');if(l)for(const f of upFoes())if(!T.rl.has(f.id)&&dist(f,p)<1.35+(f.boss?.4:0)){T.rl.add(f.id);poise(f,l>1?45:30);V3.dust(f.x,f.y,6);sfx.brk()}}else T.wr=0;
@@ -77,8 +77,8 @@ function done_(){T.dn=1;gold(20);sfx.gong();V3.shock(T.x,T.y,8,SC.flag.c);say('�
 {const r0=readCoop;readCoop=function(id,raw,s){const a=raw&&s&&s.host&&!host()&&raw.w&&raw.w.tp;if(on()&&Array.isArray(a)){const dn=T.dn,k=SID[num(a[1],-1,SID.length-1,-1)|0]||'',n=num(a[2],0,TTOP)|0;if(n!==T.n)T.dn=0;Object.assign(T,{sd:num(a[0],0,65535)|0,sc:k,n,pr:num(a[3],0,100),x:num(a[5],-15,15),y:num(a[6],-15,15)});if(a[4]&&!T.dn&&coop.ph==='fight'&&k==='flag')done_()}return r0(id,raw,s)}}
 {const d0=foeDown;foeDown=function(f){d0(f);if(!on())return;
   if(f.ally){if(lv('huob2')&&f.owner===Net.me)RUN.area('bo',f,2.8,16*RUN.scale());if(f.owner===Net.me&&!f.tmp){say(f.nm+' 倒下了','#ff7a8a',0,120);blood()}return}
-  if(f.sp_==='m'){if(clock-T.t0<35){gold(30);say('賞金到手，敵人慌了',SC.head.c,0,120);for(const o of mine())if(!o.boss){o.hv=0;set(o,'fear',1.4)}}}
-  else if(f.sp_==='z')gold(15);else if(f.sp_==='q'){gold(40);if(coop.wave>=48){const L=RUN.IDS.filter(id=>RUN.CARD[id].r===2&&!'cx'.includes(RUN.CARD[id].s)&&H.pool(id)&&!rm().cards[id]);if(L.length){const id=pick(L);RUN.gainCard(id);say('了斷，得到 '+RUN.CARD[id].n,GOLD,0,120)}}}
+  if(f.sp_==='m'){if(clock-T.t0<35){gold(20);say('賞金到手，敵人慌了',SC.head.c,0,120);for(const o of mine())if(!o.boss){o.hv=0;set(o,'fear',1.4)}}}
+  else if(f.sp_==='z')gold(10);else if(f.sp_==='q'){gold(30);if(coop.wave>=48){const L=RUN.IDS.filter(id=>RUN.CARD[id].r===2&&!'cx'.includes(RUN.CARD[id].s)&&H.pool(id)&&!rm().cards[id]);if(L.length){const id=pick(L);RUN.gainCard(id);say('了斷，得到 '+RUN.CARD[id].n,GOLD,0,120)}}}
   if(T.ex_===f.id&&alive()){T.ex_='';const l=lv('yiy');if(l&&!f.boss&&!f.an&&!f.sp_&&yes(l>1?.7:.4)&&slot_()){const g=join('skv'.includes(f.kd)?f.kd:'s',{life:20,tmp:1,nm:'降兵',x:f.x,y:f.y,hp:.6});if(g)say('他站起來，換邊了',JADE,0,120)}}}}
 function blood(){const l=lv('xuem');if(!l||!alive()||p.rage>0)return;p.rage=8;p.ls=8;if(l>1)p.st=maxSt(p);V3.shock(p.x,p.y,3,'#ff4a32');say('血盟！','#ff4a32',0,30)}
 
@@ -105,12 +105,12 @@ let deadM=new Set();{const s0=stepCoop;stepCoop=function(dt){s0(dt);if(!coop||!o
 /* ---------- 人物：鐵匠、酒館 ---------- */
 Object.assign(PATH.WAY,{m:['鐵匠','鍛','#ffb04a','不打，淬鍊或打磨神兵'],h:['酒館','酒','#e0b080','不打，花銀兩請傭兵']});H.rooms.push('m','h');
 const pay=c=>{rm().ag-=c};
-function smith(){const A=ARMS.A,R=rm(),K=ARMS.ARM[A.id],o=[plain('淬鍊','替武器加一種效果','#ffb04a',()=>{R.Q.splice(1,0,ARMS.temperDlg())},{tag:'免費'})];
-  if(K&&A.w.length<2)o.push(plain('覺醒 '+K.n,A.w?'拿到第二種覺醒':'提早覺醒',K.c,()=>{pay(A.w?60:40);const L=['A','B'].filter(k=>!A.w.includes(k));if(L.length<2)ARMS.wake(L[0]);else R.Q.splice(1,0,ARMS.wakeDlg())},{tag:(A.w?60:40)+' 銀',tc:GOLD,no:R.ag<(A.w?60:40)}));
-  else if(!K)o.push(plain('打一把神兵','從三把裡選一把','#8ad4ff',()=>{pay(30);R.Q.splice(1,0,ARMS.newDlg())},{tag:'30 銀',tc:GOLD,no:R.ag<30}));
+function smith(){const A=ARMS.A,R=rm(),K=ARMS.ARM[A.id],c1=PATH.px(A.w?60:40),c2=PATH.px(30),o=[plain('淬鍊','替武器加一種效果','#ffb04a',()=>{R.Q.splice(1,0,ARMS.temperDlg())},{tag:'免費'})];
+  if(K&&A.w.length<2)o.push(plain('覺醒 '+K.n,A.w?'拿到第二種覺醒':'提早覺醒',K.c,()=>{pay(c1);const L=['A','B'].filter(k=>!A.w.includes(k));if(L.length<2)ARMS.wake(L[0]);else R.Q.splice(1,0,ARMS.wakeDlg())},{tag:c1+' 銀',tc:GOLD,no:R.ag<c1}));
+  else if(!K)o.push(plain('打一把神兵','從三把裡選一把','#8ad4ff',()=>{pay(c2);R.Q.splice(1,0,ARMS.newDlg())},{tag:c2+' 銀',tc:GOLD,no:R.ag<c2}));
   o.push(plain('離開','',PAPER,()=>{},{small:1}));return{t:'鐵匠　銀兩 '+R.ag,o,auto(){o[0].f()}}}
 const COST={s:25,k:30,v:35};
-function tavern(){const R=rm(),full=!room_(),o=Object.keys(HIRE).map(k=>plain(HIRE[k][0],HIRE[k][1],'#e0b080',()=>{pay(COST[k]);join(k)},{tag:full?'帶不下了':COST[k]+' 銀',tc:GOLD,no:full||R.ag<COST[k]}));
+function tavern(){const R=rm(),full=!room_(),o=Object.keys(HIRE).map(k=>plain(HIRE[k][0],HIRE[k][1],'#e0b080',()=>{pay(PATH.px(COST[k]));join(k)},{tag:full?'帶不下了':PATH.px(COST[k])+' 銀',tc:GOLD,no:full||R.ag<PATH.px(COST[k])}));
   o.push(plain('喝一碗就走','回血兩成','#8fdc78',()=>PATH.heal(.2),{small:1}));return{t:'酒館　銀兩 '+R.ag,o,auto(){o.at(-1).f()}}}
 H.room={m:smith,h:tavern};
 const E0=PATH.EV.length;PATH.EV.push(

@@ -69,6 +69,7 @@ npm test
 | `node tests/streak.js` | 連戰奪刃的規則；加 `sim` 用機器人看難度曲線 |
 | `node tests/feel.js` | 二十把武器的連段、節奏和傷害 |
 | `node tests/tower-orn.js unit`（或 `flow`、`net`） | 爬塔飾品 |
+| `node tests/tower-coin.js unit`、`flow`、`net` | 爬塔銀兩、換一批、商人、武器鍛造 |
 | `node tests/env-rules.js` | 場景互動逐項規則，印出數值，自己看 |
 | `node tests/break-rules.js`、`node tests/break-net.js` | 場景破壞：逐項規則、三人同步（後面加 `pvp` 測混戰），自己看輸出 |
 | `node tests/tower.js solo`、`boss`、`net` | 爬塔：單人五十層、BOSS 階段、三人連線 |
@@ -130,7 +131,7 @@ git push -u origin my-feature
 | `streak.js` | 單人玩法「連戰奪刃」 |
 | `feel.js` | 每把武器的連段、節奏、距離和頓挫 |
 | `skin.js`、`skin.css` | 介面共用外觀：漆木牌外框、圖示、標題字 |
-| `tower-orn.js` | 爬塔的飾品 |
+| `tower-orn.js`、`tower-coin.js` | 爬塔的飾品 |
 | `tower-ui.js` | 爬塔的選卡、商店、右上角牌子和搭配頁 |
 | `motion.js` | 人形角色的動作和骨骼（只管外觀，由 `build.py` 插進 `view3.js`） |
 | `motion2.js` | 野獸的動作和十二種絕技的姿勢（只管外觀，要在 `motion.js` 後面） |
