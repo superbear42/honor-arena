@@ -90,5 +90,5 @@ const set0=setTheme;setTheme=function(k){if(theme===k)return;set0(k);
       if(m.map&&m.isMeshBasicMaterial&&m.map.image&&m.map.image.width<700){m.map=hiT(m.map);m.needsUpdate=true;return}
       if(props.fires&&props.fires.includes(o)){o.geometry=flameG();m.color.set('#ff8a2a');const c=new T.Mesh(o.geometry,new T.MeshBasicMaterial({color:'#ffe88a',fog:false}));c.scale.set(.62,.62,.62);c.position.y=-.1;c.renderOrder=1;m.depthWrite=false;o.add(c);return}
       const n=celMat(m,o);if(n===m)return;if(n.map){n.map=hiT(n.map)}
-      if(n.userData.k!==5&&o.geometry.attributes.color){const a=o.geometry.attributes.color,K_=new Float32Array(a.count*2);for(let i=0;i<a.count;i++)K_[i*2+1]=hashC(a.getX(i),a.getY(i),a.getZ(i));o.geometry.setAttribute('aK',new T.BufferAttribute(K_,2))}
+      if(n.userData.k!==5&&o.geometry.attributes.color){const a=o.geometry.attributes.color,K_=new Float32Array(a.count*2);for(let i=0;i<a.count;i++)K_[i*2+1]=bid(hashC(a.getX(i),a.getY(i),a.getZ(i)));o.geometry.setAttribute('aK',new T.BufferAttribute(K_,2))}
       o.material=n})}};

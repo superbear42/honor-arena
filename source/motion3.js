@@ -1,0 +1,54 @@
+/* ================= 身體不穿模：手、手肘、武器避開軀幹和頭 =================
+   在 animate 算好握點之後、算手臂之前呼叫。只改外觀，判定不碰。
+   軀幹當成橢圓柱、頭當成球，大小從每個職業自己的模型量出來。 */
+const AF=[.45,.62,.8,1],_r=new T.Vector3(),_l=new T.Vector3(),_g=new T.Vector3(),_d=new T.Vector3(),_h=new T.Vector3(),_p=new T.Vector3(),_q=new T.Quaternion(),_n=new T.Vector3(),_s=new T.Vector3(),_e=new T.Vector3(),_m=new T.Vector3(),_a=new T.Vector3();
+/* 量模型：x 半寬、前後厚度（只看胸腹，不含肩甲） */
+function bodyOf(o){if(o.bd&&o.bdG===o.gear)return o.bd;const X=[],F=[],B_=[];const eat=G=>{for(const m of G.children){if(!m.isMesh||!m.baked)continue;const P=m.geometry.attributes.position;for(let i=0;i<P.count;i+=2){const y=P.getY(i),x=P.getX(i),z=P.getZ(i);if(y<1||y>1.34||Math.abs(x)>.3)continue;if(Math.abs(z)<.09)X.push(Math.abs(x));if(Math.abs(x)<.1)(z<0?F:B_).push(Math.abs(z))}}};
+  eat(o.up);if(o.gear.b)eat(o.gear.b);const q=(A,d,lo,hi)=>A.length<6?d:clamp(A.sort((a,b)=>a-b)[Math.floor(A.length*.85)],lo,hi);o.bdG=o.gear;return o.bd={x:q(X,.23,.2,.27),f:q(F,.2,.17,.25),b:q(B_,.2,.17,.27)}}
+/* 點 p（角色座標）陷進身體多深；r 是手或武器的半徑。外推方向放在 _n */
+function inBody(o,p,r){const b=bodyOf(o);_q.copy(o.up.quaternion).invert();_p.copy(p).sub(o.up.position).applyQuaternion(_q);let best=0;
+  if(_p.y>.74&&_p.y<1.52){const t=_p.y>1.42?1-(_p.y-1.42)/.1*.6:1,X=b.x*t+r,Z=(_p.z<0?b.f:b.b)*t+r,u=_p.x/X,v=_p.z/Z,q=Math.hypot(u,v);if(q<1){best=(1-q)*Math.min(X,Z);_n.set(u/X,0,v/Z);if(_n.lengthSq()<1e-6)_n.set(0,0,-1);_n.normalize()}}
+  {const R=.2+r,x=_p.x,y=_p.y-1.68,z=_p.z+.01,q=Math.hypot(x,y,z);if(q<R&&R-q>best){best=R-q;_n.set(x,y*.3,z);if(_n.lengthSq()<1e-6)_n.set(1,0,0);_n.normalize()}}
+  if(best)_n.applyQuaternion(o.up.quaternion);return best}
+/* 武器在握點上下各有多長、頭部多粗 */
+function wpnOf(o){if(o.wb&&o.wbI===o.wp)return o.wb;let lo=0,hi=.2;for(const m of o.wp.children){if(!m.isMesh)continue;m.updateMatrix();const g=m.geometry;if(!g.boundingBox)g.computeBoundingBox();const b=g.boundingBox.clone().applyMatrix4(m.matrix);if(b.max.y-b.min.y>4)continue;lo=Math.min(lo,b.min.y);hi=Math.max(hi,b.max.y)}o.wbI=o.wp;return o.wb={lo,hi,big:o.wid==='ham'?.13:o.wid==='axe'?.07:.03}}
+const NOFIX=new Set(['strike','skill','spinning','roll','dead','emote','fear','charge']);
+/* 長柄：站著、跑步、格擋時左手在前面扶著，出招時照原本的握法 */
+const LONG=new Set(['nag','gdo']),FWD=new Set(['ready','block','guard','hit','hop']);
+function reach(H,S){const q=H.distanceTo(S)-.655;if(q>0)H.addScaledVector(_e.subVectors(S,H).normalize(),q);return q}
+function clear1(o,H,S,k){let q=0;for(const f of AF){const c=inBody(o,_m.copy(S).lerp(H,f),.05);if(c>q){q=c;_e.copy(_n)}}if(q>.012){_e.y=0;return q*k}return 0}
+function fitBody(o,a,P,d,gp,h0,h1,dt){const st=a.st,big=o.big||1;if(o.wid==='non'&&!o.off)return;const fast=NOFIX.has(st),two=!o.shield&&!o.off&&!(o.cut&6)&&o.wid!=='non',
+    R0=o.fr0||(o.fr0=new T.Vector3()),RD=o.frd||(o.frd=new T.Vector3()),F0=o.f0||(o.f0=new T.Vector3()),FD=o.fd_||(o.fd_=new T.Vector3());
+  // 所有修正都先算出「應該在哪」，再用平滑的位移追過去，姿勢切換時手才不會跳
+  R0.copy(h0);RD.copy(d);const dd=_d.copy(d),H0=_h.copy(h0);
+  if(!fast&&o.wid!=='non'&&o.wid!=='fst'){const b=wpnOf(o),N_=7;
+    for(let k=0;k<3;k++)for(let i=0;i<N_;i++){const y=(b.lo+(b.hi-b.lo)*i/(N_-1))*big,r=y>b.hi*.7?b.big:.03;const q=inBody(o,_m.copy(H0).addScaledVector(dd,y),r);if(q<=0)continue;const l=Math.abs(y);if(l<.3)H0.addScaledVector(_n,q*.8);else{H0.addScaledVector(_n,q*.25);dd.addScaledVector(_n,Math.sign(y)*q/l*.75).normalize()}}
+    const y=b.hi*big,t=H0.y+dd.y*y;if(t<.05){dd.y+=(.05-t)/y;dd.normalize()}}
+  // 左手沿著握把滑到搆得到的地方；長柄在站立、跑步、格擋時左手扶前面
+  const nw=o.hhI!==o.wp,K_=nw?1:Math.min(1,dt*(fast?34:st==='recover'?30:16)),want=two&&!(P.free>.5)&&!P.gone;let h=0;if(two){h=o.hold;if(LONG.has(o.wid)&&FWD.has(st))h=Math.abs(h);h*=big}
+  const SR=_r.set(.25,1.42,0).applyQuaternion(o.up.quaternion).add(o.up.position),SL=_l.set(-.25,1.42,0).applyQuaternion(o.up.quaternion).add(o.up.position);
+  for(let k=0;k<4;k++){if(k<3){let q=clear1(o,H0,SR,.8);if(q)H0.addScaledVector(_e,q);if(want){q=clear1(o,_g.copy(H0).addScaledVector(dd,h),SL,.8);if(q)H0.addScaledVector(_e,q)}}
+    reach(H0,SR);if(want){_g.copy(H0).addScaledVector(dd,h);let q=_g.distanceTo(SL)-.655;const sg=Math.sign(h)||1;for(let j=0;j<4&&q>0&&Math.abs(h)>.14;j++){h-=sg*.035;_g.copy(H0).addScaledVector(dd,h);q=_g.distanceTo(SL)-.655}if(q>0)H0.addScaledVector(_e.subVectors(SL,_g).normalize(),q)}}
+  F0.lerp(H0.sub(R0),K_);FD.lerp(dd.sub(RD),K_);o.hh=nw?h:o.hh+(h-o.hh)*K_;o.lk=nw?+want:(o.lk||0)+((want?1:0)-(o.lk||0))*K_;o.hhI=o.wp;
+  h0.copy(R0).add(F0);d.copy(RD).add(FD).normalize();const q=clear1(o,h1,SL,1);if(q)h1.addScaledVector(_e,q);
+  if(two&&o.lk>.001){_g.copy(h0).addScaledVector(d,o.hh);const u=_g.distanceTo(SL)-.655;if(u>0&&o.lk>.5){_e.subVectors(SL,_g).normalize();h0.addScaledVector(_e,u*o.lk);_g.addScaledVector(_e,u*o.lk)}h1.lerp(_g,o.lk)}
+  gp.copy(h0)}
+/* 手肘：繞著肩到手的軸轉，選一個不插進身體又最接近自然的角度 */
+const EA=[0,.45,-.45,.9,-.9,1.35];
+function elbow(o,S,E,H,i,dt){const e=o.ea||(o.ea=[0,0]);_a.subVectors(H,S);const l=_a.length();if(l<.05)return;_a.divideScalar(l);_e.subVectors(E,S);const k=_e.dot(_a);_e.addScaledVector(_a,-k);if(_e.lengthSq()<1e-5)return;let best=0,bs=9;const s=i?-1:1;
+  for(const A_ of EA){const t=A_*s;_m.copy(_e).applyAxisAngle(_a,t).add(S).addScaledVector(_a,k);let c=inBody(o,_m,.05)*3;_s.copy(_m).lerp(H,.5);c+=inBody(o,_s,.05)*2;_s.copy(_m).lerp(S,.45);c+=inBody(o,_s,.05);c+=Math.abs(A_)*.02;if(c<bs){bs=c;best=t}}
+  e[i]+=(best-e[i])*Math.min(1,dt*14);E.copy(_e.applyAxisAngle(_a,e[i])).add(S).addScaledVector(_a,k)}
+/* ---- 跑步拿武器：雙手刀扛在右肩前、長柄夾在身側、單手刀收在腰旁 ---- */
+const RUNP={kat:{g:[.27,1.2,.24],d:[.3,.92,-.3],tw:-.3,lean:.24},
+  odc:{g:[.27,1.2,.27],d:[.34,.78,-.55],tw:-.38,lean:.24},axe:{g:[.24,1.16,.3],d:[.42,.86,-.28],tw:-.3,lean:.26},ham:{g:[.24,1.12,.3],d:[.5,.84,-.3],tw:-.32,lean:.26,cr:.06},
+  scy:{g:[.27,1.08,.27],d:[.36,.88,-.34],tw:-.3,lean:.24},
+  spr:{g:[.36,1.0,.06],d:[.04,.16,1],free:1,sg:[-.33,1.14,.22],tw:-.1,lean:.24},trd:{g:[.36,1.0,.06],d:[.04,.18,1],free:1,sg:[-.33,1.14,.22],tw:-.1,lean:.24},
+  nag:{g:[.36,1.02,.05],d:[.1,.42,.92],free:1,sg:[-.33,1.14,.22],tw:-.1,lean:.24},gdo:{g:[.37,1.02,.02],d:[.14,.5,.88],free:1,sg:[-.33,1.14,.22],tw:-.1,lean:.2},
+  sns:{g:[.37,1.08,.1],d:[.34,.86,-.36],sg:[-.24,1.14,.36],lean:.24,free:1},fst:{g:[.26,1.16,.28],d:[0,.3,1],sg:[-.26,1.16,.28],lean:.3,free:1},ton:{g:[.3,1.1,.24],d:[.18,-.2,-1],od:[-.18,-.2,-1],sg:[-.3,1.1,.24],lean:.3,free:1},
+  xbw:{g:[.2,1.06,.26],d:[-.62,.5,.6],lean:.24},knf:{g:[.3,1.12,.24],d:[.1,.8,.5],sg:[-.3,1.12,.24],od:[-.1,.8,.4],lean:.28,free:1},non:{g:[.28,1.14,.24],d:[0,.3,1],sg:[-.28,1.14,.24],lean:.28,free:1},mac:{g:[.4,1.02,-.02],d:[.42,.5,-.75],sg:[-.34,1.1,.24],lean:.36,free:1,cr:.1}};
+{const pose0=pose;pose=function(st,ad,t,dur,mir,sh,W){const q=st==='run'&&RUNP[W];if(!q)return pose0(st,ad,t,dur,mir,sh,W);const P={tw:0,sg:[-.32,1.1,.3],k:12,cr:.03,...q};P.g=q.g.slice();P.d=q.d.slice();P.sg=(sh?[-.2,1.14,.38]:P.sg).slice();if(sh)P.free=0;return P}}
+/* 長柄的站姿：斜在身前，兩手一前一後，不再把左手塞到右腰後面 */
+{const p1=newPose;newPose=function(W,st,ad,t,dur,mir){const r=p1(W,st,ad,t,dur,mir);if(st==='ready'&&(W==='gdo'||W==='nag')){const y=ad[0]==='U'?.12:ad[0]==='D'?-.12:0;return{g:[.31,1.0,.2],d:W==='gdo'?[-.3,.78+y,.52]:[-.24,.5+y,.8],sg:[-.2,1.2,.4],lean:W==='gdo'?-.02:.06,tw:-.3,k:11,cr:.05}}return r};
+const s1=spearPose;spearPose=function(st,ad,t,dur){const r=s1(st,ad,t,dur);if(r&&st==='ready'){r.g=[.31,1.0,.14];r.tw=-.32}return r}}
+/* 跑步時腳尖跟著離地、落地轉動 */
+function footPitch(o,i,q,rn){const k=o.kk>.03&&i===0;if(k)return;const t=(q.pt||0)*rn;o.foot[i].rotation.x=t}

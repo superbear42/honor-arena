@@ -2,20 +2,21 @@
    插在 view3.js 的 V3 裡面、return 之前（所有外觀附加檔之後）。
    材質種類 k：0 布、1 金屬、2 皮膚、3 頭髮、4 自己發光、5 地面。
    id：零件編號，寫進畫面的透明度欄位，後製用它畫零件之間的墨線；0＝不畫線（花紋、眼睛）。 */
-const CU={uLit:{value:C('#fff')},uShade:{value:C('#667')},uRim:{value:C('#fff')}};
+const CU={uPx:{value:0},uLit:{value:C('#fff')},uShade:{value:C('#667')},uRim:{value:C('#fff')}};
 const LOOK={s:[[1.24,1.06,.88],[.47,.32,.50],[1.3,.62,.3]],k:[[1.04,1.10,1.18],[.36,.42,.62],[.55,.8,1.2]],v:[[1.0,1.04,1.18],[.27,.36,.64],[.2,1.15,.8]],j:[[1.18,1.18,.92],[.36,.52,.42],[.9,1.1,.45]],n:[[1.12,1.06,1.02],[.46,.54,.86],[1.1,.85,.8]],r:[[1.24,1.12,.94],[.52,.39,.44],[1.2,.9,.5]]};
 const METAL=new Set('#9cabbd #aeb9c8 #d6e2e6 #dfe2e2 #8a93a8 #66738f #f0c14b #c8963a #dcae52 #a8782c #b8863a #e0a840 #c07a24 #e8d8a0 #ffffff #474660 #e8eef2 #b9c6d6 #f4f8ff #e0e9f5 #e4ecf6 #8c9cb2 #9fb0c4 #8a6024 #f0d890'.split(' ')),SKIN=new Set('#e6a878 #c98858 #d8a070 #a8683c #d8906a #f0b68a'.split(' '));
 const kindOf=c=>METAL.has(c)?1:SKIN.has(c)?2:0;
-let idn=0;const nid=()=>.06+.88*((idn=(idn+.618034)%1));
+let idn=0;let RIG=0;const nid=()=>.06+.88*((idn=(idn+.618034)%1)),bid=i=>i?RIG?.53+.41*i:.05+.41*i:0;
 function celPatch(s){const u=this.userData;Object.assign(s.uniforms,CU);s.uniforms.uK={value:new T.Vector2(u.k||0,u.id||0)};
-  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aK;varying vec2 vK;uniform vec2 uK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aK+uK;');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vK;uniform vec3 uLit,uShade,uRim;float gN=0.,gS=1.;vec3 gL=vec3(0.,1.,0.);')
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aK;varying vec2 vK;varying vec3 vO;uniform vec2 uK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aK+uK;vO=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vK;varying vec3 vO;uniform float uPx;uniform vec3 uLit,uShade,uRim;float gN=0.,gS=1.;vec3 gL=vec3(0.,1.,0.);')
   .replace('#include <gradientmap_pars_fragment>','').replace('#include <lights_toon_pars_fragment>',`varying vec3 vViewPosition;struct ToonMaterial{vec3 diffuseColor;};
 void RE_Direct_Toon(const in IncidentLight l,const in vec3 p,const in vec3 n,const in vec3 v,const in vec3 c,const in ToonMaterial m,inout ReflectedLight r){gL=l.direction;gN=dot(n,l.direction);gS=l.color.g/max(directionalLights[0].color.g,.001);}
 void RE_IndirectDiffuse_Toon(const in vec3 i,const in vec3 p,const in vec3 n,const in vec3 v,const in vec3 c,const in ToonMaterial m,inout ReflectedLight r){}
 #define RE_Direct RE_Direct_Toon
 #define RE_IndirectDiffuse RE_IndirectDiffuse_Toon`)
   .replace(/vec3 outgoingLight = [^;]*;/,`vec3 b=diffuseColor.rgb,N=normal,V=normalize(vViewPosition);float kd=floor(vK.x+.5),w=.015+fwidth(gN)*.6;
+if(uPx>.5&&kd!=4.&&kd!=5.&&vK.y>.01){vec3 q=vO*42.,e=fwidth(q);float a=(1.-smoothstep(.45,1.1,max(e.x,max(e.y,e.z)))),h=fract(sin(dot(floor(q),vec3(12.99,78.23,37.72)))*43758.5);gN+=(h-.5)*.16*a;b*=1.+(h>.82?.08:h<.18?-.09:0.)*a;}
 float lit=min(smoothstep(.04-w,.04+w,gN),smoothstep(.38,.62,gS)),deep=1.-smoothstep(-.6-w,-.6+w,gN);
 vec3 sh=mix(b,b*b*1.3,.4)*uShade;if(kd==2.)sh=b*uShade*vec3(1.28,1.04,1.02);
 float ndv=max(dot(N,V),0.),ndh=max(dot(N,normalize(gL+V)),0.);
@@ -27,8 +28,8 @@ if(kd==4.)outgoingLight=b*1.25;else if(kd!=5.)outgoingLight+=uRim*(b*.6+.1)*smoo
 #ifdef OPAQUE
 gl_FragColor.a=kd==5.?1.:clamp(vK.y,0.,.95);
 #endif`)}
-class Cel extends T.MeshToonMaterial{constructor(p){super(p);this.onBeforeCompile=celPatch;this.customProgramCacheKey=()=>'cel1'}}
-mat=function(c,tex,k){const key=c+(tex||'')+'|'+(k??'');let m=mats.get(key);if(!m){m=new Cel({color:C(c),map:tex?TX[tex]:null});m.userData={k:k??kindOf(c),id:tex?.31:nid()};mats.set(key,m)}return m};
+class Cel extends T.MeshToonMaterial{constructor(p){super(p);this.onBeforeCompile=celPatch;this.customProgramCacheKey=()=>'cel2'}}
+mat=function(c,tex,k){const key=(RIG?'!':'')+c+(tex||'')+'|'+(k??'');let m=mats.get(key);if(!m){m=new Cel({color:C(c),map:tex?TX[tex]:null});m.userData={k:k??kindOf(c),id:bid(tex?.31:nid())};mats.set(key,m)}return m};
 vmat=function(tx){let m=vmats.get(tx);if(!m){m=new Cel({vertexColors:true,map:tx||null});m.userData={k:0,id:0};vmats.set(tx,m)}return m};
 /* ---- 精簡模型 ----
    和原模型共用頂點，只是把格子狀的頂點往隔壁併，另外排一份三角形接在索引後面，所以之後改頂點位置也會跟著動。
@@ -52,7 +53,7 @@ T.Mesh.prototype.onBeforeRender=function(r,s,c){const g=this.geometry;if(!g.hi)r
 bake=function(G,keep=[]){const by=new Map();for(const m of G.children)if(m.isMesh&&!m.isInstancedMesh&&!keep.includes(m)&&m.material.isMeshToonMaterial&&!m.material.vertexColors&&m.visible&&!m.children.length){const k=m.material.map||null;if(!by.has(k))by.set(k,[]);by.get(k).push(m)}
   for(const[k,Q]of by){let nv=0,ni=0;const lo=[];for(const m of Q){const g=m.geometry;nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
     const P=new Float32Array(nv*3),N_=new Float32Array(nv*3),U=new Float32Array(nv*2),Cc=new Float32Array(nv*3),K_=new Float32Array(nv*2),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni),n3=new T.Matrix3();let v=0,i=0;
-    for(const m of Q){m.updateMatrix();n3.getNormalMatrix(m.matrix);const g=m.geometry,a=g.attributes,c=m.material.color,u=m.material.userData,id=m.userData.id??nid(),n=a.position.count,e=m.matrix.elements,ne=n3.elements,p=a.position.array,q=a.normal.array,uv=a.uv&&a.uv.array,vc_=a.color&&a.color.array,vk=a.aK&&a.aK.array;
+    for(const m of Q){m.updateMatrix();n3.getNormalMatrix(m.matrix);const g=m.geometry,a=g.attributes,c=m.material.color,u=m.material.userData,id=bid(m.userData.id??nid()),n=a.position.count,e=m.matrix.elements,ne=n3.elements,p=a.position.array,q=a.normal.array,uv=a.uv&&a.uv.array,vc_=a.color&&a.color.array,vk=a.aK&&a.aK.array;
       for(let j=0;j<n;j++){const x=p[j*3],y=p[j*3+1],z=p[j*3+2],s=(v+j)*3;P[s]=e[0]*x+e[4]*y+e[8]*z+e[12];P[s+1]=e[1]*x+e[5]*y+e[9]*z+e[13];P[s+2]=e[2]*x+e[6]*y+e[10]*z+e[14];const X=q[j*3],Y=q[j*3+1],Z=q[j*3+2],A=ne[0]*X+ne[3]*Y+ne[6]*Z,B_=ne[1]*X+ne[4]*Y+ne[7]*Z,D=ne[2]*X+ne[5]*Y+ne[8]*Z,l=Math.hypot(A,B_,D)||1;N_[s]=A/l;N_[s+1]=B_/l;N_[s+2]=D/l;
         Cc[s]=c.r;Cc[s+1]=c.g;Cc[s+2]=c.b;if(vc_&&m.material.vertexColors){Cc[s]=vc_[j*3];Cc[s+1]=vc_[j*3+1];Cc[s+2]=vc_[j*3+2]}K_[(v+j)*2]=u.k||0;K_[(v+j)*2+1]=id;if(uv){U[(v+j)*2]=uv[j*2];U[(v+j)*2+1]=uv[j*2+1]}}
       const flip=m.matrix.determinant()<0;if(g.index){const ix=g.index.array;for(let j=0;j<ix.length;j+=3){I[i++]=ix[j]+v;I[i++]=ix[j+(flip?2:1)]+v;I[i++]=ix[j+(flip?1:2)]+v}}else for(let j=0;j<n;j+=3){I[i++]=v+j;I[i++]=v+j+(flip?2:1);I[i++]=v+j+(flip?1:2)}
@@ -105,7 +106,21 @@ function deca(P,c,k=0){const s=new T.Shape();P.forEach((p,i)=>i?p.length>2?s.qua
 const disc=(a,b,c,k)=>{const g=new T.CircleGeometry(1,14);g.scale(a,b,1);g.rotateY(Math.PI);return deco(M_(g,c,0,k))};
 /* ---- 後製：墨線、泛光、調色；清晰模式再加一次反鋸齒 ---- */
 let rt2,fx2,clean=false;
-const POSTF=`varying vec2 v;uniform sampler2D t,z;uniform vec2 px;uniform float hurt,grey,th,cl;
+/* ---- 像素色盤 ----
+   十七個色系各六階，暗部往紫轉、亮部往黃轉（像素畫的上色習慣），再加兩組灰階。
+   預先算好每個顏色對應的兩個色盤色和混合比例，著色器只要查表。 */
+const PALH=[[25,.17],[45,.16],[62,.13],[85,.15],[125,.14],[155,.12],[195,.1],[235,.12],[262,.15],[295,.17],[340,.16],[55,.06],[250,.065],[262,.1],[30,.1],[50,.12],[75,.1]],PALL=[.17,.31,.45,.6,.76,.9];
+function palette(){const o=[],put=(L_,C_,H)=>{const h=H*Math.PI/180,a=C_*Math.cos(h),b=C_*Math.sin(h),l=(L_+.3963377774*a+.2158037573*b)**3,m=(L_-.1055613458*a-.0638541728*b)**3,s=(L_-.0894841775*a-1.291485548*b)**3,g=x=>{x=Math.min(1,Math.max(0,x));return x<=.0031308?12.92*x:1.055*x**(1/2.4)-.055};o.push([g(4.0767416621*l-3.3077115913*m+.2309699292*s),g(-1.2684380046*l+2.6097574011*m-.3413193965*s),g(-.0041960863*l-.7034186147*m+1.707614701*s)])},
+  turn=(h,to,k)=>{let d=((to-h+540)%360)-180;return h+d*k};
+  for(const[h,c]of PALH)PALL.forEach((l,i)=>{const k=(i-2.5)/2.5;put(l,c*[.6,.9,1,1,.85,.45][i],k<0?turn(h,295,-k*.28):turn(h,95,k*.22))});
+  for(const[h,c]of[[275,.035],[70,.02]])for(const l of[.12,.24,.37,.5,.64,.78,.9])put(l,c,h);put(.985,.01,95);return o}
+function palLUT(){const lab=c=>{const f=x=>x<=.04045?x/12.92:((x+.055)/1.055)**2.4,r=f(c[0]),g=f(c[1]),b=f(c[2]),l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]},
+  P=palette(),Q=P.map(lab),n=P.length,D_=new Uint8Array(1024*64*4);
+  for(let r=0;r<32;r++)for(let g=0;g<32;g++)for(let b=0;b<32;b++){const c=lab([r/31,g/31,b/31]);let A=0,da=9;for(let i=0;i<n;i++){const q=Q[i],d=(c[0]-q[0])**2+1.6*((c[1]-q[1])**2+(c[2]-q[2])**2);if(d<da){da=d;A=i}}
+    const a=Q[A];let B=A,t=0,db=da;for(let i=0;i<n;i++){if(i===A)continue;const q=Q[i],x=q[0]-a[0],y=q[1]-a[1],z=q[2]-a[2],l=x*x+y*y+z*z;if(l>.05)continue;const k=Math.min(.5,((c[0]-a[0])*x+(c[1]-a[1])*y+(c[2]-a[2])*z)/l);if(k<=.02)continue;const d=(c[0]-a[0]-x*k)**2+1.6*((c[1]-a[1]-y*k)**2+(c[2]-a[2]-z*k)**2)+l*.02;if(d<db){db=d;B=i;t=k}}
+    const e=(g*1024+b*32+r)*4,f=((g+32)*1024+b*32+r)*4;for(let k=0;k<3;k++){D_[e+k]=P[A][k]*255+.5;D_[f+k]=P[B][k]*255+.5}D_[e+3]=t*255;D_[f+3]=255}
+  const x=new T.DataTexture(D_,1024,64);x.minFilter=x.magFilter=T.NearestFilter;x.needsUpdate=true;return x}
+const POSTF=`varying vec2 v;uniform sampler2D t,z;uniform vec2 px;uniform float hurt,grey,th,cl;uniform sampler2D lut;uniform float rim;
 float D(vec2 o){float d=texture2D(z,v+o*px).r;return .1*80./(80.-d*79.9);}
 float B(vec2 p){p=mod(floor(p),4.);vec2 a=mod(p,2.),b=floor(p/2.);float m=a.x*2.+a.y*3.-4.*a.x*a.y,n=b.x*2.+b.y*3.-4.*b.x*b.y;return (4.*m+n)/16.;}
 void main(){vec4 c4=texture2D(t,v);vec3 c=c4.rgb;vec2 q=v*2.-1.;
@@ -116,20 +131,21 @@ float ln=(cl>.5?smoothstep(.5,2.5,hit):step(.5,hit))*(1.-smoothstep(13.,20.,mn))
 if(ln>0.){vec3 s=texture2D(t,v+at_*px*1.5).rgb;c=mix(c,s*.13+vec3(.012,.006,.018),ln*.96);}
 float a0=c4.a,ie=0.;if(a0<.97&&a0>.01&&d<13.){vec2 e=vec2(cl>.5?th*.5:1.,0.);for(int i=0;i<4;i++){vec2 o=i==0?e:i==1?-e:i==2?e.yx:-e.yx;if(cl<.5&&(i==1||i==3))continue;float a=texture2D(t,v+o*px).a;if(a<.97&&a>.01&&abs(a-a0)>.012)ie+=cl>.5?.5:1.;}
 c=mix(c,c*c*.35+c*.12,min(ie,1.)*(1.-ln)*mix(.55,.9,cl)*(1.-smoothstep(mix(4.,7.,cl),mix(7.,12.,cl),d)));}
+bool rm=ln>.5;if(cl<.5&&rim>0.&&ln<.5&&!(a0<.97&&a0>.5&&d<11.)){float r=0.;for(int i=0;i<12;i++){vec2 o=i<4?(i==0?vec2(2.,0.):i==1?vec2(-2.,0.):i==2?vec2(0.,2.):vec2(0.,-2.)):i<8?(i==4?vec2(1.,1.):i==5?vec2(-1.,1.):i==6?vec2(1.,-1.):vec2(-1.,-1.)):(i==8?vec2(1.,0.):i==9?vec2(-1.,0.):i==10?vec2(0.,1.):vec2(0.,-1.));float a=texture2D(t,v+o*px).a,e=D(o);if(a<.97&&a>.5&&e<9.5&&d-e>.35+e*.04)r=1.;}c=mix(c,vec3(.84,.8,.7),r*rim);rm=r>0.;}
 c=pow(clamp(c,0.,1.),vec3(1./2.2));
 float l=dot(c,vec3(.3,.59,.11));c=mix(vec3(l),c,1.07-grey);c=mix(c,c*c*(3.-2.*c),.28);
 float vg=dot(q,q);c*=1.-.2*vg*vg*.45;c=mix(c,vec3(.62,.05,.08),clamp(hurt*(vg*.75-.1),0.,.85));
-if(cl<.5)c=floor(c*30.+B(gl_FragCoord.xy)*.9)/30.;gl_FragColor=vec4(c,1.);}`;
+if(cl<.5&&(a0>=.97||a0<=.5)&&!rm){c=pow(floor(pow(c,vec3(.85))*15.+.25+B(gl_FragCoord.xy)*.5)/15.,vec3(1./.85));}else if(cl<.5){vec3 i=floor(clamp(c,0.,1.)*31.+.5);vec2 u=vec2((i.b*32.+i.r+.5)/1024.,(i.g+.5)/64.);vec4 A=texture2D(lut,u);c=A.a>.35+.17*B(gl_FragCoord.xy)?texture2D(lut,u+vec2(0.,.5)).rgb:A.rgb;}gl_FragColor=vec4(c,1.);}`;
 const FXF=`varying vec2 v;uniform sampler2D t;uniform vec2 px;void main(){vec3 L_=vec3(.299,.587,.114),m=texture2D(t,v).rgb;float a=dot(texture2D(t,v+vec2(-1.,-1.)*px).rgb,L_),b=dot(texture2D(t,v+vec2(1.,-1.)*px).rgb,L_),c=dot(texture2D(t,v+vec2(-1.,1.)*px).rgb,L_),d=dot(texture2D(t,v+px).rgb,L_),M=dot(m,L_),lo=min(M,min(min(a,b),min(c,d))),hi=max(M,max(max(a,b),max(c,d)));
 vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float r=max((a+b+c+d)*.03125,.0078),k=1./(min(abs(g.x),abs(g.y))+r);g=clamp(g*k,-8.,8.)*px;vec3 A=.5*(texture2D(t,v+g*(1./3.-.5)).rgb+texture2D(t,v+g*(2./3.-.5)).rgb),B_=A*.5+.25*(texture2D(t,v-g*.5).rgb+texture2D(t,v+g*.5).rgb);float q=dot(B_,L_);gl_FragColor=vec4(q<lo||q>hi?A:B_,1.);}`;
 const init0=init;init=function(){if(R)return ok;if(!init0())return false;const gl=R.getContext(),bf=gl.blendFuncSeparate.bind(gl);
   // 半透明特效不改寫零件編號
   gl.blendFuncSeparate=(a,b,c,d)=>c===gl.ONE&&d===gl.ONE_MINUS_SRC_ALPHA?bf(a,b,gl.ZERO,gl.ONE):bf(a,b,c,d);
   R.shadowMap.type=T.PCFShadowMap;rt.dispose();rt=new T.WebGLRenderTarget(RW,RH,{type:T.HalfFloatType,minFilter:T.NearestFilter,magFilter:T.NearestFilter,depthTexture:new T.DepthTexture(RW,RH)});rt2=new T.WebGLRenderTarget(RW,RH,{depthBuffer:false});
-  const u=post.material.uniforms;u.t.value=rt.texture;u.z.value=rt.depthTexture;u.cl={value:0};post.material.dispose();post.material=new T.ShaderMaterial({uniforms:u,depthTest:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:POSTF});
+  const u=post.material.uniforms;u.t.value=rt.texture;u.z.value=rt.depthTexture;u.cl={value:0};u.lut={value:palLUT()};u.rim={value:.8};post.material.dispose();post.material=new T.ShaderMaterial({uniforms:u,depthTest:false,vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:POSTF});
   fx2=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:{t:{value:rt2.texture},px:u.px},depthTest:false,vertexShader:post.material.vertexShader,fragmentShader:FXF}));fx2.frustumCulled=false;fx2.sc=new T.Scene();fx2.sc.add(fx2);sun.shadow.normalBias=.03;shadowQ(1024);return true};
 let shq=1024;function shadowQ(n){shq=n;const on=n>0;R.shadowMap.enabled=on;sun.castShadow=on;if(on){n=clean?n*2:n;sun.shadow.mapSize.set(n,n);sun.shadow.radius=clean?1.5:1;if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}}}
-const resize0=resize;resize=function(w,h){const c=SET.pix>=3;resize0(w,h);if(!ok)return;rt2.setSize(w,h);const u=post.material.uniforms;u.cl.value=c?1:0;u.th.value=c?Math.max(1,h/560):1;R.domElement.style.imageRendering=c?'auto':'';if(c!==clean){clean=c;shadowQ(shq)}};
+const resize0=resize;resize=function(w,h){const c=SET.pix>=3;resize0(w,h);if(!ok)return;rt2.setSize(w,h);const u=post.material.uniforms;u.cl.value=c?1:0;CU.uPx.value=c?0:1;u.th.value=c?Math.max(1,h/560):1;R.domElement.style.imageRendering=c?'auto':'';if(c!==clean){clean=c;shadowQ(shq)}};
 function present(){if(!clean){R.setRenderTarget(null);R.render(post.sc,post.cam);return}R.setRenderTarget(rt2);R.render(post.sc,post.cam);R.setRenderTarget(null);R.render(fx2.sc,post.cam)}
 /* ---- 刀光：尾巴漸淡、中間亮邊緣有顏色 ---- */
 trail=function(o,b,c,foe){let t=o.tr;if(!t||t.done){const n=16,m=3,ge=new T.BufferGeometry(),cl=new Float32Array(n*m*4),e=C(foe===2?'#b040ff':foe?'#ff8a2a':'#58c8ff'),w=C(foe===2?'#f0d8ff':foe?'#fff0c0':'#ffffff');

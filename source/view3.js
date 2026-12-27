@@ -385,5 +385,6 @@ function clear(){for(const o of rigs.values()){free(o.root);scene3.remove(o.root
 /*VIEW2*/
 /*VIEW3*/
 /*MOTION2*/
+/*MOTION3*/
 /*ART*/
 return{...XFX,get raw(){return{scene:scene3}},get info(){return R.info.render},get mem(){return R.info.memory},has:id=>rigs.has(id),shadow(n){if(!ok)return;shadowQ(n)},render,project,dropGear,sever,clear,init,resize,spark,blood,dust,shock,star3,smoke,chain,net,rain,slash}})();
