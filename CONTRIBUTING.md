@@ -67,6 +67,7 @@ npm test
 | `node tests/lobby.js 1` | 大廳、沙盒、鎖定方式（`0` 測闖關） |
 | `node tests/tryout.js` | 練習場和大廳換職業、武器、招式 |
 | `node tests/streak.js` | 連戰奪刃的規則；加 `sim` 用機器人看難度曲線 |
+| `node tests/feel.js` | 二十把武器的連段、節奏和傷害 |
 | `node tests/tower-orn.js unit`（或 `flow`、`net`） | 爬塔飾品 |
 | `node tests/env-rules.js` | 場景互動逐項規則，印出數值，自己看 |
 | `node tests/break-rules.js`、`node tests/break-net.js` | 場景破壞：逐項規則、三人同步（後面加 `pvp` 測混戰），自己看輸出 |
@@ -127,12 +128,15 @@ git push -u origin my-feature
 | `lockon.js` | 沒鎖定時的三種面向方式 |
 | `tryout.js` | 練習場和大廳隨時換裝 |
 | `streak.js` | 單人玩法「連戰奪刃」 |
+| `feel.js` | 每把武器的連段、節奏、距離和頓挫 |
 | `skin.js`、`skin.css` | 介面共用外觀：漆木牌外框、圖示、標題字 |
 | `tower-orn.js` | 爬塔的飾品 |
 | `tower-ui.js` | 爬塔的選卡、商店、右上角牌子和搭配頁 |
 | `motion.js` | 人形角色的動作和骨骼（只管外觀，由 `build.py` 插進 `view3.js`） |
 | `motion2.js` | 野獸的動作和十二種絕技的姿勢（只管外觀，要在 `motion.js` 後面） |
 | `motion3.js` | 跑步拿武器的姿勢，手、手肘、武器避開身體（只管外觀，要在 `motion2.js` 後面） |
+| `feel-view.js` | 普通攻擊的姿勢，依武器和連段第幾下變化（只管外觀，接在 `motion3.js` 後面） |
+| `skillfx.js` | 武器招式和武學的動作、特效（只管外觀，放在 `view3.js` 最後面） |
 | `tower-run.js`、`tower-path.js`、`tower-meta.js`、`tower-arms.js`、`tower-scene.js`、`tower-boss.js` | 爬塔的獎勵、路線、局外成長、神兵、樓層場面、BOSS 招式（設計見 `tower-design.md`） |
 | `net.js` | 多人連線（2 到 5 人） |
 
