@@ -4,6 +4,17 @@
 
 三個人要用同一個版本才能連線，更新後請都重新整理網頁。
 
+## v1.21.0（2026-12-27）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/53128dce0076f28bd8d50ba4c2f782621e82b1e6)
+
+- 整個介面重新設計：主選單、連線、設定、說明、配招和爬塔畫面都改成漆木牌外觀。
+- 戰鬥畫面改成刀身血條和燈籠，不能擋的招提醒更明顯。
+- 爬塔的十把神兵各有專屬模型。
+- 爬塔新增十二個飾品，每個改變一條戰鬥規則，也各有一個代價。
+- 修正：電腦載入地圖卡住太久時，連線會誤把隊友當成斷線。
+
+給開發者：新增 `skin.js`、`skin.css`（共用外觀，接在 `hud.js` 後面）、`arm-look.js`（神兵模型，在 `detail.js` 後面、`pixel.js` 前面）、`tower-orn.js`（飾品）和 `tower-ui.js`（爬塔畫面），後兩個依序接在 `tower-boss.js` 後面、`tryout.js` 前面。
+
 ## v1.20.0（2026-12-27）
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/408e3d0a3a25b87872a68a1c181f471e64b68f07)
 
