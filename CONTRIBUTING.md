@@ -61,7 +61,8 @@ npm test
 | `node tests/passives.js` | 職業特長 |
 | `node tests/pacing.js` | 狂按格擋、分批進場、障礙物間距、道具刷新 |
 | `node tests/classes.js` | 職業天賦、技能、絕技 |
-| `npm run test:net` | 三人連線：闖關、三人混戰、大混戰 |
+| `npm run test:net` | 三人連線：闖關、玩家混戰、大混戰 |
+| `node tests/party.js 5 coop` | 2 到 5 人從開房間打到結算。人數後面可以接 `coop`、`beast`、`brawl`、`pvp`、`tower` |
 | `npm run test:env` | 三人連線的場景互動 |
 | `node tests/lobby.js 1` | 大廳、沙盒、鎖定方式（`0` 測闖關） |
 | `node tests/env-rules.js` | 場景互動逐項規則，印出數值，自己看 |
@@ -120,7 +121,7 @@ git push -u origin my-feature
 | `motion.js` | 人形角色的動作和骨骼（只管外觀，由 `build.py` 插進 `view3.js`） |
 | `motion2.js` | 野獸的動作和十二種絕技的姿勢（只管外觀，要在 `motion.js` 後面） |
 | `tower-run.js`、`tower-path.js`、`tower-meta.js`、`tower-arms.js`、`tower-scene.js`、`tower-boss.js` | 爬塔的獎勵、路線、局外成長、神兵、樓層場面、BOSS 招式（設計見 `tower-design.md`） |
-| `net.js` | 三人連線 |
+| `net.js` | 多人連線（2 到 5 人） |
 
 ## 7. 容易踩到的地方
 
