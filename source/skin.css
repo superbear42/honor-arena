@@ -20,3 +20,23 @@ kbd{background:var(--paper);color:var(--ink);box-shadow:inset 0 calc(var(--p)*-2
 .lg button{display:flex;align-items:center;gap:calc(var(--p)*7);border-image:var(--f-slot) 4 fill/calc(var(--p)*4);padding:calc(var(--p)*6) calc(var(--p)*8)}
 .lg i{font-style:normal;min-width:calc(var(--p)*14);text-align:center;color:var(--gold)}.lg b{font-weight:400}.lg em{font-style:normal;margin-left:auto;color:var(--jade)}
 .lg button:hover,.lg button:focus-visible{outline:var(--p) solid var(--gold);color:var(--gold)}
+
+/* 說明書和更新紀錄（guide.js） */
+#ui[data-s=news]::before{content:"";position:absolute;inset:0;background:rgba(13,10,24,.8);pointer-events:none}
+.sheet.book{width:min(94vw,calc(var(--p)*420));height:min(94vh,calc(var(--p)*330));display:flex;flex-direction:column;overflow:hidden}
+.book>.shead,.book>.seg{flex:none}.book>.seg{max-width:100%;flex-wrap:wrap;margin-bottom:calc(var(--p)*6)}.book>.seg button{padding-left:calc(var(--p)*7);padding-right:calc(var(--p)*7)}
+.book .rel em{color:var(--jade)}
+.book .hb{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;padding-right:calc(var(--p)*4)}
+.book h3{margin:calc(var(--p)*6) 0 calc(var(--p)*4);font:inherit;color:var(--gold)}.book h3:first-child{margin-top:0}
+.book .lead{color:var(--paper);margin-bottom:calc(var(--p)*6)}
+.book .nums{display:flex;gap:calc(var(--p)*16);margin-bottom:calc(var(--p)*8)}.book .nums b{font-weight:400;font-size:calc(var(--p)*24);color:var(--gold);margin-right:calc(var(--p)*3)}
+.book .rows{display:grid;grid-template-columns:auto 1fr;gap:calc(var(--p)*3) calc(var(--p)*10);margin:0 0 calc(var(--p)*8)}.book .rows dt{color:var(--gold);white-space:nowrap}.book .rows dd{margin:0;color:var(--paper)}
+.book em{font-style:normal;color:#d79bff}.book li b,.book dd b{font-weight:400;color:var(--gold)}
+.book .pick{display:flex;flex-wrap:wrap;gap:calc(var(--p)*3);margin-bottom:calc(var(--p)*6)}
+.book .pick button{background:#3a2c56;text-align:center}.book .pick button[aria-pressed=true]{background:var(--gold);color:var(--ink);text-shadow:none}
+.book .pick button:focus-visible,.book .pick button:hover{outline:var(--p) solid var(--gold)}
+.book .icons button{padding:calc(var(--p)*2)}.book .icons img{display:block;width:calc(var(--p)*24);height:calc(var(--p)*24);object-fit:contain;image-rendering:pixelated}
+.book .rel button{display:flex;width:100%;align-items:baseline;gap:calc(var(--p)*8);border-bottom:var(--p) solid #3a2c56;padding-left:0}
+.book .rel b{font-weight:400;color:var(--gold)}.book .rel small{font-size:inherit;color:var(--steel);margin-left:auto}
+.book .rel button:hover,.book .rel button:focus-visible{background:#3a2c56}
+button.ver{padding:0;background:none}button.ver:hover,button.ver:focus-visible{color:var(--gold)}

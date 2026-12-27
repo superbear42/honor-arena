@@ -25,4 +25,5 @@
 | 戰鬥介面、選單 | `hud.js`、`ui.js`；外框和圖示在 `skin.js` |
 | 角色姿勢、招式特效 | `motion.js`、`feel-view.js`、`skillfx.js` |
 | 連線欄位（新增資料要放行） | `net.js`：`okState`；`core.js`：`readCoop` |
+| 說明書、遊戲介紹、更新紀錄頁 | `guide.js`（內容來自 `CHANGELOG.md` 和遊戲資料） |
 | 版本號 | `main.html`：`VER` |
