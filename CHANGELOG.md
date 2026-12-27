@@ -4,6 +4,14 @@
 
 三個人要用同一個版本才能連線，更新後請都重新整理網頁。
 
+## v1.25.0（2026-12-28）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/73497b55c3bbd3f2d13aa2d8d7b7296b48e2ff8b)
+
+- 音樂和音效全部換新，改用真實錄音，九首配樂重寫。
+- 打開網頁先顯示載入畫面。遊戲檔變大，第一次開啟要多下載約 3 MB。
+
+給開發者：新增 `source/soundbank.json`（建置時嵌進網頁）和 `source/SOUND-CREDITS.md`（聲音素材來源，全部是 CC0）。
+
 ## v1.24.0（2026-12-28）
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/fd80e37663a75f00ebcbf68b32632148ab55dee4)
 
