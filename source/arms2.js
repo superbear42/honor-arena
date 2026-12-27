@@ -31,9 +31,9 @@ Object.assign(FEEL2,{
   fla:[[.56,.18,.48,1.25,{mo:'spin',a:9,r:.35,p:.5,n:'流星轉'}],[.6,.15,.46,1.3,{mo:'over',st:2,mv:3.2}]],
   snk:[[.5,.17,.46,1.1,{mo:'spin',a:9,r:.8,n:'盤蛇'}],[.5,.14,.42,1.15,{mo:'whip',r:1.3,st:1.2,mv:3.6}]]});
 /* 聲音：先借最接近的武器。audio.js 有了專屬的聲音以後，把 SNA、SNS 對應的那一項刪掉就會改用新的 */
-const SNA={rap:['knf','spr','sns'],bos:['nag','ton','nag'],fla:['ham','ham','ham'],snk:['kus','kat','kat']},SNS={rose:'tri',flec:'iai',volt:'bang',twir:'mill',orbi:'whrl',mete:'quake',grap:'hook',lash:'flur'};   // [揮動, 命中, 格擋]
+const SNA={},SNS={};   // 專屬聲音已在 audio.js；這行後面是舊格式： [揮動, 命中, 格擋]
 {const as=(w,i)=>{w=w===undefined?SND.me:w;return SNA[w]?SNA[w][i]:w};
-for(const[k,i]of[['swing',0],['thrust',0],['hit',1],['hurt',1]]){const s0=sfx[k];sfx[k]=(w,...r)=>{const v=as(w,i);s0(v,...r);if(!i&&(w===undefined?SND.me:w)==='fla')sfx.chain(r[0])}}
+for(const[k,i]of[['swing',0],['thrust',0],['hit',1],['hurt',1]]){const s0=sfx[k];sfx[k]=(w,...r)=>{const v=as(w,i);s0(v,...r);}}
 const c0=sfx.clang;sfx.clang=(w,g,p)=>c0(as(w,2),SNA[g]?SNA[g][2]:g,p);const k0=sfx.skill;sfx.skill=(id,p)=>k0(SNS[id]||id,p)}
 Object.assign(WI,{
   rap:[[8,16,21,3,1.2,'B'],[5,14,10,19,1.4,'G'],[4,17,8,20,2,'G'],[3,21,7,17,2,'w']],
