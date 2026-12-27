@@ -49,7 +49,7 @@ function lantern(x,y,q,c=HU.lit,hot='#ffe9a8'){x|=0;y|=0;rect(x-3,y-1,7,13,INK);
 function seal(x,y,s,t,c=HU.red,k=1){rect(x+1,y,s-2,s,INK);rect(x,y+1,s,s-2,INK);rect(x+2,y+1,s-4,s-2,HU.brass);rect(x+1,y+2,s-2,s-4,HU.brass);rect(x+2,y+2,s-4,s-4,c);if(t)text(t,x+s/2,y+(s-12*k)/2-k,PAPER,k,1)}
 function panel(x,y,w,h,a=.72){g.globalAlpha=a;rect(x+2,y,w-4,h,INK);rect(x,y+2,2,h-4,INK);rect(x+w-2,y+2,2,h-4,INK);g.globalAlpha=1}
 /* 架勢條：從中間往兩邊長，滿了就破勢 */
-function poBar(x,y,w,f,h=2){if(f.brk>0){if(h===3){if((clock*9|0)%2)rect(x-w/2,y,w,h,GOLD);return}if(f===p||f===L_())return;text('破勢',x,y-19,(clock*9|0)%2?GOLD:'#ff6a4a',1,1);return}const v=clamp((f.po||0)/100,0,1);if(v<.04)return;const q=Math.max(1,Math.round(w/2*v));rect(x-w/2-1,y-1,w+2,h+2,INK);rect(x-q,y,q*2,h,v>.7?(clock*8|0)%2?'#fff':'#ff7a3a':'#ffb04a');rect(x-1,y-1,2,h+2,PAPER)}
+function poBar(x,y,w,f,h=2){if(f.brk>0){if(h===3||h===5){if((clock*9|0)%2)rect(x-w/2,y,w,h,GOLD);return}if(f===p||f===L_()||f===VS.foe)return;text('破勢',x,y-19,(clock*9|0)%2?GOLD:'#ff6a4a',1,1);return}const v=clamp((f.po||0)/100,0,1);if(v<.04)return;const q=Math.max(1,Math.round(w/2*v));rect(x-w/2-1,y-1,w+2,h+2,INK);rect(x-q,y,q*2,h,v>.7?(clock*8|0)%2?'#fff':'#ff7a3a':'#ffb04a');rect(x-1,y-1,2,h+2,PAPER)}
 /* 「不能擋」的牌子：整個遊戲只有它用紫底，閃白邊 */
 function ubTag(x,y){x|=0;y=Math.max(20,y|0);const on=(clock*12|0)%2&&!calm,w=44;poly([[x-w/2-6,y-10],[x-w/2,y-20],[x+w/2,y-20],[x+w/2+6,y-10],[x+w/2,y],[x+6,y],[x,y+7],[x-6,y],[x-w/2,y]],on?'#fff':INK);poly([[x-w/2-3,y-10],[x-w/2+1,y-18],[x+w/2-1,y-18],[x+w/2+3,y-10],[x+w/2-1,y-2],[x+4,y-2],[x,y+3],[x-4,y-2],[x-w/2+1,y-2]],'#7a2fc0');text('不能擋',x,y-17,'#fff',1,1)}
 /* ---------- 頭上標示 ---------- */
@@ -74,7 +74,7 @@ function reticle(){const c=coop,L=L_(),T=c.threat&&!c.threat.hv?c.threat:rivalAi
     else if(me){const O=(s,w)=>[[X+a*s,Y+b*s],[X-b*w-a*s*.5,Y+a*w-b*s*.5],[X-a*s*.15,Y-b*s*.15],[X+b*w-a*s*.5,Y-a*w-b*s*.5]];poly(O(13,10),INK);poly(O(9,6),p.rip>0?'#fff':GOLD)}
     else{const x=cx+a*R|0,y=cy+b*R|0;rect(x-2,y-2,5,5,INK);rect(x-1,y-1,3,3,'#a39a94')}
     if(L&&L.known===k&&!foe){rect(X-3,Y-12,6,3,INK);rect(X-2,Y-11,4,1,'#8cc0ec')}}
-  if(B){const z=fl?1.12:1,S=(k,c)=>poly([[cx-k*z,cy-k*z],[cx+k*z,cy-k*z],[cx+k*z,cy+k*.15],[cx,cy+k*1.25*z],[cx-k*z,cy+k*.15]],c),X=(w,c)=>{poly([[cx-15,cy-15+w],[cx-15+w,cy-15],[cx+15,cy+15-w],[cx+15-w,cy+15]],c);poly([[cx+15,cy-15+w],[cx+15-w,cy-15],[cx-15,cy+15-w],[cx-15+w,cy+15]],c)};S(14,INK);S(11,'#7a2fc0');X(8,INK);X(5,fl?'#fff':PURP);text('閃',cx,cy+20,fl?'#fff':PURP,2,1)}
+  if(B){const z=fl?1.12:1,S=(k,c)=>poly([[cx-k*z,cy-k*z],[cx+k*z,cy-k*z],[cx+k*z,cy+k*.15],[cx,cy+k*1.25*z],[cx-k*z,cy+k*.15]],c),X=(w,c)=>{poly([[cx-15,cy-15+w],[cx-15+w,cy-15],[cx+15,cy+15-w],[cx+15-w,cy+15]],c);poly([[cx+15,cy-15+w],[cx+15-w,cy-15],[cx-15,cy+15-w],[cx-15+w,cy+15]],c)};S(14,INK);S(11,'#7a2fc0');X(8,INK);X(5,fl?'#fff':PURP);text(B.per?'前閃':'閃',cx,cy+20,fl?'#fff':PURP,2,1)}
   else if(open){const s=p.perfect?JADE:'#fff',z=1+.12*Math.sin(m*30);poly([[cx-13*z,cy-13*z],[cx+13*z,cy-13*z],[cx+13*z,cy+2],[cx,cy+16*z],[cx-13*z,cy+2]],INK);poly([[cx-10*z,cy-10*z],[cx+10*z,cy-10*z],[cx+10*z,cy+1],[cx,cy+12*z],[cx-10*z,cy+1]],s);rect(cx-1,cy-8,3,17,p.perfect?'#2f8a50':'#4a86d0')}
   else if(T&&(T.adir==='T'||T.adir==='S')){star(cx,cy,15,4,INK,0,.4);star(cx,cy,12,4,fl?'#ffd0c0':RED,0,.4)}
   else{rect(cx-2,cy-2,4,4,INK);rect(cx-1,cy-1,2,2,PAPER)}
@@ -86,9 +86,9 @@ const DOLL={h:[5,0,6,6],l:[0,7,4,10],r:[12,7,4,10],b:[5,7,6,9],tl:[3,17,5,9],tr:
 function doll(x,y,f,arm,mk){for(const k in DOLL){if(f.cut&&f.cut&CB[k])continue;const[a,b,w,h]=DOLL[k],L=lv(f,k),full=ARMOR[k]*(f.boss?1.5:1)*(arm?FOE[f.K].ak:1);rect(x+a-1,y+b-1,w+2,h+2,mk===k&&(clock_t*5|0)%2?'#fff':INK);rect(x+a,y+b,w-0,h,arm&&arm[k]>0?(arm[k]<full*.55?'#c0703a':HU.brass):L===2?'#e0303a':L===1?'#f07048':arm?PAPER:'#8a7a70')}}
 const cord=(n,d)=>{const x=W-14-(n-1)*d-7,w=(n-1)*d+14;rect(x,4,w,3,INK);rect(x,5,w,1,HU.wood)};
 /* ---------- 主介面 ---------- */
-function hud(){const c=coop,L=L_(),left=upFoes().length,more=Net.state.host?(c.que||[]).length:c.qn||0,fight=scene==='fight'&&!endT;
+function hud(){const c=coop,L=L_()||VS.foe,left=upFoes().length,more=Net.state.host?(c.que||[]).length:c.qn||0,fight=scene==='fight'&&!endT;
   if(fight&&alive()&&!wheel)reticle();
-  if(L&&fight){const w=Math.min(210,W*.36),x=W/2-w/2|0,k0=PART[p.dir],rear=off(L,p)>BACK,k1=rear?SWAP[k0]||k0:k0,k=L.cut&CB[k1]?'b':k1;const wk=rear||!L.pl&&!(L.arm[k]>0);doll(x-22,7,L,L.arm,k);text(L.nm,x,6,L.boss?GOLD:PAPER);text(wOf(L).nm,x+tw(L.nm)+7,6,STEEL);if(rear||!L.pl){const t=rear?'背後':(L.an?pnm(L,k):PNAME[k])+(wk?'':'　有甲');if(wk)star(x+w-tw(t)-8,13,5,4,GOLD,0,.4);text(t,x+w,6,wk?GOLD:STEEL,1,2)}blade(x,22,w,L.boss?9:7,L.hp/L.max,L.vis/L.max,'#c92a35','#ff7058',1,1);const yb=L.boss?34:32;rect(x+w*.2-1,yb-1,w*.6+2,3,INK);rect(x+w*.2,yb,w*.6*clamp(L.st/100,0,1),1,GOLD);poBar(x+w/2|0,yb+4,w*.8|0,L,3)}
+  if(L&&fight){const w=Math.min(210,W*.36),x=W/2-w/2|0,k0=PART[p.dir],rear=off(L,p)>BACK,k1=rear?SWAP[k0]||k0:k0,k=L.cut&CB[k1]?'b':k1;const wk=rear||!L.pl&&!(L.arm[k]>0);doll(x-22,7,L,L.arm,k);text(L.nm,x,6,L.boss?GOLD:PAPER);text(wOf(L).nm,x+tw(L.nm)+7,6,STEEL);if(rear||!L.pl){const t=rear?'背後':(L.an?pnm(L,k):PNAME[k])+(wk?'':'　有甲');if(wk)star(x+w-tw(t)-8,13,5,4,GOLD,0,.4);text(t,x+w,6,wk?GOLD:STEEL,1,2)}blade(x,22,w,L.boss?9:7,L.hp/L.max,L.vis/L.max,'#c92a35','#ff7058',1,1);const yb=L.boss?34:32;rect(x+w*.2-1,yb-1,w*.6+2,3,INK);rect(x+w*.2,yb,w*.6*clamp(L.st/100,0,1),1,GOLD);poBar(x+w/2|0,yb+4,w*(VS.foe===L?1:.8)|0,L,VS.foe===L?5:3)}
   else if(c.md===4&&fight&&upFoes().some(f=>f.boss)){const B=upFoes().find(f=>f.boss),w=Math.min(230,W*.4),x=W/2-w/2|0;text(B.nm,W/2,6,GOLD,1,1);blade(x,22,w,9,B.hp/B.max,B.vis/B.max,'#c92a35','#ff7058',1,1)}
   else if(left&&fight&&alive()&&!c.prac){if(clock<20)text('Tab 鎖定',W/2,8,STEEL,1,1)};
   // 左上：隊伍（混戰時是對手）

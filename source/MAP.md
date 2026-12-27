@@ -17,6 +17,7 @@
 | 細劍、齊眉棍、鏈錘、蛇腹劍 | `arms2.js`，外觀在 `arms2-view.js` |
 | 職業、天生特長 | `arsenal.js`：`CLS`；斯巴達、蒙古、豹、關刀在 `classes.js` |
 | 架勢、鬥志、武學、絕技 | `duel.js`：`poise`、`ARTS`、`ULTS` |
+| 單挑、團戰、敵人連段習慣、相剋提示 | `versus.js`：`SEQ`、`CUE` |
 | 敵人屬性、AI 難度、每波敵人 | `core.js`：`FOE`、`DIFF`、`WAVES` |
 | 爬塔卡片 | `tower-run.js`：`CARD` |
 | 爬塔銀兩收入、價格、事件 | `tower-path.js`：`ECO`、`px`、`EV` |
@@ -38,13 +39,13 @@
 - **view3.js**（67KB）立體畫面：box 24、bake 175、free 178、side 191、spark 337、dust 340、shock 341、add 370
 - **classes-view.js**（22KB）四個新職業的外觀：fold 13、XFX 105
 - **duel-view.js**（2KB）武學的姿勢、丟出去的兵器
-- **gear.js**（19KB）武器、技能、護甲、地上物品：WPN 4、WID 22、pool 62、GOLD_ 70、once 78、strikeOn 96、dir 103、back 103
+- **gear.js**（19KB）武器、技能、護甲、地上物品：WPN 4、pool 62、taken 68、GOLD_ 70、once 78、strikeOn 96、dir 103、back 103
 - **maps.js**（25KB）新地圖：竹林、雪嶺、羅馬競技場：MAP 8、ALL 17、solve 27、next 44、rng 56、crowd 72、fire 75、build 151
-- **arsenal.js**（15KB）職業、遠程武器、新武器的技能：CLS 3、CKEY 12、cls 12、power 15、landed 17、from 37、leg 44、newSkill 81
+- **arsenal.js**（15KB）職業、遠程武器、新武器的技能：CLS 3、CKEY 12、cls 12、power 15、landed 17、from 37、leg 44、dash 81
 - **classes.js**（15KB）四個新職業：斯巴達戰士、蒙古戰士、豹戰士、關刀武將：bleed 30、XSK 80
 - **duel.js**（13KB）攻防克制：架勢、拼刀、鬥志、起手、配招：poise 9、execDm 17、gain 19、free_ 20、clash 27、kit 45、skOf 46、CAST 48
-- **core.js**（75KB）戰鬥核心（第三人稱、自由走動）：boss 71、ang 101、off 104、coop 106、set 114、alive 118、arm 124、push 316
-- **beast.js**（13KB）野獸與陣營：pnm 6、near6 7、pickT 13、stay 14、foeDmg 22、hitO 23、aoeAll 30、stepA 40
+- **core.js**（75KB）戰鬥核心（第三人稱、自由走動）：boss 71、ang 101、dist 101、off 104、coop 106、set 114、alive 118、push 316
+- **beast.js**（13KB）野獸與陣營：near6 7、pickT 13、see 14、stay 14、foeDmg 22、hitO 23、aoeAll 30、stepA 40
 - **hud.js**（28KB）鏡頭與戰鬥介面：INK 2、PAPER 2、GOLD 2、STEEL 2、blade 40、open 70、hud 89、draw 144
 - **skin.js**（14KB）共用外觀：漆木牌、黃銅、和紙：BRASS 8、DIM 8、title 31、key 31、keycap 36、mixC 61、icoU 98、wicoU 98
 - **net.js**（9KB）連線：MAXP 4、clean 6、raw 7、Net 9
@@ -65,6 +66,7 @@
 - **streak.js**（11KB）連戰奪刃：一對一，贏了拿走對手的武器，對手一場比一場聰明：STK 6、FEEL 12、begin 26
 - **feel.js**（13KB）武器手感：每把武器自己的連段、節奏、距離、頓挫：FEEL2 46、feelO 73、feelF 73、feelD 79、feelGb 81、feelHold 86
 - **arms2.js**（12KB）第二批武器：細劍、齊眉棍、鏈錘、蛇腹劍
+- **versus.js**（10KB）單挑與團戰：兩套打法：mir 34
 - **ui.js**（26KB）選單介面（網頁元素）：esc 3、seg 11、flag 41、sub_ 66、tell 71、lobby 73、name 88、code 88
 - **motion.js**（18KB）角色動作：骨盆、脊椎、腳步、慣性：spr 9、ease 25、wrapA 25、animate 40、lame 68
 - **motion2.js**（16KB）動作第二批：野獸的脊椎與撲擊、十二種絕技的專屬姿勢：bear 12、ULT 79
@@ -88,25 +90,25 @@
 
 改這些函式前要知道：右邊的檔案會依序再包一層。只列被包兩次以上的。
 
-- hud：classes、sandbox、tower-run、tower-path、tower-arms、tower-scene、tower-boss、tower-orn、tower-ui、tryout、streak、arms2
+- hud：classes、sandbox、tower-run、tower-path、tower-arms、tower-scene、tower-boss、tower-orn、tower-ui、tryout、streak、arms2、versus
+- stepCoop：env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-boss、tower-orn、tryout、streak、versus
 - V3.render：env、brk、sandbox、lockon、tower-run、tower-arms、tower-scene、tower-boss、tryout、streak
-- stepCoop：env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-boss、tower-orn、tryout、streak
+- hitFoe：classes、env、tower-run、tower-arms、tower-scene、tower-orn、tower-coin、feel、arms2、versus
 - animate：motion2、feel-view、skillfx、arms2-view、arm-grade、art-people、detail、arm-look、foe-look
 - coopEvent：classes、env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-boss、arms2
-- hitFoe：classes、env、tower-run、tower-arms、tower-scene、tower-orn、tower-coin、feel、arms2
 - phase：env、brk、sandbox、tower-run、tower-path、tower-meta、tower-arms、tower-scene、tower-orn
 - Net.set：env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-orn、tower-coin
+- hitP：classes、env、tower-run、tower-arms、tower-orn、tower-coin、arms2、versus
 - readCoop：env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-orn、tower-coin
 - foeDown：lockon、tower-run、tower-arms、tower-scene、tower-boss、tower-coin、streak
-- hitP：classes、env、tower-run、tower-arms、tower-orn、tower-coin、arms2
+- startCoop：env、brk、sandbox、tower-run、streak、versus
 - take：classes、tower-arms、tower-scene、tower-orn、feel、arms2
+- execDm：tower-run、tower-arms、tower-scene、tower-orn、versus
 - mkFoe：sandbox、tower-path、tower-scene、tower-boss、arms2
-- startCoop：env、brk、sandbox、tower-run、streak
 - swing：env、tower-arms、streak、feel、arms2
 - weaponMesh：classes-view、arms2-view、arm-grade、art-things、arm-look
 - H.begin：tower-meta、tower-arms、tower-scene、tower-orn
 - evaded：tower-arms、tower-scene、tower-orn、tower-coin
-- execDm：tower-run、tower-arms、tower-scene、tower-orn
 - hitPl：classes、env、feel、arms2
 - partE：sandbox、tower-run、tower-arms、tower-boss
 - pose：motion2、motion3、feel-view、arms2-view
@@ -125,14 +127,18 @@
 - stepFx：skillfx、scene-night、pixel
 - trail：skillfx、arms2-view、arm-grade
 - arrowMe：classes、arms2
+- attackE：env、versus
 - clash：tower-arms、tower-orn
 - dodgeBtn：tower-arms、tower-orn
 - draw：sandbox、tower-meta
+- hurtE：sandbox、versus
 - init：art-core、scene-night
 - newSkill：classes、env
 - overhead：sandbox、tower-run
 - pickT：sandbox、tower-scene
+- poise：tower-run、versus
 - push：env、tower-run
 - rollGo：tower-run、tower-orn
 - set：tower-arms、tower-orn
 - spawn：tower-path、tower-scene
+- stepE：sandbox、versus

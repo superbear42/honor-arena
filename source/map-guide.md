@@ -13,6 +13,7 @@
 | 細劍、齊眉棍、鏈錘、蛇腹劍 | `arms2.js`，外觀在 `arms2-view.js` |
 | 職業、天生特長 | `arsenal.js`：`CLS`；斯巴達、蒙古、豹、關刀在 `classes.js` |
 | 架勢、鬥志、武學、絕技 | `duel.js`：`poise`、`ARTS`、`ULTS` |
+| 單挑、團戰、敵人連段習慣、相剋提示 | `versus.js`：`SEQ`、`CUE` |
 | 敵人屬性、AI 難度、每波敵人 | `core.js`：`FOE`、`DIFF`、`WAVES` |
 | 爬塔卡片 | `tower-run.js`：`CARD` |
 | 爬塔銀兩收入、價格、事件 | `tower-path.js`：`ECO`、`px`、`EV` |
