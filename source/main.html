@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8">
 <title>榮耀戰魂：亂世擂台</title>
-<meta name="description" content="第三人稱像素風冷兵器動作遊戲。自由走動、鎖定、包抄圍毆，五方向揮砍、突刺、完美格擋與表情動作，2 到 5 人連線合作對抗武士、騎士、維京人。需要鍵盤和滑鼠。">
+<meta name="description" content="像素風冷兵器對戰網頁遊戲。格擋、彈刀、騙招、處決，十二種職業、二十四把武器、六張地圖，單人打電腦或 2 到 5 人連線，還能挑戰五十層爬塔。需要鍵盤和滑鼠。">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
 /*CSS*/
@@ -24,7 +24,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 版本號：每次更新都要往上加。連線時每個人的版本必須一樣 */
 /* 場地比第一版大幾倍；所有位置都乘這個數，改這裡就全部跟著變 */
 const GS=1.3;
-const VER='1.26.0',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
+const VER='1.27.0',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
 const SET={sens:100,vol:50,mus:80,shake:100,pix:1,inv:0,lk:0,blood:1,limb:1,auto:1,name:'',char:'s',df:1,mode:0,crs:0,map:0,ff:1,trained:0,lo:{},tower:0,tfl:1,stk:0};
 try{const o=JSON.parse(localStorage.getItem('honor-set')||'{}');for(const k in SET)if(typeof o[k]===typeof SET[k])SET[k]=o[k]}catch(e){}
 function save(){try{localStorage.setItem('honor-set',JSON.stringify(SET))}catch(e){}}
@@ -97,6 +97,7 @@ function unlock(){try{if(document.pointerLockElement)document.exitPointerLock()}
 /*ARMS2*/
 /*VERSUS*/
 /*UI*/
+/*GUIDE*/
 /* ---------- 每一格 ---------- */
 /* 自動畫質：連續 2.5 秒跑不到約 40 張就降一級（先縮小陰影、再關陰影、最後降解析度） */
 let ql=0,qa_=[0,0];const QS=[1024,512,0,0];

@@ -17,7 +17,7 @@
 
 1. 在自己的分支改 `source/`，完成後先合併網站分支的最新內容：`git fetch`，再 `git merge origin/claude/project-thread-00xooq`。
 2. 改 `source/main.html` 的 `VER`。規則是 `主版.內容.修正`：新內容中間加一、最後歸零；只修問題最後加一；整個大改版第一個加一。
-3. 建置並測試：
+3. 建置並測試（**先寫好第 5 步的 `CHANGELOG.md` 再建置**，遊戲裡的「更新紀錄」是建置時從那裡嵌進去的；版本號對不上時 `build.py` 會提醒）：
 
    ```
    cd source

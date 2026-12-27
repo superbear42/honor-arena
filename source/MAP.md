@@ -28,6 +28,7 @@
 | 戰鬥介面、選單 | `hud.js`、`ui.js`；外框和圖示在 `skin.js` |
 | 角色姿勢、招式特效 | `motion.js`、`feel-view.js`、`skillfx.js` |
 | 連線欄位（新增資料要放行） | `net.js`：`okState`；`core.js`：`readCoop` |
+| 說明書、遊戲介紹、更新紀錄頁 | `guide.js`（內容來自 `CHANGELOG.md` 和遊戲資料） |
 | 版本號 | `main.html`：`VER` |
 
 ## 每個檔案（照載入順序）
@@ -35,11 +36,11 @@
 名稱後面是行號，只列其他檔案最常用到的幾個；完整清單用 `python3 map.py 檔名.js`。
 
 - **audio.js**（43KB）亂世擂台 聲音模組 第二版：SND 75、snk 159、sfx 160
-- **glue.js**（5KB）把聲音接到遊戲：out 4、matE 12、foeSwing 13、hot 28
-- **view3.js**（67KB）立體畫面：box 24、bake 175、free 178、side 191、spark 337、dust 340、shock 341、add 370
+- **glue.js**（5KB）把聲音接到遊戲：out 4、audio 5、matE 12、foeSwing 13、hot 28
+- **view3.js**（67KB）立體畫面：box 24、free 178、side 191、spark 337、dust 340、shock 341、render 350、add 370
 - **classes-view.js**（22KB）四個新職業的外觀：fold 13、XFX 105
 - **duel-view.js**（2KB）武學的姿勢、丟出去的兵器
-- **gear.js**（19KB）武器、技能、護甲、地上物品：WPN 4、pool 62、taken 68、GOLD_ 70、once 78、strikeOn 96、dir 103、back 103
+- **gear.js**（19KB）武器、技能、護甲、地上物品：WPN 4、WID 22、pool 62、GOLD_ 70、once 78、strikeOn 96、dir 103、back 103
 - **maps.js**（25KB）新地圖：竹林、雪嶺、羅馬競技場：MAP 8、ALL 17、solve 27、next 44、rng 56、crowd 72、fire 75、build 151
 - **arsenal.js**（15KB）職業、遠程武器、新武器的技能：CLS 3、CKEY 12、cls 12、power 15、landed 17、from 37、leg 44、dash 81
 - **classes.js**（15KB）四個新職業：斯巴達戰士、蒙古戰士、豹戰士、關刀武將：bleed 30、XSK 80
@@ -63,11 +64,12 @@
 - **tower-coin.js**（5KB）爬塔的銀兩花在哪：again 11、level 17
 - **tower-ui.js**（8KB）爬塔的畫面：選卡、商店、神兵、右上角、我的搭配：TUI 5、art 11
 - **tryout.js**（4KB）練習場與大廳：隨時換職業、武器、招式：trying 6
-- **streak.js**（11KB）連戰奪刃：一對一，贏了拿走對手的武器，對手一場比一場聰明：STK 6、FEEL 12、begin 26
+- **streak.js**（11KB）連戰奪刃：一對一，贏了拿走對手的武器，對手一場比一場聰明：STK 6、FEEL 12、begin 26、intro 51
 - **feel.js**（13KB）武器手感：每把武器自己的連段、節奏、距離、頓挫：FEEL2 46、feelO 73、feelF 73、feelD 79、feelGb 81、feelHold 86
 - **arms2.js**（12KB）第二批武器：細劍、齊眉棍、鏈錘、蛇腹劍
 - **versus.js**（10KB）單挑與團戰：兩套打法：mir 34
-- **ui.js**（26KB）選單介面（網頁元素）：esc 3、seg 11、flag 41、sub_ 66、tell 71、lobby 73、name 88、code 88
+- **ui.js**（24KB）選單介面（網頁元素）：esc 3、seg 11、flag 41、sub_ 64、tell 69、lobby 71、name 86、act 95
+- **guide.js**（9KB）說明書、遊戲介紹、更新紀錄：sec 8、keys 9、rows 10、ctl 18、tower 34
 - **motion.js**（18KB）角色動作：骨盆、脊椎、腳步、慣性：spr 9、ease 25、wrapA 25、animate 40、lame 68
 - **motion2.js**（16KB）動作第二批：野獸的脊椎與撲擊、十二種絕技的專屬姿勢：bear 12、ULT 79
 - **motion3.js**（13KB）身體不穿模：手、手肘、武器避開軀幹和頭：inBody 9、reach 18、fitBody 20、fast 20
