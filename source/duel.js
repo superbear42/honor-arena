@@ -73,9 +73,9 @@ Object.assign(XSK,{
 function blindE(f){if(f.an&&f.boss)return;f.bd=2.6;f.see=0;f.hv=0;f.feintAt=0;if(!f.boss)set(f,'hit',.45);icon(f,'sweat',2.4)}
 
 /* ---------- 每一步 ---------- */
-function duelTick(dt){const c=coop;for(const f of c.ents.values()){if(f.owner!==Net.me)continue;if(f.brk>0&&((f.brk-=dt)<=0||f.state!=='stag'))f.brk=0;f.bd=Math.max(0,(f.bd||0)-dt);if(f.po>0&&clock-(f.poT||0)>1.5)f.po=Math.max(0,f.po-dt*11)}
+function duelTick(dt){const c=coop;for(const f of c.ents.values()){if(f.owner!==Net.me)continue;if(f.brk>0&&((f.brk-=dt)<=0||f.state!=='stag'))f.brk=0;f.bd=Math.max(0,(f.bd||0)-dt);if(f.po>0&&clock-(f.poT||0)>1.5)f.po=Math.max(0,f.po-dt*11*VS.rec(f))}
   if(p.brk>0&&((p.brk-=dt)<=0||p.state!=='stag')){p.brk=0;if(p.state!=='hit')p.shU=clock+.9}      // 破勢站起來有一小段不會再被連
-  p.noP=Math.max(0,(p.noP||0)-dt);p.fr=Math.max(0,(p.fr||0)-dt);if(p.po>0&&clock-(p.poT||0)>1.2)p.po=Math.max(0,p.po-dt*(p.state==='block'?9:17)*(cls('m')?1.4:1));if(c.ph==='fight'&&alive())p.sp=Math.min(3,(p.sp||0)+dt*.02);if(free_())p.sp=3}
+  p.noP=Math.max(0,(p.noP||0)-dt);p.fr=Math.max(0,(p.fr||0)-dt);if(p.po>0&&clock-(p.poT||0)>1.2)p.po=Math.max(0,p.po-dt*VS.prec()*(cls('m')?1.4:1));if(c.ph==='fight'&&alive())p.sp=Math.min(3,(p.sp||0)+dt*.02);if(free_())p.sp=3}
 function duelEvent(id,q){const f=coop.ents.get(q.id);
   if(q.k==='po'){if(q.to===Net.me&&(coop.pvp||coop.ff)&&alive()&&!ghost())poise(p,num(q.v,0,60))}
   else if(q.k==='poi'){if(f&&f.owner===Net.me)poise(f,num(q.v,0,80))}

@@ -354,7 +354,7 @@ function evade(f,a){if(yes(DF().evade)&&f.K!=='k'&&!(f.cut&24)){f.st-=16;f.ha=a+
 function hop(f,a){set(f,'hop',.36);f.ha=a;sfx.dodge(f);V3.dust(f.x,f.y,5)}
 function target(){if(yes(DF().aim)&&(p.state==='block'||coop.hb>.3)){const o=DIRS.filter(k=>k!==p.dir&&k[1]!==p.dir[1]);if(o.length)return pick(o)}const w=DIRS.filter(k=>lv(p,PART[k])===1);return w.length&&yes(.15+DF().aim*.5)?pick(w):pick(DIRS)}
 /* 指揮：每 0.3 秒分配角色。主攻站正面，包抄的繞到你側後方，其他人在外圈等 */
-function director(M){const c=coop,n=Math.min(M.length,DF().atk,M.length>2?3:2),s=f=>dist(f,p)-(f.role==='atk'?.9:0)+(f.st<28?3:0)+(f.state==='fear'||f.state==='emote'?4:0)-(f.boss?2:0)-(f.mad>0?1:0),L=[...M].sort((a,b)=>s(a)-s(b));
+function director(M){const c=coop,n=Math.min(M.length,DF().atk,M.length>2?3:2),s=f=>dist(f,p)-(f.role==='atk'?.9:0)+(f.st<28?3:0)+(f.state==='fear'||f.state==='emote'?4:0)-(f.boss?2:0)-(f.mad>0?1:0)+(f.rot>clock?2.2:0),L=[...M].sort((a,b)=>s(a)-s(b));
   L.forEach((f,i)=>{f.role=i===0?'atk':i<=n?'flank':'wait'});
   // 左右兩側平均分配
   const F=L.slice(1).sort((a,b)=>wrap(ang(p,a)-p.f)-wrap(ang(p,b)-p.f));F.forEach((f,i)=>{const side=F.length===1?(Math.sign(wrap(ang(p,f)-p.f))||f.sd):i<F.length/2?-1:1;f.sd=side;f.slot=side*(f.role==='flank'?2.15:1.15+.35*(i%2))})}
@@ -394,7 +394,7 @@ function stepE(f,dt,M,p=PL()){const up=f.vs?1:alive();const m=f.m,rr=f.rr,D=dist
       if(D<2.4+rr&&off(f,p)<.5&&(atk||f.role==='flank')){
         if(turtle&&D<2.05&&(f.K==='k'||yes(.55)))attackE(f,'S');else attackE(f,Math.random()<(f.K==='k'?.32:.18)?'T':target(),!f.punish&&yes((m.feint+(turtle?.25*df.feint:0))*(.35+.65*Math.min(1,coop.hb*2+coop.hpf*2))),(f.punish?.85:1)*(back?1.12:1)*(rage?.86:1));if(back){sfx.tell()}}
       break}
-    case'wind':{const l=f.dur-f.t;if(l>.12)turn(f,a,2.6*dt);if(D>1.55+rr*.8)go=1.7;
+    case'wind':{const l=f.dur-f.t;if(l>.12)turn(f,a,2.6*dt);if(D>1.55+rr*.8)go=f.dash?4.4:1.7;
       if(f.feintAt&&f.t>=f.feintAt){f.feintAt=0;f.adir=f.next;f.t=Math.min(f.t,f.dur-.52)}
       if(!f.hld&&p.state==='roll'&&l<.3&&p.t<p.dur*.7){f.hld=1;if(yes(df.hold)){f.dur=f.t+(p.dur-p.t)+.12;f.told=false}}      // 你在翻滾，他忍住，等你落地
       if(!f.told&&tth(f)<=m.win&&!f.feintAt){f.told=true;if(!f.vs)sfx.tell()}
