@@ -164,3 +164,6 @@ const set2=setTheme;setTheme=function(k){if(theme===k)return;set2(k);const S=NIG
   if(own&&props.back){const m=props.back.children.find(m=>m.isMesh&&m.geometry.type==='PlaneGeometry'&&m.material.map);if(m)swap(m,pixT(once(k+'f',()=>FLOORS[k](1024,m.geometry.parameters.width))))}
   if(Q.wall){const c=once(k+'w',Q.wall),t=pixT(c);t.repeat.set(-4,1);t.wrapT=T.ClampToEdgeWrapping;const r=15.6,h=2*Math.PI*r*GS/4*c.height/768,w=new T.Mesh(new T.CylinderGeometry(r*GS,r*GS,h,64,1,true),new T.MeshBasicMaterial({map:t,side:T.BackSide,alphaTest:.5,fog:false}));w.position.y=h/2-.3;props.add(w)}
   props.add(shafts(Q.beams,Q.bc,Q.bo))};
+/* 換地圖時釋放舊場景的顯示記憶體。竹林、雪嶺、競技場會留著重複使用，其他三張每次都重建，不清掉會越積越多。
+   還會用到的東西被清掉也沒關係，下次畫到時會自動重新上傳。 */
+{const s3=setTheme;setTheme=function(k){if(theme===k)return;const old=theme&&!MAP.has(theme)?[props,sky,floor]:[];s3(k);for(const g of old)if(g&&!g.parent)g.traverse(m=>{if(m.geometry)m.geometry.dispose();for(const t of[].concat(m.material||[]))if(t.map&&t.map.isCanvasTexture)t.map.dispose()})}}

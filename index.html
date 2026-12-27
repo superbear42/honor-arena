@@ -4548,8 +4548,8 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 版本號：每次更新都要往上加。連線時每個人的版本必須一樣 */
 /* 場地比第一版大幾倍；所有位置都乘這個數，改這裡就全部跟著變 */
 const GS=1.3;
-const VER='1.19.0',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
-const SET={sens:100,vol:50,mus:80,shake:100,pix:1,inv:0,lk:0,blood:1,limb:1,auto:1,name:'',char:'s',df:1,mode:0,crs:0,map:0,ff:1,trained:0,lo:{},tower:0,tfl:1};
+const VER='1.20.0',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
+const SET={sens:100,vol:50,mus:80,shake:100,pix:1,inv:0,lk:0,blood:1,limb:1,auto:1,name:'',char:'s',df:1,mode:0,crs:0,map:0,ff:1,trained:0,lo:{},tower:0,tfl:1,stk:0};
 try{const o=JSON.parse(localStorage.getItem('honor-set')||'{}');for(const k in SET)if(typeof o[k]===typeof SET[k])SET[k]=o[k]}catch(e){}
 function save(){try{localStorage.setItem('honor-set',JSON.stringify(SET))}catch(e){}}
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -6686,6 +6686,9 @@ const set2=setTheme;setTheme=function(k){if(theme===k)return;set2(k);const S=NIG
   if(own&&props.back){const m=props.back.children.find(m=>m.isMesh&&m.geometry.type==='PlaneGeometry'&&m.material.map);if(m)swap(m,pixT(once(k+'f',()=>FLOORS[k](1024,m.geometry.parameters.width))))}
   if(Q.wall){const c=once(k+'w',Q.wall),t=pixT(c);t.repeat.set(-4,1);t.wrapT=T.ClampToEdgeWrapping;const r=15.6,h=2*Math.PI*r*GS/4*c.height/768,w=new T.Mesh(new T.CylinderGeometry(r*GS,r*GS,h,64,1,true),new T.MeshBasicMaterial({map:t,side:T.BackSide,alphaTest:.5,fog:false}));w.position.y=h/2-.3;props.add(w)}
   props.add(shafts(Q.beams,Q.bc,Q.bo))};
+/* 換地圖時釋放舊場景的顯示記憶體。竹林、雪嶺、競技場會留著重複使用，其他三張每次都重建，不清掉會越積越多。
+   還會用到的東西被清掉也沒關係，下次畫到時會自動重新上傳。 */
+{const s3=setTheme;setTheme=function(k){if(theme===k)return;const old=theme&&!MAP.has(theme)?[props,sky,floor]:[];s3(k);for(const g of old)if(g&&!g.parent)g.traverse(m=>{if(m.geometry)m.geometry.dispose();for(const t of[].concat(m.material||[]))if(t.map&&t.map.isCanvasTexture)t.map.dispose()})}}
 
 /* ================= 十二職業的細節 =================
    在原本的身體上加職業特色：披風、頭飾、腰間配件、護肘護膝、紋章。只改外觀。
@@ -6896,7 +6899,7 @@ const WAVES={
   2:{1:['sskh','vdwww','snkhvd','tbwwsnk','BvGw'],2:['ssnkkh','vvdwwww','snkhvdw','ttbwwsnnk','BvdGww'],3:['ssnkkhv','vvdwwwwb','ssnkkhvvd','ttbwwssnkh','BvdsGwww'],
     4:['ssnkkhvv','vvddwwwwb','ssnkkhvvdd','ttbbwwssnkh','BvdsGwwww'],5:['sssnkkhvv','vvddwwwwbb','sssnkkkhvvd','ttbbwwssnkkh','BvdssGwwwb']}};
 const WTIP={0:['小心背後','狼會從側面撲咬，看準了擋','弓手的箭可以擋，抓準時機能打回去','野豬衝過來就往旁邊翻滾','紫光的招式不能擋，快閃開','老虎伏低就是要飛撲','最後的對手'],3:['狼會從側面撲咬，看準了擋','野豬撞空會撞牆暈倒','老虎伏低就是要飛撲','兩種野獸一起來了','紫光的招式不能擋，快閃開'],2:['讓他們先打，再撿便宜','維京人對上狼群','三個陣營搶一座擂台','野獸衝進戰場了','兩個霸主同時登場']};
-const BG=['s','v','k','s','v','k','v'],ESC={s:'s',k:'k',v:'v',B:'v',w:'w',b:'b',t:'t',G:'g',n:'n',h:'h',d:'d'},NWV=()=>coop.md===4?TTOP:WAVES[coop.md][1].length;
+const BG=['s','v','k','s','v','k','v'],ESC={s:'s',k:'k',v:'v',B:'v',w:'w',b:'b',t:'t',G:'g',n:'n',h:'h',d:'d'},NWV=()=>coop.md===4?TTOP:coop.md===5?STK.N:WAVES[coop.md][1].length;
 /* ================= 爬塔（PVE，五十層） =================
    每十層一個區域，第十層是 BOSS。樓層越高，敵人血量、盔甲、傷害、出手速度和頭腦都往上加；
    打倒 BOSS 後體力護甲全滿、戰力提升，並解鎖下一區的起點。樓層編號就是 coop.wave。 */
@@ -6981,14 +6984,14 @@ function fighter(hp){return{hp,max:hp,st:100,state:'ready',t:0,dur:1,adir:'U',re
 const alive=()=>p.state!=='dead',upAll=()=>[...coop.ents.values()].filter(f=>f.state!=='dead'),upFoes=()=>upAll().filter(f=>!f.ally),mine=()=>upFoes().filter(f=>f.owner===Net.me);
 const mates=()=>[...Net.peers].filter(([id,s])=>id!==Net.me&&s.g).map(([id,s])=>({id,name:s.name,char:s.char,...s.g.me}));
 const at=(o,u=1.15)=>V3.project(o.x,u,o.y)||{x:-99,y:-99},near_=(o,u)=>({x:o.x+(p.x-o.x)*.14,u,y:o.y+(p.y-o.y)*.14});
-const DF=n=>coop.md===4?towerDF(n||coop.wave):DIFF[coop.df]||DIFF[1],hash=t=>[...t].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0;
+const DF=n=>coop.md===4?towerDF(n||coop.wave):coop.md===5?STK.df():DIFF[coop.df]||DIFF[1],hash=t=>[...t].reduce((a,c)=>a*31+c.charCodeAt(0)|0,7)>>>0;
 const icon=(o,k,l=1.4)=>{o.ic=k;o.icT=l};            // 頭上的情緒圖示
 
 function mkFoe(kind,id,x,y){const boss=kind==='B'||kind==='G',fl=coop.md===4?floorOf(id):0,U=fl?towerUp(fl):null,B=fl&&boss&&TBOSS[fl]||null,K=B&&B.K||ESC[kind],F=FOE[K],hp=F.hp*(boss?1.9+.75*coop.n:1)*(U?U.hp*(B&&B.hp||1):1),f=fighter(hp),arm={};
   for(const k in ARMOR)arm[k]=ARMOR[k]*F.ak*(boss?1.5:1)*(U?U.arm*(B&&B.arm||1):1);
   Object.assign(f,{id,K,boss,kd:kind,an:F.an||0,hg:F.hg||(boss?2.85:2.25),hh:F.hh||1,vs:'',tt:rnd(0,.6),nm:B?B.nm:kind==='B'?'擂台霸主':F.nm,chg:B&&B.chg||0,sum:B&&B.sum||'',w:B&&B.w?B.w:F.an?'fang':(h=>K==='k'?'sns':boss?'axe':K==='h'?'bow':K==='d'?'trd':K==='n'?['kus','dul','ton'][h%3]:K==='s'?['kat','kat','spr','odc','nag','dul'][h%6]:['axe','axe','ham','scy'][h&3])(hash(id)>>3),va:boss?0:1+hash(id)%3,role:'wait',slot:1.2,sd:pick([-1,1]),ph:0,mad:0,rr:0,ic:'',icT:0,hv:0,sw:F.sw||.8,sp:F.sp,m:(m=>({...m,dmg:m.dmg*.88,feint:Math.min(.75,m.feint*DF(fl).feint),perf:m.perf*DF(fl).parry,combo:Math.min(.7,m.combo*DF(fl).link),cool:m.cool.map(v=>v*DF(fl).cool)}))({...(kind==='B'?{...F.m,wind:.9,cool:[.6,1.4],def:.55,poise:40}:F.m),...(B&&B.m)}),x,y,f:ang({x,y},{x:0,y:0}),tx:x,ty:y,tf:0,guard:'U',cool:rnd(1.2,2.4),think:0,chain:0,seenDir:null,arm,mem:{},fr:0,known:null,owner:Net.me,ep:1,seen:clock,flank:0,orb:pick([-1,1])});const Q={spr:[1.06,.95,0,.55],dul:[.84,.72,.25,0],ham:[1.12,1.18,-.05,.05],odc:[1.2,1.25,-.1,.5],nag:[1.05,1,.05,.4],scy:[1.15,1.12,0,.4],trd:[1,1,0,.45],kus:[.92,.95,.1,.1],ton:[.88,.85,.2,-.1]}[f.w];if(Q){f.m={...f.m,wind:f.m.wind*Q[0],dmg:f.m.dmg*Q[1],combo:f.m.combo+Q[2]};f.rr=Q[3]}if(f.an)f.rr=REAR[K];if(U)f.m={...f.m,dmg:f.m.dmg*U.dm*(B&&B.dm||1),wind:f.m.wind*U.wind};if(coop.pvp)f.br=1;return f}
 function startCoop(prac){const seats=lobby.seats(),n=Math.max(1,seats.length),i=seats.indexOf(Net.me),pv=!prac&&lobby.host().mode===1,r0=pv?5.4*GS:2.2,a=(i<0?rnd(.5,n):i)*6.283/(pv?n:Math.max(3,n));   // 剛進房、還沒排到座位時先隨便站，才不會疊在一起
-  coop={df:clamp(([...Net.peers.values()].find(s=>s.host)||{}).df??1,0,DIFF.length-1),prac:prac?{i:0,n:0,x:0,y:0}:null,hb:0,hd:0,hpf:0,proj:[],fields:[],hype:0,mark:null,dirT:0,hurtA:[],ents:new Map(),gone:new Set(),mp:new Map(),items:[],iid:0,pvp:lobby.host().mode===1,ff:lobby.host().ff,wins:{},champ:'',feed:[],n,md:!prac&&[2,3,4].includes(lobby.host().mode)?lobby.host().mode:0,br:!prac&&(lobby.host().mode===1||lobby.host().mode===2),wave:0,ph:'rest',t:n>1?4:3,lock:null,cy:a+Math.PI,cp:.0,cd:3.3,out:0,rev:0,kills:0,inv:0,id:0,over:'',threat:null,ganged:0,rx:160,ry:78};
+  coop={df:clamp(([...Net.peers.values()].find(s=>s.host)||{}).df??1,0,DIFF.length-1),prac:prac?{i:0,n:0,x:0,y:0}:null,hb:0,hd:0,hpf:0,proj:[],fields:[],hype:0,mark:null,dirT:0,hurtA:[],ents:new Map(),gone:new Set(),mp:new Map(),items:[],iid:0,pvp:lobby.host().mode===1,ff:lobby.host().ff,wins:{},champ:'',feed:[],n,md:!prac&&(Net.on?[2,3,4]:[2,3,4,5]).includes(lobby.host().mode)?lobby.host().mode:0,br:!prac&&(lobby.host().mode===1||lobby.host().mode===2),wave:0,ph:'rest',t:n>1?4:3,lock:null,cy:a+Math.PI,cp:.0,cd:3.3,out:0,rev:0,kills:0,inv:0,id:0,over:'',threat:null,ganged:0,rx:160,ry:78};
   if(coop.md===4)coop.wave=(lobby.host().tf||1)-1;
   p=fighter(100);p.st=PST;wield(CW[Net.state.char]);wear(Net.state.char);Object.assign(p,{x:r0*Math.cos(a),y:r0*Math.sin(a),f:a+Math.PI,dir:'U',lastQ:-9,rip:0,po:0,brk:0,sp:1,fr:0,noP:0,perfect:false,cd:{},rage:0,bs:0,hitS:new Set(),em:0,skid:'',am:{},hc:0,bk:''});clock=0;endT=0;stat={gear:0,perfect:0,hits:0,taken:0,back:0,multi:0,dmg:0,kills:0,rev:0};
   slow=stop_=shake=0;msgs=[];ban=null;wheel=null;paused=false;V3.clear();Object.assign(inp,{w:0,a:0,s:0,d:0,q:0,held:null,atk:null,atkT:-9,r:0,sh:0});if(coop.prac)WID.forEach((w,i)=>{const a=i*6.283/WID.length;addItem('w',w,6.9*GS*Math.cos(a),6.9*GS*Math.sin(a))});else scatter(coop.pvp?Math.max(3,n):n>3?3:2);scene='fight';if(!coop.prac&&Net.state.host)coop.map=coop.md===4?towerMap(coop.wave+1):MAP.next(coop,lobby.host().map|0,1);bgk=coop.map||'s';coop.items.forEach(MAP.free);render();lock();sendCoop()}
@@ -7030,7 +7033,7 @@ function coopEvent(id,q){if(!coop)return;const f=coop.ents.get(q.id);
 function give(f,to){if(to===Net.me||!Net.peers.has(to))return;f.vs='';f.ep++;f.owner=to;f.tx=f.x;f.ty=f.y;f.tf=f.f;f.seen=clock;Net.send({k:'own',id:f.id,to,e:packE(f)})}
 
 /* ---------- 流程（房主決定） ---------- */
-function spawn(){const c=coop,ids=[Net.me,...mates().filter(m=>m.st!=='dead').map(m=>m.id)],list=c.md===4?towerList(c.wave,clamp(ids.length,1,MAXP)):WAVES[c.md][clamp(ids.length,1,MAXP)][c.wave-1],a0=rnd(0,6.28),fk=k=>FOE[ESC[k]].an?'a':k==='B'?'v':FMAP[k]||k,G=c.br?[...new Set([...list].map(fk))]:null,gn={};
+function spawn(){if(coop.md===5)return STK.spawn();const c=coop,ids=[Net.me,...mates().filter(m=>m.st!=='dead').map(m=>m.id)],list=c.md===4?towerList(c.wave,clamp(ids.length,1,MAXP)):WAVES[c.md][clamp(ids.length,1,MAXP)][c.wave-1],a0=rnd(0,6.28),fk=k=>FOE[ESC[k]].an?'a':k==='B'?'v':FMAP[k]||k,G=c.br?[...new Set([...list].map(fk))]:null,gn={};
   // 分批進場：先來一半（至少每人一個），其餘排隊，隔幾秒補一批；霸主先到，大混戰每個陣營都先來一點
   let L=[...list];const N0=Math.max(ids.length,Math.ceil(L.length*(c.md===4?.6:.5)));
   if(G){const by=G.map(g=>L.filter(k=>fk(k)===g));L=[];for(let i=0;by.some(q=>q[i]);i++)for(const q of by)if(q[i])L.push(q[i])}else L.sort((a,b)=>/[BG]/.test(b)-/[BG]/.test(a));
@@ -7042,10 +7045,12 @@ function reinforce(){const c=coop,up=[...(alive()?[p]:[]),...mates().filter(m=>m
 function phase(ph){const c=coop;c.ph=ph;
   if(ph==='fight'&&!c.prac){if(Net.state.host){c.map=c.md===4?towerMap(c.wave):MAP.next(c,lobby.host().map|0,c.wave)}bgk=c.map||'s';if(Net.state.host)c.items.forEach(MAP.free)}
   if(ph==='fight'&&c.md===4){towerIntro();c.hype=1;sfx.drum(1);sfx.drum(1,.35);sfx.crowd()}
-  if(ph==='fight'&&!c.pvp&&c.md!==4){const W_=WAVES[c.md][1][c.wave-1]||'',G=W_.includes('G');banner(c.md===2&&G?'雙霸主登場':G?'獸王 裂山巨熊':W_.includes('B')?'霸主登場':'第 '+c.wave+' 波',WTIP[c.md][c.wave-1]||'','#ff7a4a');if(G)sfx.bear();else if(/[wt]/.test(W_))sfx.howl();c.hype=1;sfx.drum(1);sfx.drum(1,.35);sfx.crowd()}
+  if(ph==='fight'&&c.md===5){STK.intro();c.hype=1;sfx.drum(1);sfx.drum(1,.35);sfx.crowd()}
+  if(ph==='fight'&&!c.pvp&&c.md<4){const W_=WAVES[c.md][1][c.wave-1]||'',G=W_.includes('G');banner(c.md===2&&G?'雙霸主登場':G?'獸王 裂山巨熊':W_.includes('B')?'霸主登場':'第 '+c.wave+' 波',WTIP[c.md][c.wave-1]||'','#ff7a4a');if(G)sfx.bear();else if(/[wt]/.test(W_))sfx.howl();c.hype=1;sfx.drum(1);sfx.drum(1,.35);sfx.crowd()}
   if(c.pvp)return phasePvp(ph);
   if(ph==='rest'&&c.wave&&c.md===4){towerRest();c.hype=1;sfx.perfect();sfx.crowd()}
-  if(ph==='rest'&&c.wave&&c.md!==4){if(!alive())revive(50);else p.hp=Math.min(p.max,p.hp+55);for(const k in p.inj)p.inj[k]*=.5;banner('守住了','體力與傷勢恢復，下一波快來了','#8fdc78');c.hype=1;sfx.perfect();sfx.crowd()}
+  if(ph==='rest'&&c.wave&&c.md===5)STK.rest();
+  if(ph==='rest'&&c.wave&&c.md<4){if(!alive())revive(50);else p.hp=Math.min(p.max,p.hp+55);for(const k in p.inj)p.inj[k]*=.5;banner('守住了','體力與傷勢恢復，下一波快來了','#8fdc78');c.hype=1;sfx.perfect();sfx.crowd()}
   if(ph==='win'||ph==='lose'){c.over=ph;if(ph==='win'&&c.md===4)towerRecord(TTOP);slow=0;endT=.001;sfx.drum(1);inp.held=null;if(ph==='win'){c.hype=1.5;sfx.crowd(.4);if(alive())emote(1)}else {let hw=0;for(const f of mine()){set(f,'emote',99);f.em=pick([1,4]);if(!f.an)icon(f,'laugh');else if(!hw++)sfx.howl()}}}}
 function hostTick(dt){const c=coop;c.t-=dt;if(c.prac)return pracTick();if(c.pvp)return pvpTick(dt);
   if(c.ph==='rest'&&c.t<=0){c.wave++;for(const[i,f]of c.ents)if(!f.ally||f.state==='dead')c.ents.delete(i);spawn();c.t=0;phase('fight')}
@@ -7348,7 +7353,7 @@ function pracTick(){const c=coop,P=c.prac;c.ph='fight';c.wave=1;if(!P.f||!c.ents
   const k=PRAC[P.i][2],was=P.lp;P.lp=p.state;P.w=(P.w||0)+Math.hypot(p.vx,p.vy)*.0085;let ok=0;
   if(k==='move')ok=P.w>4;else if(k==='lock')ok=!!c.lock;else if(k==='hit')P.n=stat.hits-P.s.hits;else if(k==='block')P.n=P.b;else if(k==='perfect')P.n=stat.perfect-P.s.perfect;else if(k==='exec')P.n=(stat.exec||0)-(P.s.exec||0);else if(k==='back')P.n=stat.back-P.s.back;else if(k==='dodge')ok=p.state==='dodge'&&was!=='dodge';else if(k==='roll'){if(P.rl){P.n++}P.rl=0}else if(k==='skill'){ok=P.k;P.k=0}else if(k==='pick'){ok=P.g;P.g=0}else if(k==='emote')ok=p.state==='emote';
   if(ok)P.n=1;if(PRAC[P.i][1]&&P.n>=PRAC[P.i][1]){P.i++;P.n=0;P.b=0;P.s={...stat};sfx.ok();if(P.i===PRAC.length-1){SET.trained=1;save();banner('練習完成','可以去闖關了','#8fdc78')}}}
-function solo_(ch){Net.close();Net.me='solo';Net.state={name:SET.name||'你',char:ch,host:true,ready:true,phase:'play',seats:['solo'],df:SET.df,map:SET.map,mode:[0,3,2,4][SET.crs]||0,tf:towerStart(),ff:0,t:0};Net.push();SET.char=ch;save()}
+function solo_(ch){Net.close();Net.me='solo';Net.state={name:SET.name||'你',char:ch,host:true,ready:true,phase:'play',seats:['solo'],df:SET.df,map:SET.map,mode:[0,3,2,4,5][SET.crs]||0,tf:towerStart(),ff:0,t:0};Net.push();SET.char=ch;save()}
 /* ---------- 混戰（PVPVE）：先贏兩回合 ---------- */
 const nameOf=id=>id===Net.me?(Net.state.name||'你'):Net.peers.get(id)?.name||'對手';
 function onKill(who,by,w,x,y){const c=coop;if(!c||!c.pvp)return;c.feed.push({t:by&&by!==who?nameOf(by)+' 擊倒了 '+nameOf(who):nameOf(who)+' 倒下了',l:5});c.hype=1;sfx.crowd(.3);if(by===Net.me&&who!==Net.me)stat.kills++;if(Net.state.host&&WPN[w])addItem('w',w,x,y)}
@@ -7523,8 +7528,8 @@ const okItem=a=>Array.isArray(a)&&a.length>=5&&(a[1]==='w'?WPN[a[2]]:a[1]==='a'?
 const ICAP={w:3,a:1,h:2};
 function addItem(k,v,x,y,life=30){const c=coop;if(!Net.state.host)return;if(!c.prac){const S=c.items.filter(q=>q.k===k);if(S.length>=ICAP[k]+(k==='a'?0:Math.max(0,c.n-3)))c.items.splice(c.items.indexOf(S[0]),1)}const R=Math.hypot(x,y),m=R>7.6*GS?7.6*GS/R:1;c.items.push({id:'i'+(++c.iid),l:c.prac?1e9:life,k,v,x:x*m,y:y*m})}
 const spot=(r0=2.5,r1=7*GS)=>{const a=rnd(0,6.283),r=rnd(r0,r1);return[r*Math.cos(a),r*Math.sin(a)]};
-function scatter(n){const pool=[...WID].sort(()=>Math.random()-.5);for(let i=0;i<n;i++)addItem('w',pool[i%pool.length],...spot(),60);if(n>1||yes(.5))addItem('a',pick(['s','k','v','l','d']),...spot(),60);addItem('h',0,...spot(),60)}
-function loot(f){if(!Net.state.host||coop.prac)return;const q=Math.random();if(f.an){if(q<.12||f.boss)addItem('h',0,f.x,f.y);return}if(coop.br&&q>.5)return;if((q<.07||f.boss)&&WPN[f.w])addItem('w',f.w,f.x,f.y);else if(q<.12&&SUIT[f.K])addItem('a',f.K,f.x,f.y);else if(q<.2)addItem('h',0,f.x,f.y)}
+function scatter(n){if(coop.md===5)return;const pool=[...WID].sort(()=>Math.random()-.5);for(let i=0;i<n;i++)addItem('w',pool[i%pool.length],...spot(),60);if(n>1||yes(.5))addItem('a',pick(['s','k','v','l','d']),...spot(),60);addItem('h',0,...spot(),60)}
+function loot(f){if(!Net.state.host||coop.prac||coop.md===5)return;const q=Math.random();if(f.an){if(q<.12||f.boss)addItem('h',0,f.x,f.y);return}if(coop.br&&q>.5)return;if((q<.07||f.boss)&&WPN[f.w])addItem('w',f.w,f.x,f.y);else if(q<.12&&SUIT[f.K])addItem('a',f.K,f.x,f.y);else if(q<.2)addItem('h',0,f.x,f.y)}
 /* 走過去：飯糰自動吃，裝備按 G 換 */
 function stepItems(dt){const c=coop;if(Net.state.host){for(const i of c.items){i.l-=dt;i.ex=i.l<5?1:0}c.items=c.items.filter(i=>i.l>0)}c.pw=Math.max(0,(c.pw||0)-dt);c.nearI=null;if(!alive()||c.over)return;let b=1.35;
   for(const i of c.items){const D=dist(i,p);if(i.k==='h'){if(D<.75&&p.hp<p.max-4&&!c.pw)grab(i);continue}if(i.k==='w'&&i.v===p.w)continue;if(i.k==='a'&&i.v===p.ak&&p.ap>p.apm*.9)continue;if(D<b){b=D;c.nearI=i}}}
@@ -7948,7 +7953,7 @@ function hud(){const c=coop,L=L_(),left=upFoes().length,more=Net.state.host?(c.q
   if(c.prac)text('練習場',W-10,8,GOLD,1,2);else if(c.pvp){text(c.wave?'混戰 第 '+c.wave+' 回合':'混戰',W-10,8,GOLD,1,2);text(c.ph==='rest'?Math.max(1,Math.ceil(c.t))+' 秒後開始':zoneR()<ZR-.05?'火圈縮小中':'火圈 '+Math.max(0,Math.ceil(45+c.t))+' 秒後縮小',W-10,24,zoneR()<ZR-.05?'#ff9a5a':PAPER,1,2);for(let j=0;j<(c.wins[Net.me]||0);j++)star(214+j*14,H-88,7,5,GOLD,-.3,.45);
     c.feed=c.feed.filter(q=>(q.l-=1/60)>0).slice(-4);c.feed.forEach((q,i)=>text(q.t,W-10,44+i*15,'#ff9a7a',1,2))}else if(c.md===4){const d0=towerTier(c.wave)*10;for(let i=0;i<10;i++){const X=W-14-(9-i)*11,n=d0+i+1,col=n===c.wave?RED:n<c.wave?GOLD:i===9?PURP:'#4a4260';poly([[X,8],[X+5,14],[X,20],[X-5,14]],INK);poly([[X,10],[X+3,14],[X,18],[X-3,14]],col)}
     text(c.wave?'爬塔 '+c.wave+' / '+TTOP+' 層':'爬塔',W-8,24,GOLD,1,2);text(c.ph==='rest'?'下一層 '+Math.max(1,Math.ceil(c.t))+' 秒':left+more?'剩 '+(left+more)+' 個':'',W-8,39,PAPER,1,2)}else{const NW=NWV();for(let i=0;i<NW;i++){const X=W-14-(NW-1-i)*15,on=i<c.wave,cur=i===c.wave-1;poly([[X,8],[X+6,14],[X,20],[X-6,14]],INK);poly([[X,10],[X+4,14],[X,18],[X-4,14]],cur?RED:on?GOLD:'#4a4260')}
-    text(c.ph==='rest'&&c.wave<NW?'下一波 '+Math.max(1,Math.ceil(c.t))+' 秒':c.br?'':left+more?'剩 '+(left+more)+' 個':'',W-8,24,PAPER,1,2)}
+    text(c.ph==='rest'&&c.wave<NW?(c.md===5?'下一場 ':'下一波 ')+Math.max(1,Math.ceil(c.t))+' 秒':c.br||c.md===5?'':left+more?'剩 '+(left+more)+' 個':'',W-8,24,PAPER,1,2)}
   if(c.br&&!c.prac&&c.ph==='fight'){let y=c.pvp?106:24;for(const k in FAC){const n=upFoes().filter(f=>fac(f)===k).length;if(n){text(FAC[k][0]+' '+n,W-10,y,FAC[k][1],1,2);y+=15}}}
   // 左下：自己
   const y=H-42;panel(6,y,196,36);doll(13,y+5,p,null,'');hbar(38,y+7,156,10,p.hp/p.max,p.vis/p.max,p.hp<30?'#e2603a':'#46a864',p.hp<30?'#ffb09a':'#9df0a8');text(Math.ceil(Math.max(0,p.hp)),190,y+5,PAPER,1,2);if(p.ap>0){rect(38,y+3,156*(p.ap/75),3,'#8ab8ff');rect(38,y+3,156*(p.ap/75),1,'#d0e4ff')}hbar(38,y+22,154,5,p.st/PST,0,p.st<20?'#e2603a':'#d09a30','#ffe27a',maxSt(p)/PST);
@@ -7966,7 +7971,7 @@ function hud(){const c=coop,L=L_(),left=upFoes().length,more=Net.state.host?(c.q
     else if(!c.prac&&clock<26&&!wheel)text('按住 T 做動作',W/2,H-82,STEEL,1,1)}
   if(!alive()&&!c.over){text('你倒下了',W/2,H*.3,RED,3,1);if(mates().some(m=>m.st!=='dead'))text(c.pvp?'等這回合結束，下一回合再來':'撐住，等隊友過來按 R 救你',W/2,H*.3+44,PAPER,1,1)}
   if(c.prac&&fight){const P=c.prac,S=PRAC[P.i],w=tw(S[0])+(S[1]>1?46:24);panel(W/2-w/2,48,w,20);rect(W/2-w/2,50,3,16,GOLD);text(S[0],W/2-w/2+12,52,PAPER);if(S[1]>1)text(P.n+'/'+S[1],W/2+w/2-8,52,JADE,1,2);for(let i=0;i<PRAC.length-1;i++)rect(W/2-32+i*8,72,6,2,i<P.i?JADE:i===P.i?GOLD:'#4a4260')}
-  if(!c.wave&&!c.prac&&fight){const t=c.pvp?'玩家混戰：先贏兩回合，敵人也會互打':c.md===4?'爬塔：五十層，每十層有一個 BOSS':c.md===2?'大混戰：不同顏色的陣營會互相攻擊，活到最後':wp.nm+'：'+wp.tip,w=tw(t)+28;panel(W/2-w/2,H*.3,w,22);text(t,W/2,H*.3+5,GOLD,1,1)}
+  if(!c.wave&&!c.prac&&fight){const t=c.pvp?'玩家混戰：先贏兩回合，敵人也會互打':c.md===4?'爬塔：五十層，每十層有一個 BOSS':c.md===5?'連戰奪刃：贏了拿走對手的武器，對手會越來越聰明':c.md===2?'大混戰：不同顏色的陣營會互相攻擊，活到最後':wp.nm+'：'+wp.tip,w=tw(t)+28;panel(W/2-w/2,H*.3,w,22);text(t,W/2,H*.3+5,GOLD,1,1)}
   if(ban){const t=ban.l,a=Math.min(1,t*6,(1.9-t)*3),bw=Math.min(W,Math.max(tw(ban.t,2),tw(ban.s))+90)*Math.min(1,t*5),yb=46;g.globalAlpha=.8*a;poly([[W/2-bw/2,yb+4],[W/2+bw/2,yb-4],[W/2+bw/2,yb+46],[W/2-bw/2,yb+54]],INK);g.globalAlpha=a;poly([[W/2-bw/2,yb+4],[W/2+bw/2,yb-4],[W/2+bw/2,yb-2],[W/2-bw/2,yb+7]],ban.c);poly([[W/2-bw/2,yb+51],[W/2+bw/2,yb+43],[W/2+bw/2,yb+46],[W/2-bw/2,yb+54]],ban.c);text(ban.t,W/2,yb+(ban.s?4:12),ban.c,2,1);if(ban.s)text(ban.s,W/2,yb+31,PAPER,1,1);g.globalAlpha=1}
   if(wheel)drawWheel()}
 /* 看不到的敵人出手：圍著畫面中心指方向；受傷也標方向 */
@@ -7999,7 +8004,7 @@ function draw(dt){g.imageSmoothingEnabled=false;g.clearRect(0,0,W,H);
 const CHARS=CKEY,MAXP=5;   // 一個房間最多幾個人
 const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newCode=()=>Array.from({length:4},()=>pick([...ABC])).join('');
 const clean=t=>[...String(t??'').replace(/[\p{C}]/gu,'')].slice(0,8).join('').trim();
-function okState(s,id){const raw=s&&s.g;s=s&&typeof s==='object'?s:{};return{name:clean(s.name)||'無名',char:CHARS.includes(s.char)?s.char:'s',ready:!!s.ready,host:!!s.host,df:clamp(+s.df|0,0,4),mode:clamp(+s.mode|0,0,4),tf:TSTART.includes(+s.tf)?+s.tf:1,map:clamp(+s.map|0,0,6),ff:s.ff?1:0,em:Array.isArray(s.em)?[clamp(+s.em[0]|0,0,7),+s.em[1]||0]:null,t:+s.t||0,
+function okState(s,id){const raw=s&&s.g;s=s&&typeof s==='object'?s:{};return{name:clean(s.name)||'無名',char:CHARS.includes(s.char)?s.char:'s',ready:!!s.ready,host:!!s.host,df:clamp(+s.df|0,0,4),mode:clamp(+s.mode|0,0,5),tf:TSTART.includes(+s.tf)?+s.tf:1,map:clamp(+s.map|0,0,6),ff:s.ff?1:0,em:Array.isArray(s.em)?[clamp(+s.em[0]|0,0,7),+s.em[1]||0]:null,t:+s.t||0,
   seats:Array.isArray(s.seats)?s.seats.filter(x=>typeof x==='string').slice(0,MAXP):null,phase:s.phase==='play'?'play':'lobby',g:id===Net.me?null:readCoop(id,raw,s)}}
 const Net={on:false,me:'',code:'',peers:new Map(),state:{},tr:null,gen:0,
   async open(host,code,st){this.close();const gen=++this.gen;this.state={...st,host,t:Date.now()};
@@ -9323,8 +9328,96 @@ function tryHud(){if(!trying()||BOX.pn||sub_||wheel||paused||endT||!alive()||lob
   text('滾輪前後選',X+2,y+M*15+7,STEEL);const t=tryTip(s,L[i]),tW=tw(t)+20;panel(W/2-tW/2,H-104,tW,19,.88);text(t,W/2,H-102,PAPER,1,1)}
 {const h0=hud;hud=function(){h0();tryHud()}}
 
+/* ================= 連戰奪刃：一對一，贏了拿走對手的武器，對手一場比一場聰明 =================
+   單人玩法 coop.md===5。放在 tryout.js 之後、ui.js 之前，由 core.js、hud.js、ui.js 呼叫 STK。
+   聰明只靠 AI：血量、傷害的倍率十二場都一樣，不會隨場次增加。變聰明分兩層：
+   1. 基本功：DIFF 的參數從選的難度起，一路爬到最高一級。
+   2. 研究你：記下你這一輪的習慣，越後面的對手知道越多項，並換成對應的打法。 */
+const STK=(()=>{
+/* 一對一沒有別人幫忙，所以對手比圍毆時耐打（VIG）、下手重一點（DMX）。十二場都是同一個倍率，不是難度 */
+const N=12,VIG=1.8,DMX=1.25,on=()=>!!coop&&coop.md===5;
+/* 每個職業用哪一套基本 AI；第五場起，部分對手改拿這些少見的武器 */
+const BASE={s:'s',k:'k',v:'v',n:'n',m:'s',d:'d',h:'h',l:'d',p:'d',o:'s',z:'n',u:'v'},ODD=['spr','dul','ham','fst','scy','nag','odc','kus'];
+/* 對手拿各種武器的手感：[起手, 傷害, 連段, 多出的距離] */
+const FEEL={spr:[1.06,.95,0,.55],dul:[.84,.72,.25,0],ham:[1.12,1.18,-.05,.05],odc:[1.2,1.25,-.1,.5],nag:[1.05,1,.05,.4],scy:[1.15,1.12,0,.4],trd:[1,1,0,.45],kus:[.92,.95,.1,.1],ton:[.88,.85,.2,-.1],
+  fst:[.8,.68,.3,-.2],dor:[1.02,.92,0,.35],sab:[.9,.88,.15,.05],mac:[.95,.92,.05,0],gdo:[1.18,1.2,-.05,.45]};
+/* 習慣：名稱、他怎麼對付你、判斷方式（回傳 0 以上的強度，1 以上算明顯） */
+const HAB={
+  dir:{n:()=>'老是砍'+DN[Y_.top],d:'會先防那個方向',v:()=>Y_.att<6?0:Y_.share/.36},
+  blk:{n:()=>'愛按住格擋',d:'會用推撞破防',v:()=>Y_.blk/Y_.t/.26},
+  rol:{n:()=>'愛閃愛翻滾',d:'會等你落地才出刀',v:()=>Y_.rol/Y_.t/.13},
+  par:{n:()=>'愛抓彈刀',d:'會多用騙招',v:()=>Y_.par/Y_.t/.05},
+  fei:{n:()=>'愛用騙招',d:'不容易上當',v:()=>Y_.att<6?0:Y_.fei/Y_.att/.25},
+  rus:{n:()=>'一直搶攻',d:'會退半步，等你揮空',v:()=>Y_.att/Y_.t/.5},
+  ski:{n:()=>'愛放招式',d:'會盯著你的起手',v:()=>Y_.ski/Y_.t/.07}};
+const fresh=()=>({t:1,att:0,dirs:{},top:'U',share:0,blk:0,rol:0,par:0,fei:0,ski:0});
+let Y_=fresh(),S={};
+/* 一輪的資料：foes 對手順序、got 奪來的武器、use 各武器出手次數、kn 目前對手知道的習慣、next 下一個對手 */
+function begin(){const me=Net.state.char;Y_=fresh();S={got:[p.w],use:{},kn:[],next:null,pend:'',st:'',pf:0,foes:CKEY.filter(k=>k!==me).sort(()=>Math.random()-.5),d:null,dn:-1,skip:0,by:''};
+  // 弓手不排在前兩場，先讓玩家熟悉近身
+  const i=S.foes.indexOf('h');if(i>=0&&i<2)[S.foes[i],S.foes[4]]=[S.foes[4],S.foes[i]];plan(1)}
+/* 排好下一個對手：職業、武器、他研究出來的習慣（第二場起一項、第五場起兩項、第九場起三項） */
+function plan(n){const me=Net.state.char,last=n>=N,k=last?me:S.foes[(n-1)%S.foes.length];let w=CLS[k].w;
+  if(last){w=Object.keys(S.use).sort((a,b)=>S.use[b]-S.use[a])[0]||S.got[0];if(!FEEL[w]&&!['kat','sns','axe','bow'].includes(w))w='kat'}
+  else if(k!=='k'&&k!=='h'&&(S.got.includes(w)||n>4&&yes(.5))||w==='xbw'||w==='knf'){const L=ODD.filter(x=>!S.got.includes(x));if(L.length)w=pick(L)}
+  const m=n<2?0:n<5?1:n<9?2:3;S.kn=Object.keys(HAB).map(id=>[id,HAB[id].v()]).filter(q=>q[1]>=1).sort((a,b)=>b[1]-a[1]).slice(0,m).map(q=>({id:q[0],n:HAB[q[0]].n(),d:HAB[q[0]].d}));
+  S.next={n,k,w,nm:last?'你的影子':CLS[k].nm,top:Y_.top};S.dn=-1}
+const kn=id=>S.kn.some(q=>q.id===id);
+/* 這一場的 AI 參數：兩級難度之間取中間值，再加上針對習慣的部分 */
+function df(){const n=Math.max(1,coop.wave);if(S.d&&S.dn===n)return S.d;const top=DIFF.length-1,L=Math.min(top,coop.df+(top-coop.df)*(n-1)/(N-1)),i=Math.min(top-1,L|0),t=L-i,a=DIFF[i],b=DIFF[i+1],o={nm:'連戰'};
+  for(const k in a)if(typeof a[k]==='number')o[k]=a[k]+(b[k]-a[k])*t;
+  const up=(k,v)=>{o[k]=Math.max(o[k],v)};
+  if(kn('dir'))up('learn',.75);if(kn('blk')){up('learn',.75);up('aim',.6)}if(kn('rol')){up('hold',.85);up('learn',.7)}if(kn('par')){up('feint',1.6);up('learn',.6)}
+  if(kn('fei'))up('read',.8);if(kn('rus')){up('bait',.55);up('punish',.85);up('evade',.4)}if(kn('ski')){up('see',.95);up('read',.75)}
+  S.d=o;S.dn=n;return o}
+/* 對手進場：站在玩家對面 */
+function spawn(){const c=coop,q=S.next&&S.next.n===c.wave?S.next:(plan(c.wave),S.next),B=q.w==='bow'?'h':q.k==='k'&&q.w!=='sns'||BASE[q.k]==='h'?'d':BASE[q.k],a=Math.hypot(p.x,p.y)>1?Math.atan2(-p.y,-p.x):p.f,F=FOE[B],D=df(),s=Math.min(1,(c.wave-1)/(N-1));c.que=[];
+  const f=mkFoe(B,'e'+(++c.id)+'w'+c.wave,6.2*GS*Math.cos(a),6.2*GS*Math.sin(a)),W=FEEL[q.w]||[1,1,0,0],m=F.m;f.f=ang(f,p);
+  // 名字、外觀、武器換成這一場的；數值用原本的公式重算
+  Object.assign(f,{w:q.w,w0:q.w,look:q.k,nm:q.nm,rr:W[3],m:{...m,wind:m.wind*W[0],dmg:m.dmg*DMX*W[1],feint:Math.min(.75,Math.max(m.feint,.12)*D.feint),combo:clamp(m.combo*D.link+W[2],0,.7),cool:m.cool.map(v=>v*D.cool),
+    // 防守的本事也跟著場次長：看得更快、擋得更準、更會彈刀
+    react:m.react*(1-.55*s),def:m.def+(.94-m.def)*s,perf:Math.min(.5,Math.max(m.perf,.04+(kn('rus')?.04:0))*D.parry)}});
+  if(kn('dir'))f.mem={[q.top]:4};f.hp=f.max=f.vis=F.hp*VIG;c.ents.set(f.id,f);S.foe=f.id}
+function intro(){const q=S.next,k=S.kn[0];banner(q.n>=N?'最後一場　你的影子':'第 '+q.n+' 場　'+q.nm,q.n>=N?'他用你的武器，也懂你的打法':k?'他知道你'+k.n:WPN[q.w].nm+'：'+WPN[q.w].tip,'#ff7a4a');if(q.n>=N){const f=coop.ents.get(S.foe);if(f)V3.smoke(f.x,f.y,1.2)}}
+/* 打倒對手：他的武器歸你 */
+function down(f){if(f.id!==S.foe||S.last===f.id)return;S.last=f.id;S.won=coop.wave;if(coop.wave>(SET.stk|0)){SET.stk=coop.wave;save()}
+  if(coop.wave<N&&WPN[f.w0]){if(!S.got.includes(f.w0))S.got.push(f.w0);S.pend=f.w0;S.pt=clock+.7}}
+function rest(){const c=coop;p.hp=Math.min(p.max,p.hp+45);for(const k in p.inj)p.inj[k]*=.5;p.bl=null;
+  wear(Net.state.char,Math.min(1,(p.ak===Net.state.char&&p.apm?Math.max(0,p.ap)/p.apm:0)+.5));
+  // 舊習慣慢慢淡掉，中途改打法是有用的
+  plan(c.wave+1);for(const k of['t','att','blk','rol','par','fei','ski'])Y_[k]*=.6;Y_.t=Math.max(1,Y_.t);for(const k in Y_.dirs)Y_.dirs[k]*=.6;
+  c.t=11;S.skip=0;c.hype=1;sfx.perfect();sfx.crowd()}
+const resting=()=>on()&&coop.ph==='rest'&&coop.wave>0&&!coop.over&&alive();
+function take_(w){if(!resting()||S.pend||w===p.w||!['ready','block','emote','recover'].includes(p.state))return;p.shot=0;inp.held=null;wield(w);sfx.pick('w')}
+/* 場間換武器：滾輪或數字鍵；Enter 直接開打 */
+function wheel_(d){if(!resting()||!S.got.length)return false;const n=S.got.length,i=S.got.indexOf(p.w);take_(S.got[((i<0?0:i)+d+n)%n]);return true}
+function key(c){if(!resting())return false;if(c==='Enter'){if(coop.t>1.2&&!S.pend)coop.t=1.2;return true}const m=/^Digit([1-9])$/.exec(c);if(!m)return false;if(S.got[m[1]-1])take_(S.got[m[1]-1]);return true}
+/* 記下玩家的習慣 */
+function watch(dt){if(coop.ph==='fight'&&alive()&&!coop.over){Y_.t+=dt;if(p.state==='block')Y_.blk+=dt;if(p.state!==S.st){if(p.state==='roll'||p.state==='dodge')Y_.rol++;if(p.state==='cast')Y_.ski++}
+    if(stat.perfect>S.pf)Y_.par+=stat.perfect-S.pf;S.pf=stat.perfect;
+    // 已經被看穿的習慣，讓對手一開場就照著打，不用重新觀察
+    if(kn('blk'))coop.hb=Math.max(coop.hb,.5);if(kn('rol'))coop.hd=Math.max(coop.hd,.55);if(kn('par'))coop.hpf=Math.max(coop.hpf,.55)}
+  S.st=p.state;if(S.pend&&clock>S.pt&&alive()&&['ready','block','recover','emote'].includes(p.state)){const w=S.pend;S.pend='';p.shot=0;inp.held=null;wield(w);sfx.pick('w');V3.shock(p.x,p.y,1.6,'#ffd75a');banner('奪下'+wp.nm,wp.tip,GOLD_);sendCoop()}}
+{const s0=startCoop;startCoop=function(prac){s0(prac);if(on())begin()}}
+{const s0=stepCoop;stepCoop=function(dt){const c=coop;s0(dt);if(coop===c&&on())watch(dt)}}
+{const s0=swing;swing=function(n2){if(on()&&!n2){Y_.att++;if(p.feinted)Y_.fei++;S.use[p.w]=(S.use[p.w]||0)+1;Y_.dirs[p.adir]=(Y_.dirs[p.adir]||0)+1;let s=0;for(const k in Y_.dirs){s+=Y_.dirs[k];if(Y_.dirs[k]>(Y_.dirs[Y_.top]||0))Y_.top=k}Y_.share=(Y_.dirs[Y_.top]||0)/s}return s0(n2)}}
+{const d0=foeDown;foeDown=function(f){d0(f);if(on()&&!f.ally)down(f)}}
+{const d0=downMe;downMe=function(){if(on()){const f=coop.ents.get(S.foe);S.by=f?f.nm:''}d0()}}
+/* 外觀用十二職業的模型 */
+{const r0=V3.render;V3.render=function(L,cm,dt){if(on())for(const a of L){const f=a.foe&&coop.ents.get(a.id);if(f&&f.look){a.K=f.look;a.suit=f.look}}return r0(L,cm,dt)}}
+/* 場間面板：下一個對手、他知道你什麼、奪來的武器 */
+function panel_(){if(!on()||scene!=='fight'||paused||endT||wheel||!resting())return;const q=S.next,T=['下一場 '+q.n+' / '+N+'　'+q.nm+'・'+WPN[q.w].nm],w0=S.kn.map(k=>'他知道你'+k.n+'，'+k.d),w=Math.min(W-16,Math.max(tw(T[0]),...w0.map(t=>tw(t)),150)+28),h=24+(w0.length||1)*16,x=W/2-w/2|0,y=ban?104:46;
+  panel(x,y,w,h,.82);text(T[0],W/2,y+4,GOLD,1,1);if(w0.length)w0.forEach((t,i)=>text(t,W/2,y+21+i*16,'#8cc0ec',1,1));else text('他還摸不清你的習慣',W/2,y+21,STEEL,1,1);
+  // 奪來的武器：一列放不下就換行
+  const G=S.got.map((id,i)=>[id,(i<9?i+1+' ':'')+WPN[id].nm]),R=[[]];let l=0;for(const g_ of G){const k=tw(g_[1])+14;if(l+k>Math.min(W-24,440)){R.push([]);l=0}R[R.length-1].push([...g_,k]);l+=k}
+  let Y=H-112-R.length*18;text('滾輪或數字鍵選武器，Enter 直接開打',W/2,Y-17,STEEL,1,1);for(const r of R){let X=W/2-r.reduce((s,q)=>s+q[2],0)/2|0;for(const[id,t,k]of r){const o=id===p.w&&!S.pend;panel(X,Y,k-3,16,.85);if(o)rect(X+1,Y+1,k-5,14,GOLD);text(t,X+5,Y,o?INK:PAPER,1,0,o?'':undefined);X+=k}Y+=18}}
+{const h0=hud;hud=function(){h0();panel_()}}
+/* 結算文字 */
+const title=()=>coop.over==='win'?'百兵之主':'倒在第 '+coop.wave+' 場',note=()=>(coop.over==='win'?'連影子都贏不了你':(S.by?'敗給'+S.by+'。':'')+'連勝 '+(S.won|0)+' 場，奪下 '+(S.got.length-1)+' 把武器')+'　最佳 '+(SET.stk|0)+' 場';
+return{N,df,spawn,intro,rest,wheel:wheel_,key,title,note,plan,get S(){return S},get H(){return Y_}}})();
+
 /* ================= 選單介面（網頁元素） ================= */
-const MODES=[0,3,2,1,4],SAY=['來戰！','等我一下','手下留情','再來一場'];
+const MODES=[0,3,2,1,4,5],SAY=['來戰！','等我一下','手下留情','再來一場'];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function setKit(k,v){const K=Net.state.char||SET.char,L={...(SET.lo||{})};L[K]={...kit(K),[k]:v};SET.lo=L;save();sfx.ui()}
 let netMsg='',busy=false,back='title',toastT=0;
@@ -9334,7 +9427,7 @@ const seg=(a,L,v,dis)=>`<div class="seg">`+L.map((t,i)=>`<button data-a="${a}:${
 const floorSeg=(v,lk)=>`<div class="seg">`+TSTART.map(n=>`<button data-a="tfl:${n}" aria-pressed="${n===v}"${lk||n>(SET.tower|0)+1?' disabled':''}>${n}</button>`).join('')+'</div>';
 const MAPN=['輪流',...MAP.ALL.map(k=>MAP.NM[k])];
 /* 玩法：名稱與一句說明，順序跟 MODES 一樣 */
-const MNM=['闖關','猛獸場','大混戰','玩家混戰','爬塔'],MTIP=['人和野獸輪番上場，共七波','全是野獸，最後是獸王巨熊','各陣營互相攻擊，坐收漁利','玩家互打，先贏兩回合獲勝','五十層，每十層一個 BOSS'];
+const MNM=['闖關','猛獸場','大混戰','玩家混戰','爬塔','連戰奪刃'],MTIP=['人和野獸輪番上場，共七波','全是野獸，最後是獸王巨熊','各陣營互相攻擊，坐收漁利','玩家互打，先贏兩回合獲勝','五十層，每十層一個 BOSS','一對一，贏了就拿走對手的武器'];
 const hasPn=()=>boxed()&&!!BOX.pn,key=k=>`<kbd>${k}</kbd>`;
 /* 可以點的小方塊；data-t 是滑過去時在面板底下顯示的一句說明 */
 const chip=(a,t,on,tip,dis)=>`<button data-a="${a}" aria-pressed="${!!on}" data-t="${esc(tip||'')}"${dis?' disabled':''}>${t}</button>`;
@@ -9356,7 +9449,7 @@ for(const t of['mouseover','focusin'])ui.addEventListener(t,e=>{const q=ui.query
 /* 右側面板：規則 */
 function pnRule(){const h=lobby.host(),lk=!Net.state.host||!!lobby.goT,on=Net.on;
   return`<aside class="pn" aria-label="規則"><header><h2>規則</h2><button class="btn x" data-a="pn" aria-label="關閉">Esc</button></header>${lk&&on?'<p class="pas">由房主決定</p>':''}
-  <div class="modes">${MODES.map((m,i)=>m===1&&!on?'':`<button data-a="mode:${i}" aria-pressed="${h.mode===m}"${lk?' disabled':''}><b>${MNM[i]}</b>${h.mode===m?`<small>${MTIP[i]}</small>`:''}</button>`).join('')}</div>
+  <div class="modes">${MODES.map((m,i)=>m===1&&!on||m===5&&on?'':`<button data-a="mode:${i}" aria-pressed="${h.mode===m}"${lk?' disabled':''}><b>${MNM[i]}</b>${h.mode===m?`<small>${MTIP[i]}</small>`:''}</button>`).join('')}</div>
   ${h.mode===4?`<div class="ln"><span>起點</span>${floorSeg(h.tf||1,lk)}</div><p class="tip">${SET.tower?'最高第 '+SET.tower+' 層。':''}打倒 BOSS 會解鎖新起點</p>`:`<div class="ln"><span>難度</span><div class="chips">${DIFF.map((d,i)=>chip('rdf:'+i,d.nm,h.df===i,d.tip,lk)).join('')}</div></div>
   <div class="ln"><span>地圖</span><div class="chips">${MAPN.map((t,i)=>chip('rmap:'+i,t,(h.map|0)===i,'',lk)).join('')}</div></div>
   ${on&&h.mode!==1?`<div class="ln"><span>誤傷</span><div class="chips">${chip('ff:0','關',!h.ff,'砍不到隊友',lk)}${chip('ff:1','開',h.ff,'砍到隊友會受傷',lk)}</div></div>`:''}<p class="tip" role="status">${esc(BOX.tip||DIFF[h.df].tip)}</p>`}</aside>`}
@@ -9374,7 +9467,7 @@ const PAGES={
   pause:()=>`<div class="sheet slim"><h2>${Net.on?'選單':'暫停'}</h2>${nav([['resume','繼續'],['set','設定'],['help','操作說明'],['quit',Net.on?'離開房間':'離開']])}</div>`,
   menu:()=>`<div class="sheet slim"><h2>選單</h2>${nav([['back','繼續'],['set','設定'],['help','操作說明'],['quit',Net.on?'離開房間':'回主選單']])}</div>`,
   end:()=>{const pv=coop.pvp,w=pv||coop.over==='win',me=Net.peers.get(Net.me),P=[{n:(me?me.name:'你'),s:[stat.kills,Math.round(stat.dmg),stat.perfect,stat.rev]},...mates().map(m=>({n:m.name,s:m.s}))],best=i=>P.length>1?P.reduce((a,b)=>b.s[i]>a.s[i]?b:a):null,T=pv?[['首席打手',1]]:[['救命恩人',3],['格擋大師',2],['首席打手',1]],tt=new Map();for(const[t,i]of T){const b=best(i);if(b&&b.s[i])tt.set(b,t)}
-    return`<div class="res${P.length>3?' many':''}"><h2 style="font-size:calc(var(--p)*${pv?24:36});color:${w?'var(--gold)':'#ff7a5a'}">${pv?esc(nameOf(coop.champ))+' 稱霸擂台':w?(coop.md===4?'登上塔頂':'擂台是你們的'):'倒在第 '+coop.wave+(coop.md===4?' 層':' 波')}</h2><p>${pv?'打了 '+coop.wave+' 個回合':w?(coop.md===4?'五十層全部打通':DIFF[coop.df].nm+'難度，全部打完'):P.length>1?'記得互相救援，別被包圍':'被包圍時先跑開，再一個一個打'}</p><table><tr><th>名字</th><th>擊倒</th><th>傷害</th><th>彈刀</th>${P.length>1&&!pv?'<th>救援</th>':''}</tr>${P.map(q=>`<tr><td>${esc(q.n)}${tt.get(q)?`<small>${tt.get(q)}</small>`:''}</td>${q.s.slice(0,P.length>1&&!pv?4:3).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table><div class="row">${Net.on?'<button class="btn main" data-a="lobby">回到大廳</button>':'<button class="btn main" data-a="again">再打一次</button><button class="btn" data-a="lobby">回沙盒</button>'}</div></div>`.replace('擂台是你們的',P.length>1?'擂台是你們的':'擂台是你的')},
+    return`<div class="res${P.length>3?' many':''}"><h2 style="font-size:calc(var(--p)*${pv?24:36});color:${w?'var(--gold)':'#ff7a5a'}">${coop.md===5?STK.title():pv?esc(nameOf(coop.champ))+' 稱霸擂台':w?(coop.md===4?'登上塔頂':'擂台是你們的'):'倒在第 '+coop.wave+(coop.md===4?' 層':' 波')}</h2><p>${coop.md===5?esc(STK.note()):pv?'打了 '+coop.wave+' 個回合':w?(coop.md===4?'五十層全部打通':DIFF[coop.df].nm+'難度，全部打完'):P.length>1?'記得互相救援，別被包圍':'被包圍時先跑開，再一個一個打'}</p><table><tr><th>名字</th><th>擊倒</th><th>傷害</th><th>彈刀</th>${P.length>1&&!pv?'<th>救援</th>':''}</tr>${P.map(q=>`<tr><td>${esc(q.n)}${tt.get(q)?`<small>${tt.get(q)}</small>`:''}</td>${q.s.slice(0,P.length>1&&!pv?4:3).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table><div class="row">${Net.on?'<button class="btn main" data-a="lobby">回到大廳</button>':'<button class="btn main" data-a="again">再打一次</button><button class="btn" data-a="lobby">回沙盒</button>'}</div></div>`.replace('擂台是你們的',P.length>1?'擂台是你們的':'擂台是你的')},
   tkit:()=>pnKit(),
   /* 開打前的沙盒：四個角落各一件事，其他收進面板 */
   box:()=>{const S=lobby.seats(),me=Net.state,h=lobby.host(),on=Net.on,mi=MODES.indexOf(h.mode),need=lobby.why();
@@ -9421,7 +9514,7 @@ function act(a){audio();const[k,v]=a.split(':');
     ch(){trying()?boxChar(v):(SET.char=v,save());BOX.tip=''},limb(){SET.limb=+v;save()},auto(){SET.auto=+v;ql=0;V3.shadow(1024);save();fit()},go(){startSolo(SET.char)},again(){const c=SET.char;endCoop();startSolo(c)},
     pix(){SET.pix=+v;save();fit()},inv(){SET.inv=+v;save()},lk(){SET.lk=+v;LK.id=null;save()},blood(){SET.blood=+v;save()},
     host(){enter(true)},join(){enter(false)},copy(){(navigator.clipboard?navigator.clipboard.writeText(Net.code):Promise.reject()).then(()=>tell('房號已複製'),()=>tell('請直接把房號唸給朋友'))},
-    leave(){Net.close();lobby.goT=0;scene='net';netMsg=''},rdf(){BOX.tip='';rule({df:+v})},mode(){const m=MODES[+v];BOX.tip='';if(!Net.on)SET.crs=Math.max(0,[0,3,2,4].indexOf(m));if(Net.on)rule({mode:m});else{save();Net.set({mode:m});sfx.ui()}},tfl(){SET.tfl=+v;rule({tf:+v})},rmap(){rule({map:+v})},ff(){rule({ff:+v})},sw(){swap(+v)},em(){emote(+v)},
+    leave(){Net.close();lobby.goT=0;scene='net';netMsg=''},rdf(){BOX.tip='';rule({df:+v})},mode(){const m=MODES[+v];BOX.tip='';if(!Net.on)SET.crs=Math.max(0,[0,3,2,4,5].indexOf(m));if(Net.on)rule({mode:m});else{save();Net.set({mode:m});sfx.ui()}},tfl(){SET.tfl=+v;rule({tf:+v})},rmap(){rule({map:+v})},ff(){rule({ff:+v})},sw(){swap(+v)},em(){emote(+v)},
     say(){if(!SAY[+v])return;Net.send({k:'say',n:+v});lobby.bub.set(Net.me,{t:SAY[+v],l:2.5});sfx.ui()},ready(){if(!lobby.goT){Net.set({ready:!Net.state.ready});sfx.drum(.7)}},start(){if(Net.state.host&&lobby.can()&&!lobby.goT){Net.set({phase:'play',ready:true});lobby.go()}},
     resume(){paused=false;if(coop&&coop.prac&&!coop.box)coop.ctl=1;lock()},quit(){paused=false;sub_='';lobby.goT=0;const on=Net.on;endCoop();Net.close();scene=on?'net':'title';netMsg=''},lobby(){toLobby()}};
   if(F[k]){F[k]();render()}}
@@ -9439,7 +9532,7 @@ addEventListener('mousemove',e=>{if(!playing())return;const x=clamp(e.movementX,
   if(freeLook()){const s=SET.sens/100;coop.cy=wrap(coop.cy+x*.0032*s);coop.cp=clamp(coop.cp+y*.0022*s*(SET.inv?-1:1),-.35,.75)}});
 cv.addEventListener('mousedown',e=>{audio();if(!playing())return;e.preventDefault();cv.focus();if(coop.prac&&!coop.ctl){BOX.ct=clock;boxCtl(1);return}if(document.pointerLockElement!==cv)lock();if(wheel||endT||!alive())return;if(e.button===0)atkBtn('swing');if(e.button===2)atkBtn('thrust')});
 addEventListener('mouseup',e=>{if(e.button===0||e.button===2)inp.held=null});
-addEventListener('wheel',e=>{if(playing()&&!tryWheel(e.deltaY>0?1:-1)&&clock-(coop.lockT||0)>.2)pickLock(e.deltaY>0?1:-1)},{passive:true});
+addEventListener('wheel',e=>{if(playing()&&!STK.wheel(e.deltaY>0?1:-1)&&!tryWheel(e.deltaY>0?1:-1)&&clock-(coop.lockT||0)>.2)pickLock(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('contextmenu',e=>e.preventDefault());
 const KEY={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ShiftLeft:'sh',ShiftRight:'sh',KeyR:'r',ArrowUp:'w',ArrowLeft:'a',ArrowDown:'s',ArrowRight:'d'};
 addEventListener('keydown',e=>{const c=e.code,inText=e.target.tagName==='INPUT'&&e.target.type==='text';
@@ -9452,7 +9545,7 @@ addEventListener('keydown',e=>{const c=e.code,inText=e.target.tagName==='INPUT'&
     if((c==='Escape'||c==='KeyP')&&(BOX.pn||boxed())){if(BOX.pn==='kit'){TRY.was=0;act('pn')}else BOX.pn?act('pn'):coop.ctl?boxCtl(0):act('menu');return}
     if(BOX.pn&&/^Arrow/.test(c)){e.preventDefault();const B=[...ui.querySelectorAll('.pn button:not(:disabled)')],i=B.indexOf(b),d=c==='ArrowDown'||c==='ArrowRight'?1:-1;if(B.length)B[i<0?0:(i+d+B.length)%B.length].focus();return}
     if(on&&(c==='Space'||c==='Enter'))return}
-  if(playing()){if(['Space','ArrowUp','ArrowDown','Tab'].includes(c))e.preventDefault();if(e.repeat)return;if(KEY[c])inp[KEY[c]]=1;
+  if(playing()){if(['Space','ArrowUp','ArrowDown','Tab'].includes(c))e.preventDefault();if(e.repeat)return;if(STK.key(c))return;if(KEY[c])inp[KEY[c]]=1;
     if(!endT&&alive()){if(c==='KeyQ'){inp.q=1;blockBtn()}if(c==='Space')dodgeBtn();if(c==='KeyF')atkBtn('thrust');if(c==='KeyE')skillBtn(0);if(c==='KeyC')skillBtn(1);if(c==='KeyV')skillBtn(2);if(c==='KeyG')grab();if(c==='KeyX')ENV.use();if(c==='Tab')toggleLock();if(c==='KeyT')wheel={x:0,y:0,i:-1};if(c==='KeyY'&&coop.box)wheel={x:0,y:0,i:-1,say:1};if(/^Digit[1-8]$/.test(c))emote(+c[5]-1)}
     if(c==='Escape'||c==='KeyP')pause();return}
   if(c==='Escape'){if(sub_)act('back');else if(paused)act('resume');else if(scene==='net')act('title');return}
@@ -9486,7 +9579,7 @@ function fit(){const r=devicePixelRatio||1,w=innerWidth*r,h=innerHeight*r,S=Math
 addEventListener('resize',fit);
 let last=0,manual=false;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!manual){clock_t+=dt;quality(dt);frame(dt)}}
-window.duel={TRY,trySet,tryStep,tryPanel,BRK,LK,softT,freeLook,pickSoft,BOX,startBox,soloBox,boxChar,boxWpn,boxSpar,boxCtl,get pn(){return BOX.pn},ENV,killFoe,VER,MAP,towerList,towerDF,TBOSS,get bgk(){return bgk},set bgk(v){bgk=v},BST:1,get net(){return Net},get coop(){return coop},get scene(){return scene},SET,startCoop,startSolo,startPrac,lobby,stepCoop,tth,off,dist,ang,wrap,upFoes,mine,V3,act,emote,render,fit,get s(){return{p,clock,stat,inp,paused}},frame(d){clock_t+=d;frame(d)},draw3(d){clock_t+=d;draw(d)},manual(v){manual=v},aim(x,y){mv=[x,y]},atkBtn,blockBtn,dodgeBtn,ghost,onCut,DIFF,mkFoe,pickLock,toggleLock,skillBtn,grab,CLS,shoot,WPN,SK,wield,wear,hitP,take,poise,breakE,clash,get kit(){return kit},ULTS,ARTS,skOf,to(s){scene=s;render()}};
+window.duel={STK,TRY,trySet,tryStep,tryPanel,BRK,LK,softT,freeLook,pickSoft,BOX,startBox,soloBox,boxChar,boxWpn,boxSpar,boxCtl,get pn(){return BOX.pn},ENV,killFoe,VER,MAP,towerList,towerDF,TBOSS,get bgk(){return bgk},set bgk(v){bgk=v},BST:1,get net(){return Net},get coop(){return coop},get scene(){return scene},SET,startCoop,startSolo,startPrac,lobby,stepCoop,tth,off,dist,ang,wrap,upFoes,mine,V3,act,emote,render,fit,get s(){return{p,clock,stat,inp,paused}},frame(d){clock_t+=d;frame(d)},draw3(d){clock_t+=d;draw(d)},manual(v){manual=v},aim(x,y){mv=[x,y]},atkBtn,blockBtn,dodgeBtn,ghost,onCut,DIFF,mkFoe,pickLock,toggleLock,skillBtn,grab,CLS,shoot,WPN,SK,wield,wear,hitP,take,poise,breakE,clash,get kit(){return kit},ULTS,ARTS,skOf,to(s){scene=s;render()}};
 const ff=new FontFace('Cubic','url('+FONT+')');
 Promise.all([ff.load().then(f=>document.fonts.add(f)).catch(()=>{}),...Object.keys(IMGS).map(k=>new Promise(r=>{IM[k].onload=IM[k].onerror=r;IM[k].src=IMGS[k]}))]).then(()=>{V3.init();fit();render();requestAnimationFrame(loop)});
 }

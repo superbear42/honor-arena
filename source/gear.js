@@ -59,8 +59,8 @@ const okItem=a=>Array.isArray(a)&&a.length>=5&&(a[1]==='w'?WPN[a[2]]:a[1]==='a'?
 const ICAP={w:3,a:1,h:2};
 function addItem(k,v,x,y,life=30){const c=coop;if(!Net.state.host)return;if(!c.prac){const S=c.items.filter(q=>q.k===k);if(S.length>=ICAP[k]+(k==='a'?0:Math.max(0,c.n-3)))c.items.splice(c.items.indexOf(S[0]),1)}const R=Math.hypot(x,y),m=R>7.6*GS?7.6*GS/R:1;c.items.push({id:'i'+(++c.iid),l:c.prac?1e9:life,k,v,x:x*m,y:y*m})}
 const spot=(r0=2.5,r1=7*GS)=>{const a=rnd(0,6.283),r=rnd(r0,r1);return[r*Math.cos(a),r*Math.sin(a)]};
-function scatter(n){const pool=[...WID].sort(()=>Math.random()-.5);for(let i=0;i<n;i++)addItem('w',pool[i%pool.length],...spot(),60);if(n>1||yes(.5))addItem('a',pick(['s','k','v','l','d']),...spot(),60);addItem('h',0,...spot(),60)}
-function loot(f){if(!Net.state.host||coop.prac)return;const q=Math.random();if(f.an){if(q<.12||f.boss)addItem('h',0,f.x,f.y);return}if(coop.br&&q>.5)return;if((q<.07||f.boss)&&WPN[f.w])addItem('w',f.w,f.x,f.y);else if(q<.12&&SUIT[f.K])addItem('a',f.K,f.x,f.y);else if(q<.2)addItem('h',0,f.x,f.y)}
+function scatter(n){if(coop.md===5)return;const pool=[...WID].sort(()=>Math.random()-.5);for(let i=0;i<n;i++)addItem('w',pool[i%pool.length],...spot(),60);if(n>1||yes(.5))addItem('a',pick(['s','k','v','l','d']),...spot(),60);addItem('h',0,...spot(),60)}
+function loot(f){if(!Net.state.host||coop.prac||coop.md===5)return;const q=Math.random();if(f.an){if(q<.12||f.boss)addItem('h',0,f.x,f.y);return}if(coop.br&&q>.5)return;if((q<.07||f.boss)&&WPN[f.w])addItem('w',f.w,f.x,f.y);else if(q<.12&&SUIT[f.K])addItem('a',f.K,f.x,f.y);else if(q<.2)addItem('h',0,f.x,f.y)}
 /* 走過去：飯糰自動吃，裝備按 G 換 */
 function stepItems(dt){const c=coop;if(Net.state.host){for(const i of c.items){i.l-=dt;i.ex=i.l<5?1:0}c.items=c.items.filter(i=>i.l>0)}c.pw=Math.max(0,(c.pw||0)-dt);c.nearI=null;if(!alive()||c.over)return;let b=1.35;
   for(const i of c.items){const D=dist(i,p);if(i.k==='h'){if(D<.75&&p.hp<p.max-4&&!c.pw)grab(i);continue}if(i.k==='w'&&i.v===p.w)continue;if(i.k==='a'&&i.v===p.ak&&p.ap>p.apm*.9)continue;if(D<b){b=D;c.nearI=i}}}
