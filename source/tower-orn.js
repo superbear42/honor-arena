@@ -30,7 +30,7 @@ const ORN={
   man:{n:'蠻牛帶',s:'w',g:'牛',c:'#d08a5a',d:'奔跑時會把敵人撞倒',w:'撞一次花 15 體力'},
   mac:{n:'馬刺',s:'w',g:'刺',c:'#e04a5a',d:'翻滾穿過敵人，讓他流血',w:'翻滾多耗 6 體力'}};
 const OID=Object.keys(ORN),LOCK={hun:4,ci:3,gou:4,shun:4,tong:3};
-const fresh=()=>({on:{n:'',h:'',w:''},st:0,z:-9,fire:0,pc:0,mg:0,ev:-9,dan:-9,dirs:[],sw:-1,tg:0,mn:0,ms:null,th:'',kick:null,hook:null});
+const fresh=()=>({on:{n:'',h:'',w:''},st:0,z:-9,fire:0,pc:0,mg:0,ev:-9,dan:-9,dirs:[],sw:-1,sn:0,tg:0,mn:0,ms:null,th:'',kick:null,hook:null});
 let A=fresh();
 const has=id=>on()&&A.on[ORN[id].s]===id,tier=()=>towerTier(Math.max(1,coop.wave));
 const calm=()=>['ready','block'].includes(p.state)&&!(inp.w||inp.a||inp.s||inp.d);
@@ -134,14 +134,14 @@ const blood=n=>{if(!on()||!has('ming')||!alive()||p.st>=n||p.hp<=p.max*.05)retur
 {const g0=gain;gain=function(v){return g0(v>0&&on()&&has('gui')?v*.7:v)}}
 {const e0=execDm;execDm=function(f,dm,so){const r=e0(f,dm,so);if(on()&&has('gui')){V3.shock(f.x,f.y,3.6,ORN.gui.c);const L=upFoes().filter(o=>o!==f&&!o.boss&&dist(o,f)<4.2);for(const o of L){ARMS.push(o,ang(p,o),.9);if(o.owner===Net.me){o.hv=0;set(o,'fear',1.5);icon_(o)}}if(L.length)say('嚇退了！',ORN.gui.c,0,30)}return r}}
 /* 砍中：獨膽珠掃到旁邊、變招環記方向。同一刀砍到好幾個人只算一次 */
-{const h0=hitFoe;hitFoe=function(f,dir,k=1){if(!on()||f.pl||p.shotHit||p.state!=='strike'||dir==='S')return h0(f,dir,k);const b=has('bian'),L=A.dirs,nw=A.sw!==p.cmT,cl=p.cl;let big=0;
+{const h0=hitFoe;hitFoe=function(f,dir,k=1){if(!on()||f.pl||p.shotHit||p.state!=='strike'||dir==='S')return h0(f,dir,k);const b=has('bian'),L=A.dirs,nw=A.sw!==A.sn,cl=p.cl;let big=0;
   if(b){if(nw)A.rep=L.at(-1)===dir;if(A.rep)k*=.5}
   const r=h0(f,dir,k);if(!r||p.cl===clock&&p.cl!==cl)return r;
-  if(nw){A.sw=p.cmT;if(b){if(L.includes(dir))L.length=0;L.push(dir);if(L.length>2){L.length=0;L.push(dir);big=1}}}
+  if(nw){A.sw=A.sn;if(b){if(L.includes(dir))L.length=0;L.push(dir);if(L.length>2){L.length=0;L.push(dir);big=1}}}
   if(big&&f.state!=='dead'){poise(f,f.boss?25:45);V3.shock(f.x,f.y,1.8,ORN.bian.c);sfx.brk();say('變招！',ORN.bian.c,0,30)}
   if(has('dan')&&clock-A.dan>.3&&near3()>2){A.dan=clock;ARMS.blast(p,3,7,12,0,ORN.dan.c,f)}return r}}
 {const e0=evaded;evaded=function(){e0();if(on())A.ev=clock}}
-{const a0=startAtk;startAtk=function(t){const s=p.state;a0(t);if(on()&&has('yanw')&&p.state==='wind'&&s!=='wind'&&!p.shot&&clock-A.ev<2){A.ev=-9;p.minW*=.5;V3.shock(p.x,p.y,1,ORN.yanw.c)}}}
+{const a0=startAtk;startAtk=function(t){const s=p.state;a0(t);A.sn++;if(on()&&has('yanw')&&p.state==='wind'&&s!=='wind'&&!p.shot&&clock-A.ev<2){A.ev=-9;p.minW*=.5;V3.shock(p.x,p.y,1,ORN.yanw.c)}}}
 {const h0=hitP;hitP=function(f){if(!on())return h0(f);if(has('yanw')&&p.state==='block')p.perfect=false;const n=stat.perfect;h0(f);
   if(stat.perfect>n&&has('shun')&&alive()&&f.state!=='dead'&&dist(f,p)<4){spend(p,10);const a=ang(p,f),o={x:f.x+1.3*Math.cos(a),y:f.y+1.3*Math.sin(a),K:'s'};MAP.solve(o);inField(o,FIELD-.2);V3.smoke(p.x,p.y,.4);p.x=o.x;p.y=o.y;p.vx=p.vy=0;p.f=ang(p,f);sfx.dodge()}}}
 {const r0=rollGo;rollGo=function(dx,dy){r0(dx,dy);if(!on()||p.state!=='roll')return;if(has('mac')){spend(p,6);A.ms=new Set()}
