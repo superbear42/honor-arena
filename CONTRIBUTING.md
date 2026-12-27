@@ -110,6 +110,7 @@ git push -u origin my-feature
 | 檔案 | 內容 |
 | --- | --- |
 | `main.html`、`build.py` | 頁面骨架、組合成單一檔案。新增檔案要在這兩個檔案都接上 |
+| `MAP.md`、`map.py`、`map-guide.md` | 程式地圖（建置時自動更新）、查詢工具、手寫的對照表 |
 | `core.js` | 戰鬥、人形敵人 AI、流程、難度 |
 | `duel.js` | 架勢、鬥志、絕技與招式 |
 | `beast.js` | 野獸 AI、陣營、選目標 |

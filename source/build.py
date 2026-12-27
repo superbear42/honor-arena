@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """python3 build.py：把 main.html＋ui.css＋view3/core/hud/net/ui＋three＋peerjs 組成單一檔案 index.html。背景圖在 bg/。"""
-import base64,json,os
+import base64,json,os,sys
 H=os.path.dirname(os.path.abspath(__file__))+'/';rd=lambda f:open(H+f,encoding='utf8').read()
 t=rd('main.html')
 # 字體：從完整的 Cubic 11 挑出遊戲用到的字，再加上原本就有的常用字
@@ -17,3 +17,5 @@ safe=lambda s:s.replace('</script','<\\/script')
 t=t.replace('/*ART*/','\n'.join(rd(f) for f in ['art-core.js', 'art-people.js', 'art-things.js', 'art-scene.js', 'scene-night.js', 'scene-pixel.js', 'detail.js', 'arm-look.js', 'arm-grade.js', 'foe-look.js', 'pixel.js']))
 for k,v in (('FONT','data:font/woff2;base64,'+base64.b64encode(open(H+'cubic.woff2','rb').read()).decode()),('IMGS',json.dumps(im)),('PEERJS',safe(rd('peerjs.min.js'))),('THREE',safe(rd('three.min.js')))):t=t.replace(f'/*{k}*/',v)
 open(H+'index.html','w',encoding='utf8').write(t);print('index.html',len(t.encode()))
+# 順便更新程式地圖 MAP.md（用法見 map.py）
+sys.path.insert(0,H);sys.dont_write_bytecode=True;import map as codemap;codemap.make()
