@@ -15,11 +15,11 @@ function boxMap(){const h=lobby.host(),k=h.mode===4?towerMap(h.tf||1):MAP.ALL[(h
   for(const f of coop.ents.values())if(f.dm){f.hx=f.hx0;f.hy=f.hy0;const q={x:f.hx,y:f.hy};MAP.free(q);f.hx=f.x=q.x;f.hy=f.y=q.y}}
 /* 換職業、換武器：馬上生效 */
 function boxFresh(){for(const k of['rage','ls','eye','holy','tm','hid','load','gd','qi','mom','bs','po','brk'])p[k]=0;p.hw=p.du=p.bl=null;p.am={};p.cd={};p.held=null;p.skid='';p.shot=0;p.ap=p.apm;if(['cast','skill','wind','strike'].includes(p.state))set(p,'ready',0);inp.held=inp.atk=null}
-function boxChar(k){if(!CLS[k])return;SET.char=k;save();Net.set({char:k});if(!boxed())return;BOX.w='';wield(CW[k]);wear(k);boxFresh();V3.smoke(p.x,p.y,.5);sfx.swing();sendCoop()}
-function boxWpn(w){if(!WPN[w]||!boxed())return;BOX.w=w===CW[Net.state.char]?'':w;wield(w);boxFresh();sfx.pick('w');sendCoop()}
+function boxChar(k){if(!CLS[k])return;SET.char=k;save();Net.set({char:k});if(!trying())return;BOX.w='';wield(CW[k]);wear(k);boxFresh();V3.smoke(p.x,p.y,.5);sfx.swing();sendCoop()}
+function boxWpn(w){if(!WPN[w]||!trying())return;BOX.w=w===CW[Net.state.char]?'':w;wield(w);boxFresh();sfx.pick('w');sendCoop()}
 function boxSpar(v){if(!boxed())return;v=clamp(v|0,0,2);if(Net.state.host){coop.spar=v;coop.sparT=.2;for(const f of coop.ents.values())if(f.bs_)f.sv=v;if(!v)for(const f of[...coop.ents.values()])if(f.bs_&&f.state!=='dead'){f.ep+=1;f.owner=Net.me;killFoe(f)}}else{coop.spar=v;Net.send({k:'bxs',v})}}
 /* 滑鼠：控制角色或點介面 */
-function boxCtl(v){if(!boxed())return;coop.ctl=v?1:0;if(v){BOX.pn='';lock()}else{for(const k of['w','a','s','d','q','r','sh'])inp[k]=0;inp.held=null;wheel=null;unlock()}render()}
+function boxCtl(v){if(!trying())return;coop.ctl=v?1:0;if(v){BOX.pn='';lock()}else{for(const k of['w','a','s','d','q','r','sh'])inp[k]=0;inp.held=null;wheel=null;unlock()}render()}
 
 {const l0=lock;lock=function(){if(boxing)return;l0()}}
 {const s0=startCoop;startCoop=function(prac){for(const s of Net.peers.values())s.g=null;s0(prac)}}

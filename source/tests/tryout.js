@@ -1,0 +1,15 @@
+/* 隨時換職業、武器、招式：node tests/tryout.js */
+const {GAME}=require('./_paths');const {chromium}=require('playwright');let bad=0;const ok=(n,v,x='')=>{console.log(v?'ok  ':'FAIL',n,x);if(!v)bad++};
+(async()=>{const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}),p=await b.newPage({viewport:{width:1280,height:640}}),er=[];p.on('pageerror',e=>er.push(e.stack.slice(0,400)));await p.goto(GAME);await p.waitForSelector('[data-a=solo]');await p.evaluate(()=>{duel.manual(true);const r=duel.V3.render;duel.V3.render=(...a)=>window.show?r(...a):true;window.run=t=>{for(let i=0;i<t*60;i++)duel.frame(1/60)}});
+const E=(f,a)=>p.evaluate(f,a),K=async k=>{await p.keyboard.press(k);await E(()=>run(.1))},st=()=>E(()=>({c:duel.SET.char,w:duel.s.p.w,ctl:duel.coop.ctl,pn:duel.pn,k:(duel.SET.lo||{})[duel.SET.char]||{}}));
+await E(()=>{duel.act('solo');run(.5)});await p.mouse.click(400,300);let a=await st(),q;
+await K('Digit1');q=await st();ok('按 1 換職業，武器跟著換',q.c!==a.c&&q.w!==a.w&&q.ctl===1);await p.mouse.wheel(0,-100);await E(()=>run(.1));q=await st();ok('滾輪往回選',q.c===a.c);
+await K('Digit2');q=await st();ok('按 2 換武器，職業不變',q.w!==a.w&&q.c===a.c);await K('Digit3');q=await st();ok('按 3 換 C 招式',!!q.k.c,q.k.c);await K('Digit4');q=await st();ok('按 4 換 V 絕技',!!q.k.v,q.k.v);
+await E(()=>run(3));const w0=(await st()).w;await p.mouse.wheel(0,100);ok('清單收起後滾輪不會誤換',(await st()).w===w0);
+await K('KeyB');q=await st();ok('B 打開面板',q.pn==='kit'&&!q.ctl);await p.keyboard.down('KeyW');const d=await E(()=>{const s=duel.s.p,x=s.x,y=s.y;run(.5);return Math.hypot(s.x-x,s.y-y)});await p.keyboard.up('KeyW');ok('面板打開時角色不會走動',d<.05,d);
+await K('Digit3');await p.click('[data-a="op:swee"]');ok('選招式會馬上示範',await E(()=>{run(.3);return duel.s.p.state==='skill'||duel.s.p.state==='cast'}));await E(()=>run(2));await K('KeyB');q=await st();ok('再按 B 回到操作',q.ctl===1&&!q.pn);
+for(const m of['solo','prac']){await E(m=>{duel.act('quit');duel.act(m);run(.3)},m);const n=await E(()=>{let n=0;duel.tryPanel(1);const L=s=>{duel.TRY.s=s;duel.render();return[...document.querySelectorAll('[data-o]')].map(b=>b.dataset.o)};for(const c of L(0)){duel.act('sl:0');duel.act('op:'+c);for(const w of L(1)){duel.act('sl:1');duel.act('op:'+w);if(duel.s.p.w!==w)throw Error('武器沒換 '+w);run(.05);n++}for(const s of[2,3])for(const k of L(s)){duel.act('sl:'+s);duel.act('op:'+k);run(.9);n++}}return n});ok((m==='solo'?'大廳':'練習場')+'裡每個職業配每把武器、每個招式',n>300,n)}
+await p.keyboard.press('Escape');await p.mouse.click(400,300);q=await st();ok('練習場點一下場地繼續',q.ctl===1&&!q.pn);
+await E(()=>{duel.act('quit');duel.act('solo');duel.act('ch:n');duel.boxWpn('ham');duel.act('sl:2');duel.trySet(2,'sand');duel.tryPanel(1);window.show=1;run(.1);window.show=0;duel.act('go');run(1)});q=await st();ok('開打後帶職業的武器和選好的招式',q.c==='n'&&q.w==='kus'&&q.k.c==='sand');
+await K('Digit2');await K('KeyB');const r=await st();ok('比賽中按 2 和 B 不會換裝',r.w==='kus'&&!(await E(()=>document.querySelector('.kit'))));
+ok('沒有錯誤',!er.length,er.slice(0,2));console.log(bad?'有 '+bad+' 項沒過':'全部通過');await b.close();process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',e.message);process.exit(1)})

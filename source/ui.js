@@ -13,16 +13,21 @@ const MNM=['闖關','猛獸場','大混戰','玩家混戰','爬塔'],MTIP=['人�
 const hasPn=()=>boxed()&&!!BOX.pn,key=k=>`<kbd>${k}</kbd>`;
 /* 可以點的小方塊；data-t 是滑過去時在面板底下顯示的一句說明 */
 const chip=(a,t,on,tip,dis)=>`<button data-a="${a}" aria-pressed="${!!on}" data-t="${esc(tip||'')}"${dis?' disabled':''}>${t}</button>`;
-/* 右側面板：配裝 */
-function pnKit(){const K=Net.state.char,C=CLS[K],q=kit(K),W=wp||WPN[C.w],i=WID.indexOf(p.w),own=p.w===C.w;
-  return`<aside class="pn" aria-label="配裝"><header><h2>${C.nm}</h2><button class="btn x" data-a="pn" aria-label="關閉">Esc</button></header><p class="pas">${C.pas}</p>
-  <div class="cls">${CKEY.map(k=>`<button data-a="ch:${k}" aria-pressed="${k===K}" aria-label="${CLS[k].nm}" data-t="${CLS[k].nm}，${WPN[CLS[k].w].nm}">${GLY[k]||CLS[k].nm[0]}</button>`).join('')}</div>
-  <div class="ln"><span>武器</span><div class="step"><button data-a="wp:-1" aria-label="上一把武器">◀</button><b data-t="${esc(W.tip)}">${W.nm}</b><button data-a="wp:1" aria-label="下一把武器">▶</button></div>${own?'':`<button class="lnk" data-a="wp:0">換回${WPN[C.w].nm}</button>`}</div>
-  <div class="ln">${key('E')}<span class="fix" data-t="${esc(SK[W.sk[0]].tip)}">${SK[W.sk[0]].nm}</span></div>
-  <div class="ln">${key('C')}<div class="chips">${chip('kc:',SK[W.sk[1]].nm,!q.c,'武器自帶的招式。'+SK[W.sk[1]].tip)}${ARTS.map(id=>chip('kc:'+id,SK[id].nm,q.c===id,SK[id].tip)).join('')}</div></div>
-  <div class="ln">${key('V')}<div class="chips">${ULTS[K].map(id=>chip('kv:'+id,SK[id].nm,q.v===id,SK[id].tip)).join('')}</div></div>
-  <div class="ln"><span>陪練</span><div class="chips">${SPARN.map((t,i)=>chip('spar:'+i,t,(coop.spar|0)===i,['只留木人','會擋，不會出手','照房間的難度跟你打'][i])).join('')}</div></div>
-  <p class="tip" role="status">${esc(BOX.tip||(own?W.tip:'只在這裡試用，開打時拿'+WPN[C.w].nm))}</p></aside>`}
+/* 右側面板：配裝。上面四格是現在的搭配，點一格就在下面列出可以換的東西 */
+const pips=(t,n)=>`<span class="pip">${t}<i>${[1,2,3,4,5].map(i=>`<b${i<=n?' class="on"':''}></b>`).join('')}</i></span>`;
+function tryInfo(s,id){const C=CLS[id],w=s===1?WPN[id]:null,k=s>1?trySk(s,id):'',R=w&&w.rng,five=v=>clamp(Math.round(v),1,5);
+  const m=s===0?`<span>${WPN[C.w].nm}</span>`:w?pips('傷害',five(R?R.dm/8:w.dmg*(w.dual?2:1)*3))+pips('速度',five(5.6-2.6*w.wind))+pips('距離',R?5:five(2.4+3.2*w.reach)):`<span>鬥志 ${s===3?3:1} 格</span><span>冷卻 ${Math.round(cdOf(k,s-1)*10)/10} 秒</span>${SK[k].ub?'<span class="ub">不能擋</span>':''}`;
+  return`<h3>${tryNm(s,id)}</h3><div class="meta">${m}</div><p>${esc(tryTip(s,id).replace('（不能擋）',''))}</p>`}
+function pnKit(){const s=TRY.s,cur=tryCur(s),own=p.w===CLS[Net.state.char].w;
+  return`<aside class="pn kit" aria-label="配裝"><header><h2>配裝</h2><button class="btn x" data-a="pn" aria-label="關閉配裝">關閉${key('B')}</button></header>
+  <div class="slots">${[0,1,2,3].map(i=>`<button data-a="sl:${i}" aria-pressed="${i===s}" aria-label="${TRYN[i]}：${tryNm(i,tryCur(i))}">${key(i+1)}<small>${['','','C','V'][i]}</small><b>${tryNm(i,tryCur(i))}</b></button>`).join('')}</div>
+  <div class="opts o${s}">${tryIds(s).map(id=>`<button data-a="op:${id}" data-o="${id}" aria-pressed="${id===cur}">${tryNm(s,id)}</button>`).join('')}</div>
+  <div class="info" role="status">${tryInfo(s,cur)}</div>
+  ${s===1&&!own?`<button class="lnk" data-a="wp:0">${boxed()?'只在這裡試用，開打時會換回':'換回'}${WPN[CLS[Net.state.char].w].nm}</button>`:''}
+  <div class="demo"><span>試招</span>${[0,1,2].map(i=>`<button class="btn" data-a="demo:${i}">${key('ECV'[i])}${SK[skOf(i)].nm}</button>`).join('')}</div>
+  ${boxed()?`<div class="ln"><span>陪練</span><div class="chips">${SPARN.map((t,i)=>`<button data-a="spar:${i}" aria-pressed="${(coop.spar|0)===i}">${t}</button>`).join('')}</div></div>`:''}</aside>`}
+/* 滑過選項先看說明，移開就回到現在選的 */
+for(const t of['mouseover','focusin'])ui.addEventListener(t,e=>{const q=ui.querySelector('.kit .info');if(!q||!trying())return;const b=e.target.closest('[data-o]');q.innerHTML=tryInfo(TRY.s,b?b.dataset.o:tryCur(TRY.s))});
 /* 右側面板：規則 */
 function pnRule(){const h=lobby.host(),lk=!Net.state.host||!!lobby.goT,on=Net.on;
   return`<aside class="pn" aria-label="規則"><header><h2>規則</h2><button class="btn x" data-a="pn" aria-label="關閉">Esc</button></header>${lk&&on?'<p class="pas">由房主決定</p>':''}
@@ -31,7 +36,7 @@ function pnRule(){const h=lobby.host(),lk=!Net.state.host||!!lobby.goT,on=Net.on
   <div class="ln"><span>地圖</span><div class="chips">${MAPN.map((t,i)=>chip('rmap:'+i,t,(h.map|0)===i,'',lk)).join('')}</div></div>
   ${on&&h.mode!==1?`<div class="ln"><span>誤傷</span><div class="chips">${chip('ff:0','關',!h.ff,'砍不到隊友',lk)}${chip('ff:1','開',h.ff,'砍到隊友會受傷',lk)}</div></div>`:''}<p class="tip" role="status">${esc(BOX.tip||DIFF[h.df].tip)}</p>`}</aside>`}
 const flag=(id,s)=>s?`<div class="flag on${s.ready||s.host?' rdy':''}${id===Net.me?' me':''}"><i>${GLY[s.char]||''}</i><span>${esc(s.name)}</span><em>${s.host?'房主':s.ready?'好了':'試招中'}</em></div>`:'<div class="flag"><i></i><span>空位</span><em>最多 '+MAXP+' 人</em></div>';
-const HELP=[['按鍵',()=>`<dl class="keys">${[['W A S D','走動'],['Shift','奔跑'],['左鍵','揮砍，或射箭'],['右鍵 / F','突刺，能穿騎士板甲'],['滑鼠','轉視角、選出刀方向'],['按住 Q','格擋；連按彈不開刀，還花體力'],['空白鍵','閃步，按兩下翻滾'],['挨打時空白鍵','掙脫，花體力推開旁邊的人，七秒一次'],['E / C','招式，花一格鬥志'],['V','絕技，花三格鬥志'],['X','丟旁邊的東西，沒東西就肩撞'],['G','換上地上的裝備'],['Tab','鎖定，滾輪換目標'],['按住 R','救起倒地的隊友'],['按住 T','做動作，或按 1 到 8'],['M','靜音']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`],
+const HELP=[['按鍵',()=>`<dl class="keys">${[['W A S D','走動'],['Shift','奔跑'],['左鍵','揮砍，或射箭'],['右鍵 / F','突刺，能穿騎士板甲'],['滑鼠','轉視角、選出刀方向'],['按住 Q','格擋；連按彈不開刀，還花體力'],['空白鍵','閃步，按兩下翻滾'],['挨打時空白鍵','掙脫，花體力推開旁邊的人，七秒一次'],['E / C','招式，花一格鬥志'],['V','絕技，花三格鬥志'],['X','丟旁邊的東西，沒東西就肩撞'],['G','換上地上的裝備'],['Tab','鎖定，滾輪換目標'],['按住 R','救起倒地的隊友'],['按住 T','做動作'],['1 2 3 4','練習場和大廳：換職業、武器、招式'],['B','練習場和大廳：打開配裝'],['M','靜音']].map(([a,b])=>`<dt>${a}</dt><dd>${b}</dd>`).join('')}</dl>`],
   ['攻防',()=>`<ul class="tips">${['盾牌亮起的瞬間按 Q 是彈刀。連彈幾次，對手就會破勢','架勢條滿了就破勢，這時砍中就是處決','按住左鍵舉刀，中途換方向可以騙招','推撞和過肩摔破格擋，格擋和彈刀剋揮砍','騙招剋彈刀，突刺打斷起手，翻滾躲推撞','<em>紫光的攻擊不能擋，要翻滾。</em>閃過後下一刀特別痛','放招有起手，會被打斷。按 Q 或空白鍵可以收招','連續砍中三下，第三下特別重。背後砍也更痛'].map(t=>`<li>${t}</li>`).join('')}</ul>`],
   ['場地',()=>`<ul class="tips">${['把人撞上柱子、圍欄、戰鼓或別人，都會受傷','砍火藥桶會把它打飛','油碰到火會燒起來，著火時翻滾可以滅火','飛來的箭可以擋，抓準時機還能打回去','打掉盔甲後再重擊同一個部位，會斷手斷腳'].map(t=>`<li>${t}</li>`).join('')}</ul>`]];
 let hp_=0;
@@ -45,6 +50,7 @@ const PAGES={
   menu:()=>`<div class="sheet slim"><h2>選單</h2>${nav([['back','繼續'],['set','設定'],['help','操作說明'],['quit',Net.on?'離開房間':'回主選單']])}</div>`,
   end:()=>{const pv=coop.pvp,w=pv||coop.over==='win',me=Net.peers.get(Net.me),P=[{n:(me?me.name:'你'),s:[stat.kills,Math.round(stat.dmg),stat.perfect,stat.rev]},...mates().map(m=>({n:m.name,s:m.s}))],best=i=>P.length>1?P.reduce((a,b)=>b.s[i]>a.s[i]?b:a):null,T=pv?[['首席打手',1]]:[['救命恩人',3],['格擋大師',2],['首席打手',1]],tt=new Map();for(const[t,i]of T){const b=best(i);if(b&&b.s[i])tt.set(b,t)}
     return`<div class="res${P.length>3?' many':''}"><h2 style="font-size:calc(var(--p)*${pv?24:36});color:${w?'var(--gold)':'#ff7a5a'}">${pv?esc(nameOf(coop.champ))+' 稱霸擂台':w?(coop.md===4?'登上塔頂':'擂台是你們的'):'倒在第 '+coop.wave+(coop.md===4?' 層':' 波')}</h2><p>${pv?'打了 '+coop.wave+' 個回合':w?(coop.md===4?'五十層全部打通':DIFF[coop.df].nm+'難度，全部打完'):P.length>1?'記得互相救援，別被包圍':'被包圍時先跑開，再一個一個打'}</p><table><tr><th>名字</th><th>擊倒</th><th>傷害</th><th>彈刀</th>${P.length>1&&!pv?'<th>救援</th>':''}</tr>${P.map(q=>`<tr><td>${esc(q.n)}${tt.get(q)?`<small>${tt.get(q)}</small>`:''}</td>${q.s.slice(0,P.length>1&&!pv?4:3).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table><div class="row">${Net.on?'<button class="btn main" data-a="lobby">回到大廳</button>':'<button class="btn main" data-a="again">再打一次</button><button class="btn" data-a="lobby">回沙盒</button>'}</div></div>`.replace('擂台是你們的',P.length>1?'擂台是你們的':'擂台是你的')},
+  tkit:()=>pnKit(),
   /* 開打前的沙盒：四個角落各一件事，其他收進面板 */
   box:()=>{const S=lobby.seats(),me=Net.state,h=lobby.host(),on=Net.on,mi=MODES.indexOf(h.mode),need=lobby.why();
     return`<div class="tl">${on?`<button class="code" data-a="copy" aria-label="複製房號 ${esc(Net.code)}">${esc(Net.code)}<small>複製</small></button>`:''}</div>
@@ -53,12 +59,12 @@ const PAGES={
     ${BOX.pn?(BOX.pn==='kit'?pnKit():pnRule()):`<div class="br"><button class="btn" data-a="pn:kit">配裝${key('B')}</button>${on?me.host?`<button class="btn main" data-a="start"${lobby.can()&&!lobby.goT?'':' disabled'}>${need||'開始'}${need?'':key('Enter')}</button>`:`<button class="btn${me.ready?'':' main'}" data-a="ready">${me.ready?'取消準備':'準備'}${key('Enter')}</button>`:`<button class="btn main" data-a="go">開始${key('Enter')}</button>`}</div>`}
     ${lobby.goT?`<div class="count">${Math.max(1,3-((performance.now()-lobby.goT)/1000|0))}</div>`:''}`}};
 let shown='',html_='';
-function page(){return sub_||(paused?'pause':scene==='fight'?boxed()?'box':'':scene)}
+function page(){return sub_||(paused?'pause':scene==='fight'?boxed()?'box':trying()&&BOX.pn==='kit'?'tkit':'':scene)}
 let sub_='';
 /* 畫面內容沒變就不重畫，避免打字或焦點被打斷 */
-function render(){const s=page();if(s!==shown){html_=null;sfx.ui&&shown&&s&&sfx.ui()}const h=s?PAGES[s]():'';if(h===html_&&ui.dataset.ctl===(boxed()&&coop.ctl?'1':'0'))return;const act_=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.a:'',vals=s===shown&&s==='net'?[$('#nick')?.value,$('#code')?.value]:null;html_=h;ui.dataset.s=s;ui.dataset.ctl=boxed()&&coop.ctl?1:0;cv.style.cursor=boxed()&&!coop.ctl?'pointer':'';ui.innerHTML=h;
+function render(){const s=page();if(s!==shown){html_=null;sfx.ui&&shown&&s&&sfx.ui()}const h=s?PAGES[s]():'';if(h===html_&&ui.dataset.ctl===(trying()&&coop.ctl?'1':'0'))return;const act_=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.a:'',vals=s===shown&&s==='net'?[$('#nick')?.value,$('#code')?.value]:null;html_=h;ui.dataset.s=s;ui.dataset.ctl=trying()&&coop.ctl?1:0;cv.style.cursor=trying()&&!coop.ctl?'pointer':'';ui.innerHTML=h;
   if(vals){if(vals[0]!==undefined)$('#nick').value=vals[0];if(vals[1])$('#code').value=vals[1]}
-  const keep=s===shown&&act_&&ui.querySelector(`[data-a="${act_}"]`);if(keep)keep.focus();else if(s!==shown){const f=s==='net'?$(SET.name?'#code':'#nick'):s!=='box'&&ui.querySelector('.nav button,.btn.main');f&&f.focus({preventScroll:s==='help'})}shown=s;if(!s||s==='box'&&!keep)cv.focus()}
+  const keep=s===shown&&act_&&ui.querySelector(`[data-a="${act_}"]`);if(keep)keep.focus();else if(s!==shown){const f=s==='net'?$(SET.name?'#code':'#nick'):s!=='box'&&s!=='tkit'&&ui.querySelector('.nav button,.btn.main');f&&f.focus({preventScroll:s==='help'})}shown=s;if(!s||(s==='box'||s==='tkit')&&!keep)cv.focus()}
 function tell(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2200)}
 /* ---------- 大廳 ---------- */
 const lobby={host(){return[...Net.peers.values()].find(s=>s.host)||{df:1,mode:0,ff:0}},ping:new Map(),bub:new Map(),goT:0,emq:0,sec:0,hp:'',
@@ -86,15 +92,15 @@ function swap(n){boxChar(CKEY[(CKEY.indexOf(Net.state.char)+n+CKEY.length)%CKEY.
 function rule(d){if(!Net.state.host||lobby.goT)return;for(const k in d)if(k in SET)SET[k]=d[k];save();Net.set(d);sfx.ui()}
 /* ---------- 按鈕動作 ---------- */
 function act(a){audio();const[k,v]=a.split(':');
-  const F={title(){Net.close();busy=false;scene='title';sub_=''},net(){scene='net';netMsg=''},solo(){soloBox()},prac(){startPrac()},set(){sub_='set'},menu(){sub_='menu';boxCtl(0)},hp(){hp_=clamp(+v,0,HELP.length-1)},pn(){BOX.pn=v===BOX.pn?'':v||'';BOX.tip='';boxCtl(0)},kit(){BOX.pn='kit';boxCtl(0)},wp(){if(boxed())boxWpn(+v?WID[(WID.indexOf(p.w)+ +v+WID.length)%WID.length]:CW[Net.state.char])},spar(){boxSpar(+v)},kc(){setKit('c',v);if(boxed()&&SK[v])BOX.tip=SK[v].tip},kv(){setKit('v',v);if(boxed())BOX.tip=SK[v].tip},help(){sub_='help'},back(){const m=sub_;sub_=boxed()&&m!=='menu'?'menu':''},
-    ch(){boxed()?boxChar(v):(SET.char=v,save());BOX.tip=''},limb(){SET.limb=+v;save()},auto(){SET.auto=+v;ql=0;V3.shadow(1024);save();fit()},go(){startSolo(SET.char)},again(){const c=SET.char;endCoop();startSolo(c)},
+  const F={title(){Net.close();busy=false;scene='title';sub_=''},net(){scene='net';netMsg=''},solo(){soloBox()},prac(){startPrac()},set(){sub_='set'},menu(){sub_='menu';boxCtl(0)},hp(){hp_=clamp(+v,0,HELP.length-1)},pn(){if(v==='kit'||BOX.pn==='kit'&&!v){tryPanel();return}BOX.pn=v===BOX.pn?'':v||'';BOX.tip='';boxCtl(0)},kit(){tryPanel(1)},sl(){TRY.s=clamp(+v,0,3);sfx.ui()},op(){const s=TRY.s;trySet(s,v);if(s>1)tryDemo(s-1)},demo(){tryDemo(clamp(+v,0,2))},wp(){if(trying())boxWpn(+v?WID[(WID.indexOf(p.w)+ +v+WID.length)%WID.length]:CW[Net.state.char])},spar(){boxSpar(+v)},kc(){trySet(2,v)},kv(){trySet(3,v)},help(){sub_='help'},back(){const m=sub_;sub_=boxed()&&m!=='menu'?'menu':''},
+    ch(){trying()?boxChar(v):(SET.char=v,save());BOX.tip=''},limb(){SET.limb=+v;save()},auto(){SET.auto=+v;ql=0;V3.shadow(1024);save();fit()},go(){startSolo(SET.char)},again(){const c=SET.char;endCoop();startSolo(c)},
     pix(){SET.pix=+v;save();fit()},inv(){SET.inv=+v;save()},lk(){SET.lk=+v;LK.id=null;save()},blood(){SET.blood=+v;save()},
     host(){enter(true)},join(){enter(false)},copy(){(navigator.clipboard?navigator.clipboard.writeText(Net.code):Promise.reject()).then(()=>tell('房號已複製'),()=>tell('請直接把房號唸給朋友'))},
     leave(){Net.close();lobby.goT=0;scene='net';netMsg=''},rdf(){BOX.tip='';rule({df:+v})},mode(){const m=MODES[+v];BOX.tip='';if(!Net.on)SET.crs=Math.max(0,[0,3,2,4].indexOf(m));if(Net.on)rule({mode:m});else{save();Net.set({mode:m});sfx.ui()}},tfl(){SET.tfl=+v;rule({tf:+v})},rmap(){rule({map:+v})},ff(){rule({ff:+v})},sw(){swap(+v)},em(){emote(+v)},
     say(){if(!SAY[+v])return;Net.send({k:'say',n:+v});lobby.bub.set(Net.me,{t:SAY[+v],l:2.5});sfx.ui()},ready(){if(!lobby.goT){Net.set({ready:!Net.state.ready});sfx.drum(.7)}},start(){if(Net.state.host&&lobby.can()&&!lobby.goT){Net.set({phase:'play',ready:true});lobby.go()}},
-    resume(){paused=false;lock()},quit(){paused=false;sub_='';lobby.goT=0;const on=Net.on;endCoop();Net.close();scene=on?'net':'title';netMsg=''},lobby(){toLobby()}};
+    resume(){paused=false;if(coop&&coop.prac&&!coop.box)coop.ctl=1;lock()},quit(){paused=false;sub_='';lobby.goT=0;const on=Net.on;endCoop();Net.close();scene=on?'net':'title';netMsg=''},lobby(){toLobby()}};
   if(F[k]){F[k]();render()}}
-ui.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){act(b.dataset.a);if(e.detail&&boxed()&&!sub_)cv.focus()}});
+ui.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled){act(b.dataset.a);if(e.detail&&trying()&&!sub_)cv.focus()}});
 /* 滑過或選到時，在面板底下顯示一句說明 */
 for(const t of['mouseover','focusin'])ui.addEventListener(t,e=>{const b=e.target.closest('[data-t]'),q=ui.querySelector('.pn .tip[role]');if(b&&q&&b.dataset.t)q.textContent=BOX.tip=b.dataset.t});
 ui.addEventListener('mouseover',e=>{const b=e.target.closest('.nav button');if(b&&document.activeElement!==b&&!/INPUT/.test(document.activeElement.tagName))b.focus()});
@@ -103,22 +109,22 @@ ui.addEventListener('input',e=>{const k=e.target.dataset.k;if(!k)return;SET[k]=+
 const playing=()=>scene==='fight'&&!paused&&!!coop&&!(coop.box&&sub_);
 function pause(){if(boxed()){if(coop.ctl)boxCtl(0);return}if(playing()&&!endT){paused=true;sub_='';wheel=null;inp.held=null;for(const k of['w','a','s','d','q','r','sh'])inp[k]=0;unlock();render()}}
 addEventListener('mousemove',e=>{if(!playing())return;const x=clamp(e.movementX,-150,150),y=clamp(e.movementY,-150,150);
-  if(wheel){wheel.x+=x;wheel.y+=y;const L=Math.hypot(wheel.x,wheel.y);if(L>60){wheel.x*=60/L;wheel.y*=60/L}const n=wheel.say?SAY.length:8;wheel.i=L>16?Math.round((Math.atan2(wheel.x,-wheel.y)/6.283+1)*n)%n:-1;return}if(coop.box&&!coop.ctl)return;
+  if(wheel){wheel.x+=x;wheel.y+=y;const L=Math.hypot(wheel.x,wheel.y);if(L>60){wheel.x*=60/L;wheel.y*=60/L}const n=wheel.say?SAY.length:8;wheel.i=L>16?Math.round((Math.atan2(wheel.x,-wheel.y)/6.283+1)*n)%n:-1;return}if(coop.prac&&!coop.ctl)return;
   mv[0]+=x;mv[1]+=y;const L=Math.hypot(...mv),R=46;if(L>R){mv[0]*=R/L;mv[1]*=R/L}
   if(freeLook()){const s=SET.sens/100;coop.cy=wrap(coop.cy+x*.0032*s);coop.cp=clamp(coop.cp+y*.0022*s*(SET.inv?-1:1),-.35,.75)}});
-cv.addEventListener('mousedown',e=>{audio();if(!playing())return;e.preventDefault();cv.focus();if(coop.box&&!coop.ctl){BOX.ct=clock;boxCtl(1);return}if(document.pointerLockElement!==cv)lock();if(wheel||endT||!alive())return;if(e.button===0)atkBtn('swing');if(e.button===2)atkBtn('thrust')});
+cv.addEventListener('mousedown',e=>{audio();if(!playing())return;e.preventDefault();cv.focus();if(coop.prac&&!coop.ctl){BOX.ct=clock;boxCtl(1);return}if(document.pointerLockElement!==cv)lock();if(wheel||endT||!alive())return;if(e.button===0)atkBtn('swing');if(e.button===2)atkBtn('thrust')});
 addEventListener('mouseup',e=>{if(e.button===0||e.button===2)inp.held=null});
-addEventListener('wheel',e=>{if(playing()&&clock-(coop.lockT||0)>.2)pickLock(e.deltaY>0?1:-1)},{passive:true});
+addEventListener('wheel',e=>{if(playing()&&!tryWheel(e.deltaY>0?1:-1)&&clock-(coop.lockT||0)>.2)pickLock(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('contextmenu',e=>e.preventDefault());
 const KEY={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ShiftLeft:'sh',ShiftRight:'sh',KeyR:'r',ArrowUp:'w',ArrowLeft:'a',ArrowDown:'s',ArrowRight:'d'};
 addEventListener('keydown',e=>{const c=e.code,inText=e.target.tagName==='INPUT'&&e.target.type==='text';
   if(inText){if(c==='Enter'&&!e.isComposing)enter(e.target.id==='nick'&&!$('#code').value);if(c==='Escape')e.target.blur();return}
   if(e.ctrlKey||e.metaKey||e.altKey)return;
   if(c==='KeyM'&&!e.repeat){mute=!mute;if(out)out.gain.value=mute?0:SET.vol/100;tell(mute?'已靜音':'聲音開啟');return}
-  if(boxed()&&!sub_&&!e.repeat){const b=document.activeElement,on=b&&b.tagName==='BUTTON';
-    if(c==='KeyB'||c==='KeyO'){act('pn:'+(c==='KeyB'?'kit':'rule'));return}
-    if(c==='Enter'&&!on){e.preventDefault();act(!Net.on?'go':Net.state.host?'start':'ready');return}
-    if(c==='Escape'||c==='KeyP'){BOX.pn?act('pn'):coop.ctl?boxCtl(0):act('menu');return}
+  if(trying()&&!sub_&&!paused&&!e.repeat){const b=document.activeElement,on=b&&b.tagName==='BUTTON';if(tryKey(c)){e.preventDefault();return}
+    if(c==='KeyO'&&boxed()){act('pn:rule');return}
+    if(c==='Enter'&&!on&&boxed()){e.preventDefault();act(!Net.on?'go':Net.state.host?'start':'ready');return}
+    if((c==='Escape'||c==='KeyP')&&(BOX.pn||boxed())){if(BOX.pn==='kit'){TRY.was=0;act('pn')}else BOX.pn?act('pn'):coop.ctl?boxCtl(0):act('menu');return}
     if(BOX.pn&&/^Arrow/.test(c)){e.preventDefault();const B=[...ui.querySelectorAll('.pn button:not(:disabled)')],i=B.indexOf(b),d=c==='ArrowDown'||c==='ArrowRight'?1:-1;if(B.length)B[i<0?0:(i+d+B.length)%B.length].focus();return}
     if(on&&(c==='Space'||c==='Enter'))return}
   if(playing()){if(['Space','ArrowUp','ArrowDown','Tab'].includes(c))e.preventDefault();if(e.repeat)return;if(KEY[c])inp[KEY[c]]=1;
@@ -128,6 +134,6 @@ addEventListener('keydown',e=>{const c=e.code,inText=e.target.tagName==='INPUT'&
   const d={ArrowDown:1,ArrowRight:1,ArrowUp:-1,ArrowLeft:-1}[c];if(d&&e.target.type!=='range'){e.preventDefault();const B=[...ui.querySelectorAll('button:not(:disabled)')],i=B.indexOf(document.activeElement);if(B.length)B[(i+d+B.length)%B.length].focus()}});
 addEventListener('keyup',e=>{const c=e.code;if(KEY[c])inp[KEY[c]]=0;if(c==='KeyQ')inp.q=0;if(c==='KeyF')inp.held=null;if((c==='KeyT'||c==='KeyY')&&wheel){const i=wheel.i,s=wheel.say;wheel=null;if(i>=0&&playing())s?act('say:'+i):emote(i)}});
 addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
-document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===cv;if(locked&&!l&&!(boxed()&&!coop.ctl))pause();locked=l;if(l)mv=[0,-30]});
+document.addEventListener('pointerlockchange',()=>{const l=document.pointerLockElement===cv;if(locked&&!l&&!(trying()&&!coop.ctl))pause();locked=l;if(l)mv=[0,-30]});
 setInterval(()=>{if(Net.on)Net.send({k:'ping',t:performance.now()})},2000);
 addEventListener('pagehide',()=>Net.close());

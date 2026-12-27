@@ -103,10 +103,6 @@ kbd{font:inherit;display:inline-block;min-width:calc(var(--p)*15);padding:0 calc
 .pn header{display:flex;justify-content:space-between;align-items:center}.pn h2{margin:0}
 .pn .x{padding:calc(var(--p)*1) calc(var(--p)*7)}
 .pn .pas{margin-top:calc(var(--p)*-3)}
-.cls{display:grid;grid-template-columns:repeat(6,1fr);gap:calc(var(--p)*3)}
-.cls button{font-size:calc(var(--p)*24);line-height:calc(var(--p)*30);padding:0;text-align:center;background:#2a2140}
-.cls button[aria-pressed=true]{background:var(--red)}
-.cls button:not([aria-pressed=true]):hover,.cls button:focus-visible{outline:var(--p) solid var(--gold)}
 .ln{display:grid;grid-template-columns:calc(var(--p)*28) 1fr auto;align-items:start;gap:calc(var(--p)*6)}
 .ln>span:first-child{color:var(--steel);line-height:calc(var(--p)*18);text-shadow:var(--p) var(--p) 0 var(--ink)}
 .ln>kbd{justify-self:start;margin-top:calc(var(--p)*1.5)}.ln .fix{line-height:calc(var(--p)*18);padding-left:calc(var(--p)*5)}
@@ -114,8 +110,6 @@ kbd{font:inherit;display:inline-block;min-width:calc(var(--p)*15);padding:0 calc
 .chips button{padding:0 calc(var(--p)*5);line-height:calc(var(--p)*18);background:#2a2140}
 .chips button[aria-pressed=true]{background:var(--gold);color:var(--ink);text-shadow:none}
 .chips button:not([aria-pressed=true]):not(:disabled):hover,.chips button:focus-visible{outline:var(--p) solid var(--gold)}
-.step{display:flex;align-items:center;gap:calc(var(--p)*2)}.step b{font-weight:400;min-width:calc(var(--p)*66);text-align:center}
-.step button{padding:0 calc(var(--p)*6);line-height:calc(var(--p)*18);background:#2a2140}.step button:hover,.step button:focus-visible{background:var(--gold);color:var(--ink);text-shadow:none}
 .lnk{padding:0;line-height:calc(var(--p)*18);color:var(--steel)}.lnk:hover,.lnk:focus-visible{color:var(--gold)}
 .pn .tip{margin-top:auto;min-height:calc(var(--p)*33);color:var(--paper)}
 .modes{display:grid;gap:calc(var(--p)*1)}
@@ -126,3 +120,18 @@ kbd{font:inherit;display:inline-block;min-width:calc(var(--p)*15);padding:0 calc
 .modes button:disabled{color:var(--steel)}.modes button[aria-pressed=true]:disabled{color:var(--paper)}
 .count{position:absolute;left:0;right:0;top:18%;text-align:center;font-size:calc(var(--p)*96);line-height:1;color:var(--gold);text-shadow:calc(var(--p)*4) calc(var(--p)*4) 0 #8a1f2b;pointer-events:none}
 #ui>.count,#ui>.flags{pointer-events:none}
+/* 配裝面板：上面四格是現在的搭配，下面是可以換的選項 */
+.kit{gap:calc(var(--p)*5)}.kit .x kbd,.demo kbd{margin-right:calc(var(--p)*3)}.kit .x kbd{margin:0 0 0 calc(var(--p)*4)}
+.slots{display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--p)*3)}
+.slots button{display:flex;gap:calc(var(--p)*5);align-items:center;padding:calc(var(--p)*2) calc(var(--p)*5);background:#2a2140;line-height:1.2}
+.slots small:empty{display:none}.slots small{font-size:inherit;color:var(--steel)}.slots b{font-weight:400}
+.slots button[aria-pressed=true]{background:var(--red)}.slots button[aria-pressed=true] small{color:var(--paper)}
+.slots button:not([aria-pressed=true]):hover,.slots button:focus-visible,.opts button:not([aria-pressed=true]):hover,.opts button:focus-visible{outline:var(--p) solid var(--gold)}
+.opts{display:grid;grid-template-columns:repeat(4,1fr);gap:calc(var(--p)*2)}.opts.o0,.opts.o2,.opts.o3{grid-template-columns:repeat(3,1fr)}
+.opts button{padding:0 calc(var(--p)*2);line-height:calc(var(--p)*18);text-align:center;background:#2a2140}
+.opts button[aria-pressed=true]{background:var(--gold);color:var(--ink);text-shadow:none}
+.info{min-height:calc(var(--p)*50)}.info h3{margin:0;font-weight:400;font-size:inherit;color:var(--gold);text-shadow:var(--p) var(--p) 0 var(--ink)}.info p{color:var(--paper)}
+.meta{display:flex;flex-wrap:wrap;gap:0 calc(var(--p)*10);color:var(--steel);margin:calc(var(--p)*1) 0}
+.pip{display:flex;align-items:center;gap:calc(var(--p)*4)}.pip i{display:flex;gap:var(--p)}.pip b{width:calc(var(--p)*5);height:calc(var(--p)*7);background:#3a3252}.pip b.on{background:var(--gold)}
+.ub{color:#d9a0ff}
+.demo{display:flex;flex-wrap:wrap;align-items:center;gap:calc(var(--p)*3);margin-top:auto}.demo span{color:var(--steel);margin-right:calc(var(--p)*3)}.demo .btn{padding:calc(var(--p)*2) calc(var(--p)*5)}

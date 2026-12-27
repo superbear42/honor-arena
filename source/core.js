@@ -479,7 +479,7 @@ function emoteFx(){const n=EMO[p.em][0],c=coop;
   else if(n==='point'){const L=L_()||upFoes().sort((a,b)=>off({...p,f:c.cy},a)-off({...p,f:c.cy},b))[0];if(L){c.mark={id:L.id,t:6,by:Net.me};Net.send({k:'mark',id:L.id});say('標記了'+L.nm,'#ff9a5a',0,120)}}
   else if(n==='bow'){const f=mine().filter(f=>f.K==='s'&&f.state==='ready'&&dist(f,p)<8&&dist(f,p)>2.4&&!f.bowed)[0];if(f){f.bowed=1;f.em=2;set(f,'emote',2);f.cool=Math.max(f.cool,1.2)}}}
 /* ---------- 練習場 ---------- */
-const PRAC=[['W A S D 走動，按住 Shift 奔跑',1,'move'],['按 Tab 鎖定武士',1,'lock'],['左鍵揮砍，移動滑鼠換出刀方向',3,'hit'],['按住 Q 擋下他的刀',2,'block'],['看到盾牌亮起的瞬間按 Q，彈開他的刀',2,'perfect'],['連續彈刀讓他破勢，再砍一刀處決',1,'exec'],['繞到背後砍一刀',1,'back'],['空白鍵閃步，配合方向鍵',1,'dodge'],['連按兩下空白鍵翻滾，翻滾中不會受傷',2,'roll'],['按 E 或 C 用招式，V 用絕技，平常要花鬥志',1,'skill'],['走到場邊的武器旁，按 G 換武器',1,'pick'],['按住 T 打開動作輪盤，做一個動作',1,'emote'],['學完了！想練多久都行，按 Esc 離開',0,'']];
+const PRAC=[['W A S D 走動，按住 Shift 奔跑',1,'move'],['按 Tab 鎖定武士',1,'lock'],['左鍵揮砍，移動滑鼠換出刀方向',3,'hit'],['按住 Q 擋下他的刀',2,'block'],['看到盾牌亮起的瞬間按 Q，彈開他的刀',2,'perfect'],['連續彈刀讓他破勢，再砍一刀處決',1,'exec'],['繞到背後砍一刀',1,'back'],['空白鍵閃步，配合方向鍵',1,'dodge'],['連按兩下空白鍵翻滾，翻滾中不會受傷',2,'roll'],['按 E 或 C 用招式，V 用絕技，平常要花鬥志',1,'skill'],['按 2 換武器，或到場邊按 G 撿',1,'pick'],['按住 T 打開動作輪盤，做一個動作',1,'emote'],['學完了！想練多久都行，按 Esc 離開',0,'']];
 function pracTick(){const c=coop,P=c.prac;c.ph='fight';c.wave=1;if(!P.f||!c.ents.has(P.f.id)){const f=mkFoe('s','p'+(++c.id),p.x+4*Math.cos(c.cy),p.y+4*Math.sin(c.cy));f.f=ang(f,p);f.m={...f.m,wind:1.05,dmg:.25,feint:0,combo:0,def:.35,win:.42,perf:0};c.ents.set(f.id,f);P.f=f;P.s={...stat};P.b=0;P.lp=''}
   const f=P.f;if(f.hp<f.max*.35&&f.state!=='dead'){f.hp=f.max;for(const k in ARMOR)f.arm[k]=ARMOR[k]}if(p.hp<40)p.hp=100;if(P.i<3)f.cool=Math.max(f.cool,.6);
   const k=PRAC[P.i][2],was=P.lp;P.lp=p.state;P.w=(P.w||0)+Math.hypot(p.vx,p.vy)*.0085;let ok=0;
@@ -502,4 +502,4 @@ function phasePvp(ph){const c=coop;if(ph==='rest'){for(const id of c.ents.keys()
   if(ph==='fight'){banner('第 '+c.wave+' 回合','先贏兩回合的人獲勝，火圈會縮小','#ff7a4a');c.hype=1;sfx.drum(1);sfx.drum(1,.35);sfx.crowd()}
   if(ph==='win'){c.over=c.champ===Net.me?'win':'lose';slow=0;endT=.001;c.hype=1.5;sfx.crowd(.4);sfx.drum(1);if(alive())emote(1)}}
 function startSolo(ch){solo_(ch);startCoop()}
-function startPrac(ch=SET.char){solo_(ch);startCoop(true)}
+function startPrac(ch=SET.char){solo_(ch);BOX.pn=BOX.w='';startCoop(true);coop.ctl=1}
