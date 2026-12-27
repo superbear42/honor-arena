@@ -5,6 +5,7 @@
 三個人要用同一個版本才能連線，更新後請都重新整理網頁。
 
 ## v1.28.1（2026-12-28）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/e52a812114e984ee02a029d6910f2adc502b4873)
 
 - 近身時鏡頭會往旁邊讓開，看得到對手的起手動作，不再被自己的背擋住。
 - 打鬥文字不再蓋住角色：說明放上方，短字放在對手旁邊。打鬥中靠近掉落物只顯示名字。
@@ -16,6 +17,7 @@
 
 ## v1.28.0（2026-12-28）
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/a8084abad2bb6f424ce9d14759c4c89a9f4447ae)
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/a8084abad2bb6f424ce9d14759c4c89a9f4447ae)
 
 - 新增教學關：十三課，從走位、連段、格擋教到彈刀處決、騙招、破防、截擊、識破、招式絕技、場地、以一打三和單挑。做到了才進下一步，可以跳過，也可以挑一課重練。
 - 練習場改成純自由練習。
@@ -23,6 +25,7 @@
 給開發者：新增 `lesson.js`（全域名稱 `LES`）和 `tests/lesson.js`。
 
 ## v1.27.0（2026-12-28）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/136d94a2b70ab1edd3bd51bacd97fc2de149079a)
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/136d94a2b70ab1edd3bd51bacd97fc2de149079a)
 
 - 「操作說明」改成「說明書」，重寫成八頁：介紹、按鍵、攻防、職業、武器、玩法、爬塔、場地。
