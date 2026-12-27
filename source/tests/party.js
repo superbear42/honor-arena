@@ -5,7 +5,7 @@ const {PeerServer}=require('peer');const E=(p,f,a)=>p.evaluate(f,a);let bad=0;co
 (async()=>{if(!REAL)PeerServer({port:PORT,host:'127.0.0.1',path:'/'});
 const b=await chromium.launch({...(REAL&&process.env.HTTPS_PROXY?{proxy:{server:process.env.HTTPS_PROXY}}:{}),args:['--disable-features=WebRtcHideLocalIpsWithMdns','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const NM=['小熊','阿德','鳳梨','小白','大壯','多的'];
-const mk=async(n,i)=>{const c=await b.newContext({viewport:{width:640,height:360}}),p=await c.newPage();p.er=[];p.on('pageerror',e=>p.er.push(n+':'+e.stack.slice(0,300)));await p.addInitScript(()=>{const pr=RTCDataChannel.prototype,s0=pr.send;window.BY=[0,0];pr.send=function(d){BY[0]+=d.byteLength||d.length||0;BY[1]++;return s0.call(this,d)}});if(!REAL)await p.addInitScript(P=>{window.PEER_OPTS={host:'127.0.0.1',port:P,path:'/',config:{iceServers:[]}}},PORT);
+const mk=async(n,i)=>{const c=await b.newContext({viewport:N>3?{width:480,height:270}:{width:640,height:360}}),p=await c.newPage();p.er=[];p.on('pageerror',e=>p.er.push(n+':'+e.stack.slice(0,300)));await p.addInitScript(()=>{const pr=RTCDataChannel.prototype,s0=pr.send;window.BY=[0,0];pr.send=function(d){BY[0]+=d.byteLength||d.length||0;BY[1]++;return s0.call(this,d)}});if(!REAL)await p.addInitScript(P=>{window.PEER_OPTS={host:'127.0.0.1',port:P,path:'/',config:{iceServers:[]}}},PORT);
   await p.goto(GAME,{timeout:90000});await p.waitForSelector('[data-a=net]',{timeout:90000});await E(p,()=>{duel.SET.pix=0;duel.fit()});await p.click('[data-a=net]');return p};
 const extra=N===5&&MD==='coop'?1:0,P=[];for(let i=0;i<N+extra;i++)P.push(await mk(NM[i],i));
 const Q=P.slice(0,N),a=P[0],W=(p,f,x,t=60000)=>p.waitForFunction(f,x,{timeout:t,polling:200}),S=(p,n)=>p.screenshot({path:`${TMP}/party-${N}-${MD}-${n}.png`});
@@ -43,6 +43,6 @@ else{// 一個人倒下、別人救
   await E(a,m=>{duel.coop.ents.clear();duel.coop.que=[];duel.coop.wave=m==='tower'?49:duel.coop.md?4:6;duel.coop.ph='rest';duel.coop.t=.1},MD);await a.waitForTimeout(1500);console.log('最後一波',await E(a,()=>[...duel.coop.ents.values()].map(f=>f.kd).join('')+'+'+(duel.coop.que||[]).length));
   for(let i=0;i<90&&!await E(a,()=>duel.coop.over);i++){await kill();await a.waitForTimeout(300)}
   ok('打完最後一波',await E(a,()=>duel.coop.over)==='win')}
-await a.waitForTimeout(4500);await S(a,'end');ok('大家都到結算頁',(await Promise.all(Q.map(p=>E(p,()=>duel.scene)))).every(v=>v==='end'));
+await Promise.all(Q.map(p=>W(p,()=>duel.scene==='end',null,20000).catch(()=>{})));await a.waitForTimeout(1500);await S(a,'end');ok('大家都到結算頁',(await Promise.all(Q.map(p=>E(p,()=>duel.scene)))).every(v=>v==='end'));
 await a.click(MD==='tower'?'[data-t=lobby]':'[data-a=lobby]');await a.waitForTimeout(1200);ok('一起回大廳',(await Promise.all(Q.map(p=>E(p,()=>duel.scene+!!(duel.coop&&duel.coop.box))))).every(v=>/true$/.test(v)||/room/.test(v)),await E(a,()=>duel.scene));
 const er=P.flatMap(p=>p.er);ok('沒有錯誤',!er.length,er.slice(0,3).join(' | '));await b.close();console.log(bad?'有 '+bad+' 項沒過':'全部通過');process.exit(bad?1:0)})().catch(e=>{console.log('FAIL',String(e).slice(0,500));process.exit(1)})

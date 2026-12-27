@@ -59,7 +59,7 @@ const EV=[
 function event(i){const[t,d,o]=(EV[i]||EV[0])();return{t:t+'：'+d,o:[o,plain('離開','什麼都不做',STEEL,()=>{})],auto(){}}}
 
 /* ---------- 畫面 ---------- */
-{const h0=hud;hud=function(){h0();if(!on()||scene!=='fight'||endT)return;const R=rm(),rows=Math.ceil(Object.keys(R.cards).length/8);text('銀兩 '+(R.ag|0),W-8,58+rows*17,GOLD,1,2);
+{const h0=hud;hud=function(){h0();if(!on()||scene!=='fight'||endT)return;const R=rm(),rows=Math.ceil(Object.keys(R.cards).length/8);if(!H.side)text('銀兩 '+(R.ag|0),W-8,58+rows*17,GOLD,1,2);
   for(const f of coop.ents.values())if(f.af&&f.state!=='dead'){const q=at(f,f.hg);if(q.x>6&&q.x<W-6)text(AFX[f.af][0],q.x,clamp(q.y,40,H-60)-20,'#ff9a5a',1,1)}}}
 return{gold,heal,bleed,drop,plain,ways,votes,AFX,EV,WAY,shop,rest,event,toPath}})();
 window.towerPath=PATH;

@@ -43,7 +43,7 @@ await pass();await stage('pick');ok('精英多一次獎勵',(await all(()=>tower
 // 沒人投票：走普通
 await a.evaluate(()=>{duel.coop.t=3});for(const q of P)await W(q,()=>duel.coop.wave===4&&duel.coop.ph==='fight',15000);ok('沒人投票：時間到走普通',!(await a.evaluate(()=>duel.upFoes().some(f=>f.af))));
 // 第 9 層的休息
-await jump(8);await pass();await stage('path');ok('第 9 層可以選休息、商店',(await all(()=>towerRun.R.S.o.join(''))).every(x=>x==='nrs'));await all(()=>towerRun.choose(1));await stage('room');ok('三台一起進休息，樓層都是 9',(await all(()=>duel.coop.wave+towerRun.R.S.r+duel.coop.ph)).every(x=>x==='9rrest'));
+await jump(8);await pass();await stage('orn');await all(()=>towerRun.choose(0));await stage('path');ok('第 9 層可以選休息、商店',(await all(()=>towerRun.R.S.o.join(''))).every(x=>x==='nrs'));await all(()=>towerRun.choose(1));await stage('room');ok('三台一起進休息，樓層都是 9',(await all(()=>duel.coop.wave+towerRun.R.S.r+duel.coop.ph)).every(x=>x==='9rrest'));
 await all(()=>towerRun.choose(0));for(const q of P)await W(q,()=>duel.coop.wave===10&&duel.coop.ph==='fight'&&duel.upFoes().some(f=>f.boss),12000);ok('接著是第 10 層 BOSS',true);
 // 事件：一個人搶車隊，下一層全隊打精英；中途有人斷線
 await jump(5);await pass();await stage('pick');await all(()=>towerRun.choose(0));await stage('path');await a.evaluate(()=>{towerRun.R.G.o=['n','e','v']});await a.waitForTimeout(300);await all(()=>{towerRun.R.Q[0]={t:'',o:[0,1,2].map(i=>({n:'',f(){towerRun.R.v=i}})),auto(){}};towerRun.choose(2)});await stage('room');

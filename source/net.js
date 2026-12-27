@@ -33,7 +33,8 @@ function peerTr(host,code,N){return new Promise((ok,no)=>{
   /* 戰鬥中的狀態每次都是完整的一份，對方網路塞住時就跳過這一份，不要越積越慢 */
   const busy=(c,m)=>m.a==='s'&&m.s&&m.s.g&&m.s.phase!=='lobby'&&c.dataChannel&&c.dataChannel.bufferedAmount>6e4;
   const tx=(m,not)=>{for(const[id,c]of conns)if(id!==not&&c.open&&!busy(c,m))try{c.send(m)}catch(e){}};
-  const beat=setInterval(()=>{const n=Date.now();tx({a:'hb'});for(const[id,t]of seen)if(n-t>9000){const c=conns.get(id);drop(id);if(c)c.close()}},2000);
+  /* 自己卡住（載入地圖、分頁睡著）的時候，訊息只是還沒讀到，不能當成對方斷線 */
+  let lb=Date.now();const beat=setInterval(()=>{const n=Date.now();tx({a:'hb'});if(n-lb>4000)for(const id of seen.keys())seen.set(id,n);lb=n;for(const[id,t]of seen)if(n-t>14000){const c=conns.get(id);drop(id);if(c)c.close()}},2000);
   function drop(id){if(!conns.delete(id))return;seen.delete(id);if(host){N.gone(id);tx({a:'bye',from:id})}else N.lost('房主離開了，房間已關閉')}
   const tr={state(s){tx({a:'s',from:N.me,s})},event(d){tx({a:'e',from:N.me,d})},close(){done=true;clearTimeout(tm);clearInterval(beat);tx({a:'bye',from:N.me});setTimeout(()=>pr.destroy(),150)}};
   function rx(id,m){if(!m||typeof m!=='object')return;if(m.a==='full'&&!host){if(!done)bad(fail('房間已經滿 '+MAXP+' 個人了'));return}seen.set(id,Date.now());const from=host?id:m.from;if(typeof from!=='string'||from===N.me)return;

@@ -42,31 +42,31 @@ H.build.pick=G=>{const L=RUN.build.pick(G),R=rm();if(R.sk&&RUN.rewardOf(G.n)==='
 /* ---------- 結算 ---------- */
 const css=document.createElement('style');css.textContent=`
 .tw-end #ui{visibility:hidden}
-#tw{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(13,10,24,.72);overflow:auto}
+#tw{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(14,10,16,.66);overflow:auto}
 .tw-end #tw{display:flex}
-#tw .b{width:calc(var(--p)*400);max-width:96vw;margin:auto;padding:calc(var(--p)*8) calc(var(--p)*14);background:rgba(13,10,24,.88)}
-#tw h2{font-size:calc(var(--p)*24)}#tw h2 small{font-size:calc(var(--p)*12);color:var(--steel);margin-left:calc(var(--p)*8)}
-#tw .p{display:flex;gap:calc(var(--p)*8);align-items:center;padding:calc(var(--p)*3) 0;border-top:var(--p) solid #3a2c56}
-#tw .p>b{font-weight:400;width:calc(var(--p)*72);flex:none;white-space:nowrap;overflow:hidden}
-#tw .p>span{color:var(--steel);flex:none;width:calc(var(--p)*110)}
-#tw .k{display:flex;flex-wrap:wrap;gap:calc(var(--p)*2);flex:1}
-#tw i{font-style:normal;color:var(--ink);width:calc(var(--p)*15);height:calc(var(--p)*15);line-height:calc(var(--p)*15);text-align:center;text-shadow:none;box-sizing:border-box}
-#tw i.u{box-shadow:inset calc(var(--p)*-4) calc(var(--p)*-4) 0 calc(var(--p)*-2) #fff}
-#tw .s{margin-top:calc(var(--p)*6);color:var(--gold)}
-#tw .l{display:flex;flex-wrap:wrap;gap:calc(var(--p)*3);margin:calc(var(--p)*3) 0}
-#tw .l .btn{padding:calc(var(--p)*2) calc(var(--p)*5)}
+#tw .b{width:calc(var(--p)*410);max-width:96vw;margin:auto;padding:calc(var(--p)*12) calc(var(--p)*18);border-image:var(--f-card) 10 fill/calc(var(--p)*10);image-rendering:pixelated}
+#tw .h{display:flex;justify-content:space-between;align-items:center;gap:calc(var(--p)*10);margin-bottom:calc(var(--p)*7)}#tw h2{margin:0}#tw .h p{text-align:right;color:var(--steel)}#tw .new{color:var(--gold)}
+#tw .p{display:grid;grid-template-columns:calc(var(--p)*78) 1fr auto;gap:calc(var(--p)*8);align-items:center;padding:calc(var(--p)*5) 0;border-top:var(--p) solid var(--brass-d)}
+#tw .p b{font-weight:400;display:block;white-space:nowrap;overflow:hidden}#tw .p small{font-size:inherit;color:var(--steel);display:block}
+#tw .k{display:flex;flex-wrap:wrap;gap:calc(var(--p)*2) calc(var(--p)*9)}#tw .k span{display:flex;align-items:center;gap:calc(var(--p)*2)}
+#tw .p>em{font-style:normal;color:var(--steel);text-align:right}#tw .p>em u{text-decoration:none;color:var(--paper);margin-left:calc(var(--p)*4)}
+#tw .s{display:flex;align-items:center;gap:calc(var(--p)*5);padding-top:calc(var(--p)*7);border-top:var(--p) solid var(--brass-d);color:var(--gold)}#tw .s i{font-style:normal;color:var(--jade)}
+#tw .l{display:flex;flex-wrap:wrap;gap:calc(var(--p)*3);margin:calc(var(--p)*5) 0 calc(var(--p)*3)}
+#tw .l .btn{display:flex;align-items:center;gap:calc(var(--p)*4);padding:calc(var(--p)*2) calc(var(--p)*7)}#tw .l .btn img{width:calc(var(--p)*14)}
 #tw .d{min-height:calc(var(--p)*17)}
-#tw .f{display:flex;gap:calc(var(--p)*6);margin-top:calc(var(--p)*6)}`;document.head.append(css);
+#tw .f{display:flex;justify-content:flex-end;gap:calc(var(--p)*6);margin-top:calc(var(--p)*7)}#tw .f .btn{padding:calc(var(--p)*4) calc(var(--p)*14)}
+#tw img{image-rendering:pixelated;vertical-align:middle}
+`;document.head.append(css);
 const box=document.createElement('div');box.id='tw';document.body.append(box);let html='',tip='';
-const chips=C=>Object.keys(C).map(id=>{const K=RUN.CARD[id],S=RUN.SCH[K.s];return`<i style="background:${S[2]}"${C[id]>1?' class="u"':''} title="${K.n}${C[id]>1?'・貳':''}：${K.d}">${S[1]}</i>`}).join('')||'<span style="color:var(--steel)">沒拿到獎勵</span>';
+const chips=C=>TUI.cnts(C).map(([s,n])=>`<span>${TUI.img(icoU(TUI.SI[s],RUN.SCH[s][2]),14)}${RUN.SCH[s][0]} ${n}</span>`).join('')||'<span style="color:var(--steel)">沒拿到卡片</span>';
 /* 主要流派：張數最多的那個，至少兩張 */
 const style=C=>{const s=H.own.split('').map(s=>[s,RUN.count(s,C)]).sort((a,b)=>b[1]-a[1])[0];return(H.tagOf?H.tagOf(C):'')+(s[1]>1?RUN.SCH[s[0]][0]+'流':'混搭')};
 function page(){const c=coop,R=rm(),w=c.over==='win',rec=(w?TTOP:c.wave)>0&&(SET.tower|0)>(R.b0|0),me=[Net.peers.get(Net.me)?.name||'你',R.cards,[stat.kills,Math.round(stat.dmg),stat.perfect]],P=[me,...mates().map(m=>[m.name,m.rn?m.rn.c:{},m.s])],L=left().sort((a,b)=>a.c-b.c);
-  return`<div class="b"><h2 style="color:${w?'var(--gold)':'#ff7a5a'}">${w?'登上塔頂':'倒在第 '+c.wave+' 層'}<small>最高過了 ${SET.tower|0} 層${rec?'　<span style="color:var(--gold)">新紀錄</span>':''}</small></h2>
-${P.map(([n,C,s])=>`<div class="p"><b>${esc(n)}</b><span>${style(C)}　倒${s[0]}　彈${s[2]}</span><div class="k">${chips(C)}</div></div>`).join('')}
-<div class="s">塔印 ${D.s}${R.sl?'　這次 +'+R.sl:''}${(R.nu||[]).length?'　<span style="color:var(--jade)">新解鎖：'+R.nu.map(id=>ALL.find(a=>a.id===id).n).join('、')+'</span>':''}</div>
-${L.length?`<div class="l">${L.map(a=>`<button class="btn" data-u="${a.id}"${D.s<a.c?' disabled':''}>${a.n} ${a.c}</button>`).join('')}</div><p class="d">${tip||'用塔印解鎖新的卡片、事件和開局方式'}</p>`:'<p class="d">全部解鎖了</p>'}
-<div class="f">${Net.on?'<button class="btn main" data-t="lobby">回到大廳</button>':'<button class="btn main" data-t="again">再爬一次</button><button class="btn" data-t="lobby">換職業</button>'}</div></div>`}
+  return`<div class="b"><div class="h"><h2 class="ttl">${w?'登上塔頂':'倒在第 '+c.wave+' 層'}</h2><p>最高過了 ${SET.tower|0} 層${rec?'<br><span class="new">新紀錄</span>':''}</p></div>
+${P.map(([n,C,s])=>`<div class="p"><div><b>${esc(n)}</b><small>${style(C)}</small></div><div class="k">${chips(C)}</div><em>擊倒<u>${s[0]}</u>　彈刀<u>${s[2]}</u></em></div>`).join('')}
+<div class="s">${TUI.img(icoU('t',GOLD),14)}<span>塔印 ${D.s}${R.sl?'（這次 +'+R.sl+'）':''}</span>${(R.nu||[]).length?'<i>新解鎖：'+R.nu.map(id=>ALL.find(a=>a.id===id).n).join('、')+'</i>':''}</div>
+${L.length?`<div class="l">${L.map(a=>`<button class="btn" data-u="${a.id}"${D.s<a.c?' disabled':''}>${a.n}<img src="${icoU('t',D.s<a.c?DIM:GOLD)}" alt="塔印">${a.c}</button>`).join('')}</div><p class="d">${tip||'用塔印解鎖新的卡片、事件和開局方式'}</p>`:'<p class="d">全部解鎖了</p>'}
+<div class="f">${Net.on?'<button class="btn main" data-t="lobby">回到大廳</button>':'<button class="btn" data-t="lobby">換職業</button><button class="btn main" data-t="again">再爬一次</button>'}</div></div>`}
 function show(){const v=on()&&scene==='end'&&!sub_;if(!v){if(html){html=tip='';box.innerHTML='';document.body.classList.remove('tw-end')}return}
   const h=page();if(h===html)return;const first=!html,a=document.activeElement?.dataset?.u;html=h;box.innerHTML=h;document.body.classList.add('tw-end');const b=!first&&a&&box.querySelector(`[data-u="${a}"]`)||first&&box.querySelector('.f .main');b&&b.focus({preventScroll:true})}
 {const d0=draw;draw=function(dt){d0(dt);show()}}

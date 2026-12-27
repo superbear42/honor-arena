@@ -349,7 +349,7 @@ function ringAt(id,x,y,rad,c,dash){let m=rings.get(id);if(!m){m=new T.Mesh(dash?
 /* list: [{id,K,boss,x,y,f,st,ad,t,dur,mir,arm,knee,foe}] */
 function render(list,cm,dt){if(!init())return false;if(theme!==bgk){setTheme(bgk);sun.position.multiplyScalar(GS);weather()}MAP.fade(props,cm,coop?[p,L_()]:[],dt);const keep=new Set();
   for(const a of list){keep.add(a.id);let o=rigs.get(a.id);if(o&&o.K!==a.K){free(o.root);scene3.remove(o.root);rigs.delete(a.id);o=null}if(!o){o=rig(a.K,a.boss,a.va||0);rigs.set(a.id,o)}
-    if(!o.beast){if(a.w)setWeapon(o,a.w);if(a.suit)setSuit(o,a.suit)}{const ct=SET.limb?a.cut|0:0;if(o.cut!==ct)setCut(o,ct);if(a.noSh&&o.shield&&!ct)o.shield.visible=false}(o.beast?animateB:animate)(o,a,dt);if(a.sk>0)o.root.position.y-=a.sk*a.sk*(o.beast?1.5:a.boss?.85:.7);jets(o,dt);
+    if(!o.beast){if(a.w)setWeapon(o,a.w,a.art??artOf(a));if(a.suit)setSuit(o,a.suit)}{const ct=SET.limb?a.cut|0:0;if(o.cut!==ct)setCut(o,ct);if(a.noSh&&o.shield&&!ct)o.shield.visible=false}(o.beast?animateB:animate)(o,a,dt);if(a.sk>0)o.root.position.y-=a.sk*a.sk*(o.beast?1.5:a.boss?.85:.7);jets(o,dt);
     const fl=a.flash>0&&!calm;if(fl)ghostly(o,false);if(fl!==!!o.fl){o.fl=fl;o.root.traverse(m=>{if(m.isMesh){if(fl){m.om=m.material;m.material=white}else if(m.om)m.material=m.om}})}ghostly(o,!!a.gh&&!fl);o.root.visible=!a.hide}
   for(const[id,o]of rigs)if(!keep.has(id)){free(o.root);scene3.remove(o.root);rigs.delete(id)}
   for(const q of cm.rings||[])ringAt(...q);for(const[id,m]of rings)if(m.keep)m.keep=0;else{scene3.remove(m);m.geometry.dispose();rings.delete(id)}

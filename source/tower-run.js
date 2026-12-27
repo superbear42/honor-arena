@@ -213,13 +213,13 @@ function drawDlg(){const D=R.Q[0],big=D.o.filter(o=>!o.small),sm=D.o.filter(o=>o
 {const o0=overhead;overhead=function(){if(!showing())return o0();const i=coop.nearI;coop.nearI=null;o0();coop.nearI=i}}
 {const h0=hud;hud=function(){h0();if(!on()||scene!=='fight'||endT)return;const c=coop,rest=c.ph==='rest';
   // 我的卡：右上角一排小方塊
-  const M=Object.keys(R.cards);M.forEach((id,i)=>{const S=SCH[CARD[id].s];chip(W-23-(i%8)*17,57+(i/8|0)*17,S[1],S[2],R.cards[id])});
+  const M=Object.keys(R.cards);if(!hooks.side)M.forEach((id,i)=>{const S=SCH[CARD[id].s];chip(W-23-(i%8)*17,57+(i/8|0)*17,S[1],S[2],R.cards[id])});
   for(const f of c.ents.values())if(f.rb>0&&f.state!=='dead'){const q=at(f,f.hg);if(q.x>0&&q.x<W)for(let i=0;i<Math.round(f.rb);i++)rect(q.x-12+i*5|0,clamp(q.y,40,H-60)-5|0,3,4,'#ff3a3a')}
   if(!rest||!R.S||!(R.wait||R.Q.length||R.S.k==='path'||R.done<R.q||mates().some(m=>m.rn&&m.rn.q<R.q)))return;
   const wait=mates().filter(m=>m.rn&&m.rn.q<R.q);
   mates().forEach((m,i)=>{if(m.rn){const no=m.rn.q<R.q;panel(122,12+i*31,no?46:32,17,.8);text(no?'選擇中':'好了',126,13+i*31,no?GOLD:JADE)}});
   if(!Net.on&&R.Q.length){panel(W-100,38,96,17,1);text('選好就上樓',W-8,39,PAPER,1,2)}
-  if(R.Q.length){if(!wheel)drawDlg()}else if(wait.length){const s='等 '+wait.map(m=>m.name).join('、')+'　'+Math.max(0,Math.ceil(c.t)),w=tw(s)+20;panel(W/2-w/2|0,H-150,w,18,.85);text(s,W/2,H-148,PAPER,1,1)}}}
+  if(R.Q.length){if(!wheel)(hooks.draw||drawDlg)()}else if(wait.length){const s='等 '+wait.map(m=>m.name).join('、')+'　'+Math.max(0,Math.ceil(c.t)),w=tw(s)+20;panel(W/2-w/2|0,H-150,w,18,.85);text(s,W/2,H-148,PAPER,1,1)}}}
 /* 火步的火焰 */
 if(V3&&V3.raw){const P=[];let G1,M1;const r0=V3.render;V3.render=function(L,cm,dt){const S=V3.raw.scene,Z=on()?R.z:[];if(S&&Z.length>P.length&&P.length<18){G1=G1||new THREE.ConeGeometry(.3,.75,5);M1=M1||new THREE.MeshBasicMaterial({color:'#ff8a2a',fog:false});while(P.length<Math.min(18,Z.length)){const m=new THREE.Mesh(G1,M1);S.add(m);P.push(m)}}
   P.forEach((m,i)=>{const z=Z[i];m.visible=!!z;if(z){const k=Math.min(1,z.t*2)*(.85+.25*Math.sin(clock_t*17+i*2));m.position.set(z.x,.36*k,z.y);m.scale.set(1,k,1)}});return r0(L,cm,dt)}}

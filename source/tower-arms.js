@@ -151,13 +151,13 @@ function parry_(f){if(!act_())return;if(A.id==='lei'){if(A.n>=3&&wk('B')){A.n=0;
 
 /* ---------- 畫面 ---------- */
 {const h0=hud;hud=function(){h0();if(!on()||scene!=='fight'||endT)return;const rows=Math.ceil(Object.keys(rm().cards).length/8);let y=76+rows*17;
-  if(A.id){const K=cur(),a=act_(),m=cap();text(K.n+[...A.w].map(k=>'・'+K[k][0]).join('')+(a?'':'（放下了）'),W-8,y,a?K.c:STEEL,1,2);y+=17;if(a&&m){for(let i=0;i<m;i++){const x=W-14-(m-1-i)*11;rect(x-4,y,9,9,INK);rect(x-3,y+1,7,7,i<A.n?(A.n>=m&&(clock*8|0)%2?'#ffffff':K.c):'#4a4260')}y+=14}}
-  if(A.tm.length){text(A.tm.map(t=>TMP[t].n).join('　'),W-8,y,PAPER,1,2)}
+  if(A.id&&!H.side){const K=cur(),a=act_(),m=cap();text(K.n+[...A.w].map(k=>'・'+K[k][0]).join('')+(a?'':'（放下了）'),W-8,y,a?K.c:STEEL,1,2);y+=17;if(a&&m){for(let i=0;i<m;i++){const x=W-14-(m-1-i)*11;rect(x-4,y,9,9,INK);rect(x-3,y+1,7,7,i<A.n?(A.n>=m&&(clock*8|0)%2?'#ffffff':K.c):'#4a4260')}y+=14}}
+  if(A.tm.length&&!H.side){text(A.tm.map(t=>TMP[t].n).join('　'),W-8,y,PAPER,1,2)}
   for(const f of upFoes()){const n=A.st.get(f.id)|0,m=A.mk.get(f.id);if(!n&&!m&&!(A.lt>0&&A.lk.length>1&&A.lk.includes(f.id)))continue;const q=at(f,f.hg);if(q.x<0||q.x>W)continue;const Y=clamp(q.y,40,H-60)-11|0;for(let i=0;i<n;i++)rect(q.x-7+i*5|0,Y,4,4,ARM.xing.c);if(m){const w=Math.min(28,4+m/f.max*60);rect(q.x-w/2|0,Y,w|0,3,f.hp<=m?'#ff4a32':'#ffffff')}if(A.lk.includes(f.id)&&A.lt>0){rect(q.x-4|0,Y-1,8,5,INK);rect(q.x-3|0,Y,6,3,ARM.suo.c)}}}}
 if(V3&&V3.raw){const r0=V3.render;V3.render=function(L,cm,dt){for(const b of bolts){b.t-=dt;const v=Math.max(0,b.t*5);for(const m of b.G.children)m.material.opacity=v;if(b.t<=0){b.S.remove(b.G);b.g.dispose();for(const m of b.G.children)m.material.dispose()}}for(let i=bolts.length;i--;)if(bolts[i].t<=0)bolts.splice(i,1);
   if(on()&&cm&&cm.rings){for(const k of A.ck)cm.rings.push(['ck'+k.i,k.x,k.y,.55,ARM.duan.c]);if(act_()&&alive())cm.rings.push(['arm',p.x,p.y,.5+(cap()&&A.n>=cap()?.06*Math.sin(clock*12):0),cur().c]);for(const m of mates())if(m.ar&&m.ar.on&&m.st!=='dead'){const v=coop.mp.get(m.id);if(v)cm.rings.push(['arm'+m.id,v.x,v.y,.5,ARM[m.ar.id].c])}}
   return r0(L,cm,dt)}}
-return{parried:parry_,ARM,AID,TMP,TID,LOCK,setArm,wake,addT,newDlg,wakeDlg,temperDlg,cap,blast,zap,fx,silver,active:act_,get A(){return A},
+return{parried:parry_,push:shov_,ARM,AID,TMP,TID,LOCK,setArm,wake,addT,newDlg,wakeDlg,temperDlg,cap,blast,zap,fx,silver,active:act_,get A(){return A},
   /* 給測試用 */
   t:{swing:()=>swing(),evaded:()=>evaded(),take:(...a)=>take(...a),clash:f=>clash(f),startAtk:t=>startAtk(t),set:(f,s,d)=>set(f,s,d),readCoop:(...a)=>readCoop(...a)}}})();
 window.towerArms=ARMS;
