@@ -126,6 +126,7 @@ git push -u origin my-feature
 | `audio.js`、`glue.js` | 音樂音效、接到遊戲事件 |
 | `soundbank.json`、`SOUND-CREDITS.md` | 真實錄音的音效和樂器音色（建置時嵌進網頁）、素材來源與授權 |
 | `versus.js` | 單挑和團戰兩套敵人打法、相剋提示（接在 `arms2.js` 後面） |
+| `guide.js` | 說明書、遊戲介紹、更新紀錄頁（接在 `ui.js` 後面）。更新紀錄由 `build.py` 從 `CHANGELOG.md` 嵌入；改了按鍵、攻防、爬塔、場地規則要改這裡的字 |
 | `sandbox.js` | 大廳的自由沙盒、木人、陪練 |
 | `brk.js` | 場景破壞：障礙物耐久、碎裂、倒下 |
 | `scene-night.js` | 六張地圖的夜景、裝飾、粒子（只管外觀，接在 `art-scene.js` 後面） |
