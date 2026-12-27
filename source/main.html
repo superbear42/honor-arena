@@ -124,6 +124,6 @@ let last=0,manual=false;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!manual){clock_t+=dt;quality(dt);frame(dt)}}
 window.duel={VS,LES,attackE:(...a)=>attackE(...a),hitFoe:(...a)=>hitFoe(...a),FEEL,STK,TRY,trySet,tryStep,tryPanel,BRK,LK,softT,freeLook,pickSoft,BOX,startBox,soloBox,boxChar,boxWpn,boxSpar,boxCtl,get pn(){return BOX.pn},ENV,killFoe,VER,MAP,towerList,towerDF,TBOSS,get bgk(){return bgk},set bgk(v){bgk=v},BST:1,get net(){return Net},get coop(){return coop},get scene(){return scene},SET,startCoop,startSolo,startPrac,lobby,stepCoop,tth,off,dist,ang,wrap,upFoes,mine,V3,act,emote,render,fit,get s(){return{p,clock,stat,inp,paused}},frame(d){clock_t+=d;frame(d)},draw3(d){clock_t+=d;draw(d)},manual(v){manual=v},aim(x,y){mv=[x,y]},atkBtn,blockBtn,dodgeBtn,ghost,onCut,DIFF,mkFoe,pickLock,toggleLock,skillBtn,grab,CLS,shoot,WPN,SK,wield,wear,hitP,take,poise,breakE,clash,get kit(){return kit},ULTS,ARTS,skOf,to(s){scene=s;render()}};
 const ff=new FontFace('Cubic','url('+FONT+')');
-Promise.all([ff.load().then(f=>document.fonts.add(f)).catch(()=>{}),...Object.keys(IMGS).map(k=>new Promise(r=>{IM[k].onload=IM[k].onerror=r;IM[k].src=IMGS[k]}))]).then(()=>{V3.init();fit();render();requestAnimationFrame(loop)});
+Promise.all([ff.load().then(f=>document.fonts.add(f)).catch(()=>{}),...Object.keys(IMGS).map(k=>new Promise(r=>{IM[k].onload=IM[k].onerror=r;IM[k].src=IMGS[k]}))]).then(async()=>{V3.init();fit();await V3.warm();render();requestAnimationFrame(loop)});
 }
 </script></body></html>

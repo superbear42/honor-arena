@@ -49,7 +49,7 @@ const A=(m,x,y,z,rx=0,ry=0,rz=0)=>{m.position.set(x,y,z);m.rotation.set(rx,ry,rz
 const bx=(w,h,d,c)=>me(new T.BoxGeometry(w,h,d),c),cy=(a,b,h,c,n=7)=>me(new T.CylinderGeometry(a,b,h,n),c),co=(r,h,c,n=6)=>me(new T.ConeGeometry(r,h,n),c),ic=(r,c)=>me(new T.IcosahedronGeometry(r,0),c),G=(...m)=>{const g=new T.Group();m.forEach(x=>g.add(x));return g};
 /* 把幾百個小零件烘成一個模型：整個場景只要畫一次，比原本的地圖還省 */
 function bake(g,opt={}){g.updateMatrixWorld(true);const P=[],N=[],C=[],I=[],col=new T.Color();let o=0;
-  g.traverse(m=>{if(!m.isMesh)return;const q=m.geometry.clone().applyMatrix4(m.matrixWorld),p=q.attributes.position,n=q.attributes.normal;col.set(m.c);for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(col.r,col.g,col.b)}if(q.index)for(let i=0;i<q.index.count;i++)I.push(q.index.getX(i)+o);else for(let i=0;i<p.count;i++)I.push(i+o);o+=p.count;q.dispose();m.geometry.dispose()});
+  g.traverse(m=>{if(!m.isMesh)return;const g0=m.geometry,q=new T.BufferGeometry();q.setAttribute('position',g0.attributes.position.clone());q.setAttribute('normal',g0.attributes.normal.clone());q.index=g0.index;q.applyMatrix4(m.matrixWorld);const p=q.attributes.position,n=q.attributes.normal;col.set(m.c);for(let i=0;i<p.count;i++){P.push(p.getX(i),p.getY(i),p.getZ(i));N.push(n.getX(i),n.getY(i),n.getZ(i));C.push(col.r,col.g,col.b)}if(q.index)for(let i=0;i<q.index.count;i++)I.push(q.index.getX(i)+o);else for(let i=0;i<p.count;i++)I.push(i+o);o+=p.count;q.dispose();m.geometry.dispose()});
   const e=new T.BufferGeometry();e.setAttribute('position',new T.Float32BufferAttribute(P,3));e.setAttribute('normal',new T.Float32BufferAttribute(N,3));e.setAttribute('color',new T.Float32BufferAttribute(C,3));e.setIndex(I);
   const m=new T.Mesh(e,new T.MeshToonMaterial({vertexColors:true,gradientMap:grad,side:opt.two?T.DoubleSide:T.FrontSide}));m.castShadow=opt.cast!==false;m.receiveShadow=true;return m}
 /* 固定亂數：每台電腦長得一樣 */
@@ -59,7 +59,8 @@ function tex(c){const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.Nearest
 const cnv=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 /* 遠景：1280 寬、左右相接。st＝天空由上到下的顏色，抖色過渡 */
 const SW=1280,SH=170;
-function skyMesh(st,paint){const[c,q]=cnv(SW,SH);for(let y=0;y<SH;y++){const v=y/SH*(st.length-1),i=Math.min(st.length-2,v|0),f=(v-i)*16;px(q,st[i],0,y,SW,1);q.fillStyle=st[i+1];for(let x=0;x<4;x++)if(BY[(y&3)*4+x]<f)for(let k=x;k<SW;k+=4)q.fillRect(k,y,1,1)}
+function skyMesh(st,paint){const[c,q]=cnv(SW,SH);for(let y=0;y<SH;y++){const v=y/SH*(st.length-1),i=Math.min(st.length-2,v|0),f=(v-i)*16;px(q,st[i],0,y,SW,1);q.fillStyle=st[i+1];for(let x=0;x<4;x++)if(BY[(y&3)*4+x]<f)q.fillRect(x,y,1,1)}
+  for(let w=4;w<SW;w*=2)q.drawImage(c,0,0,w,SH,w,0,w,SH);   // 網點每四格重複，畫一份再往右複製
   paint(q);const t=tex(c);t.wrapS=T.RepeatWrapping;t.repeat.x=-1;const h=26*2*Math.PI*SH/SW,m=new T.Mesh(new T.CylinderGeometry(26,26,h,48,1,true),new T.MeshBasicMaterial({map:t,side:T.BackSide,fog:false}));m.position.y=(h/2-.8)*GS;m.scale.y=GS;return m}
 /* 山稜線：整數倍頻的正弦相加，左右自然相接 */
 const ridge=(R,b,L)=>{const p=L.map(()=>R()*6.283);return x=>b+L.reduce((a,[n,k],i)=>a+k*Math.sin(x/SW*6.2832*n+p[i]),0)};

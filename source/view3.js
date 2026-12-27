@@ -388,4 +388,5 @@ function clear(){for(const o of rigs.values()){free(o.root);scene3.remove(o.root
 /*MOTION3*/
 /*ART*/
 /*SKILLFX*/
-return{...XFX,get raw(){return{scene:scene3}},get info(){return R.info.render},get mem(){return R.info.memory},has:id=>rigs.has(id),shadow(n){if(!ok)return;shadowQ(n)},render,project,dropGear,sever,clear,init,resize,spark,blood,dust,shock,star3,smoke,chain,net,rain,slash}})();
+/*SMOOTH*/
+return{...XFX,warm,get lab(){return{R,rigs,OC,PQ,prox}},get raw(){return{scene:scene3}},get info(){return R.info.render},get mem(){return R.info.memory},has:id=>rigs.has(id),shadow(n){if(!ok)return;shadowQ(n)},render,project,dropGear,sever,clear,init,resize,spark,blood,dust,shock,star3,smoke,chain,net,rain,slash}})();

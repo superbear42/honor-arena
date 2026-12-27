@@ -38,11 +38,11 @@
 
 - **audio.js**（43KB）亂世擂台 聲音模組 第二版：SND 75、snk 159、sfx 160
 - **glue.js**（5KB）把聲音接到遊戲：out 4、audio 5、matE 12、foeSwing 13、hot 28
-- **view3.js**（67KB）立體畫面：box 24、free 178、side 191、spark 337、dust 340、shock 341、render 350、add 370
+- **view3.js**（68KB）立體畫面：box 24、free 178、side 191、spark 337、dust 340、shock 341、render 350、add 370
 - **classes-view.js**（22KB）四個新職業的外觀：fold 13、XFX 105
 - **duel-view.js**（2KB）武學的姿勢、丟出去的兵器
 - **gear.js**（19KB）武器、技能、護甲、地上物品：WPN 4、WID 22、pool 62、GOLD_ 70、once 78、strikeOn 96、dir 103、back 103
-- **maps.js**（25KB）新地圖：竹林、雪嶺、羅馬競技場：MAP 8、ALL 17、solve 27、next 44、rng 56、crowd 72、fire 75、build 151
+- **maps.js**（25KB）新地圖：竹林、雪嶺、羅馬競技場：MAP 8、ALL 17、solve 27、next 44、rng 56、crowd 73、fire 76、build 152
 - **arsenal.js**（15KB）職業、遠程武器、新武器的技能：CLS 3、CKEY 12、cls 12、power 15、landed 17、from 37、leg 44、dash 81
 - **classes.js**（15KB）四個新職業：斯巴達戰士、蒙古戰士、豹戰士、關刀武將：bleed 30、XSK 80
 - **duel.js**（13KB）攻防克制：架勢、拼刀、鬥志、起手、配招：poise 9、execDm 17、gain 19、free_ 20、clash 27、kit 45、skOf 46、CAST 48
@@ -61,7 +61,7 @@
 - **tower-arms.js**（22KB）爬塔的武器：神兵、覺醒、淬鍊：ARMS 7、ARM 10、blast 41、hold 53、temperDlg 66、charge 92、cap 93
 - **tower-scene.js**（20KB）爬塔的場面、人物、身法和同伴：host 7、roll 16、join 27
 - **tower-boss.js**（9KB）爬塔 BOSS 的場地機制：split 29、rocks 34
-- **tower-orn.js**（21KB）爬塔的飾品：calm 36、state 65、mine_ 66、tagOf 73、dlg 77
+- **tower-orn.js**（21KB）爬塔的飾品：calm 36、PIX 39、state 65、mine_ 66、tagOf 73、dlg 77
 - **tower-coin.js**（5KB）爬塔的銀兩花在哪：again 11、level 17
 - **tower-ui.js**（8KB）爬塔的畫面：選卡、商店、神兵、右上角、我的搭配：TUI 5、art 11
 - **tryout.js**（4KB）練習場與大廳：隨時換職業、武器、招式：trying 6
@@ -76,15 +76,16 @@
 - **motion2.js**（16KB）動作第二批：野獸的脊椎與撲擊、十二種絕技的專屬姿勢：bear 12、ULT 79
 - **motion3.js**（13KB）身體不穿模：手、手肘、武器避開軀幹和頭：inBody 9、reach 18、fitBody 20、fast 20
 - **feel-view.js**（7KB）普通攻擊的姿勢：依武器和連段第幾下換動作
-- **skillfx.js**（41KB）武器技能（E、C）的動作和特效：flat 18、spike 54、fist 74、slam 176
+- **skillfx.js**（41KB）武器技能（E、C）的動作和特效：put_ 15、flat 18、spike 54、fist 74、slam 176
 - **arms2-view.js**（19KB）細劍、齊眉棍、鏈錘、蛇腹劍：模型、姿勢、技能
 - **arm-grade.js**（17KB）武器升級的外觀
+- **smooth.js**（11KB）：pin 12、skin 20、warm 32
 - **art-core.js**（27KB）三渲二美術：材質、描邊、造型工具：LOOK 6、RIG 9、pth 68、deco 83、lathe 89、loft 93、deca 107、disc 108
 - **art-people.js**（44KB）三渲二美術：人物：limb 3、flesh 5、boot 12、swingers 21、fur 23、lock 38、belt 55、stack 58
 - **art-things.js**（18KB）三渲二美術：武器與野獸：wrapG 2、ext 7、eye 47
 - **art-scene.js**（22KB）三渲二美術：場景：rndS 2、cvs 3、SW_ 8、PAINT 9、SKY 18
 - **scene-night.js**（32KB）燈火夜祭：六張地圖的夜景、小裝飾、粒子
-- **scene-pixel.js**（29KB）場景的像素貼圖與光影
+- **scene-pixel.js**（29KB）場景的像素貼圖與光影：run_ 18
 - **detail.js**（28KB）十二職業的細節：cloth 35、horn 53
 - **arm-look.js**（18KB）十把神兵的專屬模型：glow 7、rock 15
 - **foe-look.js**（15KB）敵我一眼分清：tag 56
@@ -123,6 +124,7 @@
 - stepP：classes、env、lockon、feel
 - H.next：tower-arms、tower-orn、tower-coin
 - gotHit：classes、env、arms2
+- init：smooth、art-core、scene-night
 - newPose：classes-view、motion3、arms2-view
 - newSkillPose：classes-view、duel-view、motion2
 - push：env、tower-run、lesson
@@ -135,10 +137,10 @@
 - arrowMe：classes、arms2
 - attackE：env、versus
 - clash：tower-arms、tower-orn
+- clear：skillfx、smooth
 - dodgeBtn：tower-arms、tower-orn
 - draw：sandbox、tower-meta
 - hurtE：sandbox、versus
-- init：art-core、scene-night
 - newSkill：classes、env
 - onCut：sandbox、lesson
 - overhead：sandbox、tower-run

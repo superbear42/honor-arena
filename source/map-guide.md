@@ -26,4 +26,5 @@
 | 角色姿勢、招式特效 | `motion.js`、`feel-view.js`、`skillfx.js` |
 | 連線欄位（新增資料要放行） | `net.js`：`okState`；`core.js`：`readCoop` |
 | 說明書、遊戲介紹、更新紀錄頁 | `guide.js`（內容來自 `CHANGELOG.md` 和遊戲資料） |
+| 載入、進場、打鬥中的停頓，影子合併 | `smooth.js`；新增材質種類要加進 `warmG` |
 | 版本號 | `main.html`：`VER` |
