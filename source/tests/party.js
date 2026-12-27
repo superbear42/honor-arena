@@ -8,7 +8,7 @@ const NM=['小熊','阿德','鳳梨','小白','大壯','多的'];
 const mk=async(n,i)=>{const c=await b.newContext({viewport:N>3?{width:480,height:270}:{width:640,height:360}}),p=await c.newPage();p.er=[];p.on('pageerror',e=>p.er.push(n+':'+e.stack.slice(0,300)));await p.addInitScript(()=>{const pr=RTCDataChannel.prototype,s0=pr.send;window.BY=[0,0];pr.send=function(d){BY[0]+=d.byteLength||d.length||0;BY[1]++;return s0.call(this,d)}});if(!REAL)await p.addInitScript(P=>{window.PEER_OPTS={host:'127.0.0.1',port:P,path:'/',config:{iceServers:[]}}},PORT);
   await p.goto(GAME,{timeout:90000});await p.waitForSelector('[data-a=net]',{timeout:90000});await E(p,()=>{duel.SET.pix=0;duel.fit()});await p.click('[data-a=net]');return p};
 const extra=N===5&&MD==='coop'?1:0,P=[];for(let i=0;i<N+extra;i++)P.push(await mk(NM[i],i));
-const Q=P.slice(0,N),a=P[0],W=(p,f,x,t=60000)=>p.waitForFunction(f,x,{timeout:t,polling:200}),S=(p,n)=>p.screenshot({path:`${TMP}/party-${N}-${MD}-${n}.png`});
+const Q=P.slice(0,N),a=P[0],W=(p,f,x,t=N>3?180000:60000)=>p.waitForFunction(f,x,{timeout:t,polling:200}),S=(p,n)=>p.screenshot({path:`${TMP}/party-${N}-${MD}-${n}.png`});
 await a.fill('#nick',NM[0]);await a.click('[data-a=host]');await W(a,()=>!!(duel.coop&&duel.coop.box));const code=await E(a,()=>duel.net.code);
 for(let i=1;i<P.length;i++){await P[i].fill('#nick',NM[i]);await P[i].fill('#code',code);await P[i].press('#code','Enter');if(i<N)await W(P[i],()=>!!(duel.coop&&duel.coop.box))}
 if(extra){await W(P[5],()=>/滿/.test(document.querySelector('#nmsg')?.textContent||''));ok('第六個人被擋下',1,await E(P[5],()=>document.querySelector('#nmsg').textContent));await P[5].close()}

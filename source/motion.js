@@ -20,7 +20,7 @@ function spine(o){if(o.spG===o.gear)return;o.spG=o.gear;if(!o.pel){o.pel=new T.B
 const qp=new T.Quaternion(),Bv=new T.Vector3(),Hv=new T.Vector3(),ease=q=>q*q*(3-2*q),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
 /* 腳步。站著時腳釘在地上，身體轉太多才換腳；走動時步幅跟著速度算，腳不會在地上滑 */
 function feet(o,a,P,dt,c){const{x,y,f}=a,{mv,st,kf,rn}=c,Z=o.root.scale.x,th=-f-Math.PI/2,C_=Math.cos(th),S_=Math.sin(th),R=o.ft||(o.ft=[0,1].map(()=>({F:new T.Vector3(),x:0,y:0,a:0,t:-1,up:0}))),v=o.sp/Z,D=.62-.2*clamp((v-1)/3,0,1),dl=Math.hypot(o.lvr,o.lvf)||1,dr=o.lvr/dl,df=o.lvf/dl,Am=Math.min(.18+.1*v,.5-.09*rn)*(1-.3*Math.abs(dr));
-  if(v>.15)o.ph+=dt*Math.min(16,Math.max(3.2,v*D*Math.PI/Am));const free_=st==='roll'||st==='dead'||st==='spinning'||st==='hop'||st==='skill'||P.spin||P.hop||o.sit>.05||P.step,g=c.sty,V=(o.sv&&o.sv.lg)||0;
+  if(v>.15)o.ph+=dt*Math.min(16,Math.max(3.2,v*D*Math.PI/Am));const free_=st==='roll'||st==='dead'||st==='spinning'||st==='hop'||st==='skill'||P.spin||P.spun||P.hop||o.sit>.05||P.step,g=c.sty,V=(o.sv&&o.sv.lg)||0;
   for(let i=0;i<2;i++){const s=i?-1:1,q=R[i],u=((o.ph/6.2832+i*.5)%1+1)%1;let p,up;
     if(u<D){p=1-2*u/D;const e=u/D;up=e>.72?(.055+.05*rn)*(e-.72)/.28:0;q.pt=e<.16?.35*(1-e/.16):e>.6?-.75*(e-.6)/.4:0}else{const e=(u-D)/(1-D);p=-1+2*ease(e)-.34*rn*Math.sin(e*Math.PI)*(1-e);up=(.055+.05*rn)*(1-e)+Math.sin(Math.pow(e,.8)*Math.PI)*(.09+.2*rn);q.pt=e<.6?-.75-.35*Math.sin(e/.6*Math.PI):-.75+1.1*(e-.6)/.4}
     // 站姿：左右腳一前一後，隨側身轉動
@@ -57,7 +57,7 @@ function animate(o,a,dt){const{x,y,f,st,ad,t,dur}=a;let sp=0,fw=0,rt_=0;spine(o)
   // 倒下：膝蓋先軟，再加速倒地，落地小彈一下
   if(dead){const q=clamp(t/(a.knee?.35:.62),0,1);o.fall=Math.max(o.fall,a.knee?ease(q):q*q*q);if(!a.knee&&t>.62&&t<.86)o.fall=1-.05*Math.sin((t-.62)/.24*3.14)}else o.fall+=(0-o.fall)*Math.min(1,dt*8);
   const kneel=dead&&a.knee,kf=kneel?o.fall:0,fd=o.fd||1;
-  o.root.position.set(x,(P.hop||0)+(a.lf>0?1.5*Math.sin(Math.min(1,a.lf/.7)*3.14):0),y);o.root.rotation.set(0,-f-Math.PI/2+(st==='spinning'?-t*26:st==='skill'&&P.spin?-t*(P.spin>1?P.spin:ad==='swp'?11:15):0),0);
+  o.root.position.set(x,(P.hop||0)+(a.lf>0?1.5*Math.sin(Math.min(1,a.lf/.7)*3.14):0),y);o.root.rotation.set(0,-f-Math.PI/2+(st==='spinning'?-t*26:st==='skill'&&P.spin?-t*(P.spin>1?P.spin:ad==='swp'?11:15):0)+(P.spun||0),0);
   if(dead&&!a.knee){o.root.rotation.order='YXZ';o.root.rotation.x=o.fall*1.45*fd;o.root.rotation.z=(o.sd-.5)*.5*o.fall;o.root.position.y=.13*o.fall}
   if(st==='roll'){const q=clamp(t/(dur*.86),0,1),th=-6.283*(q*q*(3-2*q)),h=.5;o.root.rotation.order='YXZ';o.root.rotation.x=th;const s=h*Math.sin(-th),c=h*Math.cos(th);o.root.position.set(x-Math.cos(f)*s,h-c-.16*Math.sin(q*3.14),y-Math.sin(f)*s);o.rl=1;o.tk=Math.sin(q*3.14)}else{o.tk=0;if(o.rl&&!dead){o.rl=0;o.root.rotation.x=0}}
   const lame=!!(o.cut>0&&o.cut&24)&&!dead;o.lm=(o.lm||0)+((lame?1:0)-(o.lm||0))*Math.min(1,dt*7);
