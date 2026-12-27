@@ -218,9 +218,9 @@ input[type=text]:focus{outline:var(--p) solid var(--gold);outline-offset:calc(va
 @media (max-height:660px){.sheet.help{font-size:calc(var(--p)*12)}.help .hb{min-height:0}}
 .sheet .set{grid-template-columns:calc(var(--p)*72) 1fr}
 .pn.kit{width:calc(var(--p)*292);gap:calc(var(--p)*4);padding-bottom:calc(var(--p)*7)}
-.opts.o1 button{line-height:calc(var(--p)*13)}
+.opts.o1{grid-template-columns:repeat(8,minmax(0,1fr))}.opts.o1 button{position:relative}.opts.o1 img{width:calc(var(--p)*28)}.opts.o1 span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .kit .info{flex:none}.opts.o1 span{white-space:nowrap}
-@media (max-height:680px){.pn.kit{padding-top:calc(var(--p)*6)}.opts.o1{grid-template-columns:repeat(10,1fr)}.opts.o1 img{width:calc(var(--p)*22)}.opts.o1 span{display:none}}
+@media (max-height:680px){.pn.kit{padding-top:calc(var(--p)*6)}.opts.o1{grid-template-columns:repeat(12,minmax(0,1fr))}.opts.o1 img{width:calc(var(--p)*18)}}
 
 /* 共用外觀：漆木牌、黃銅、和紙。框的圖由 skin.js 產生，和 canvas 同一張 */
 :root{--ink:#0e0a10;--lac:#1d1418;--lac2:#33222a;--wood:#6b4128;--brass:#b98a45;--brass-l:#f0cf86;--brass-d:#6e4c2a;--gold:#ffcf5a;--paper:#f4e6c8;--red:#cf3f2c;--jade:#7fdc92;--steel:#b3b0b8;--dim:#8a7f86;--purp:#c77dff;--night:#1d1418}
@@ -4645,7 +4645,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 版本號：每次更新都要往上加。連線時每個人的版本必須一樣 */
 /* 場地比第一版大幾倍；所有位置都乘這個數，改這裡就全部跟著變 */
 const GS=1.3;
-const VER='1.23.0',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
+const VER='1.24.0',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
 const SET={sens:100,vol:50,mus:80,shake:100,pix:1,inv:0,lk:0,blood:1,limb:1,auto:1,name:'',char:'s',df:1,mode:0,crs:0,map:0,ff:1,trained:0,lo:{},tower:0,tfl:1,stk:0};
 try{const o=JSON.parse(localStorage.getItem('honor-set')||'{}');for(const k in SET)if(typeof o[k]===typeof SET[k])SET[k]=o[k]}catch(e){}
 function save(){try{localStorage.setItem('honor-set',JSON.stringify(SET))}catch(e){}}
@@ -5494,11 +5494,16 @@ function spr(o,q,to,w,z,dt){const V=o.sv||(o.sv={});let x=o[q]??to,v=V[q]||0;con
 /* 出刀時直接追上目標，並記住速度，收招時才有慣性 */
 const AX=['x','y','z'];
 function sprV(o,q,to,w,z,dt,snap){const V=o.sv||(o.sv={}),v=o[q],b=V[q]||(V[q]=[0,0,0]);for(let i=0;i<3;i++){const c=AX[i],t=i===2?-to[2]:to[i];if(snap){const x=v[c]+(t-v[c])*Math.min(1,dt*snap);if(dt>0)b[i]=clamp((x-v[c])/dt,-9,9)*.45;v[c]=x}else{const n=Math.min(10,Math.ceil(w*dt/.35)||1),h=Math.min(dt,.1)/n;let x=v[c],u=b[i];for(let j=0;j<n;j++){u+=(w*w*(t-x)-2*z*w*u)*h;x+=u*h}v[c]=x;b[i]=u}}}
+/* 裙甲、腰布、下襬：跟著大腿走。前片只被往前抬的腿推起來、後片只被往後踢的腿推起來，腿才不會穿出來。
+   骨頭 2～5＝右前、左前、右後、左後 */
+const sm_=q=>{q=clamp(q,0,1);return q*q*(3-2*q)};
+function skW(x,y,z,I,W_,j){const k=sm_((.92-y)/.26)*(1-sm_((Math.abs(z)-.33)/.06));if(k<.01)return;const r=sm_((x+.1)/.2),f=sm_((.1-z)/.2),w=[r*f,(1-r)*f,r*(1-f),(1-r)*(1-f)],o=[0,1,2,3].sort((a,b)=>w[b]-w[a]).slice(0,3),n=o.reduce((s,i)=>s+w[i],0);I[j]=1;W_[j]=1-k;o.forEach((i,q)=>{I[j+1+q]=2+i;W_[j+1+q]=k*w[i]/n})}
+function skirtPose(o,i,S,E,qi){Bv.subVectors(E,S).applyQuaternion(qi);const f=clamp(Math.atan2(-Bv.z,-Bv.y),-1.3,1.7),l=clamp(Math.atan2(Bv.x,Math.hypot(Bv.y,Bv.z)),-.6,.6)*.7;(o.tp||(o.tp=[0,0]))[i]=f;o.skb[i].rotation.set(Math.max(f,-.04),0,l);o.skb[i+2].rotation.set(Math.min(f,.06),0,l)}
 /* 腰：身體網格下半部跟骨盆、上半部跟胸口，中間平滑過渡 */
 const I4=new T.Matrix4();
-function spine(o){if(o.spG===o.gear)return;o.spG=o.gear;if(!o.pel){o.pel=new T.Bone();const c=new T.Bone();o.up.add(o.pel,c);o.skel=new T.Skeleton([c,o.pel],[I4.clone(),I4.clone()]);for(const g of o.up.children.slice())if(g.isGroup&&g!==o.hd&&g.position.y>.6&&g.position.y<1.05)o.pel.add(g)}
+function spine(o){if(o.spG===o.gear)return;o.spG=o.gear;if(!o.pel){o.pel=new T.Bone();const c=new T.Bone();o.up.add(o.pel,c);o.skb=[0,1,2,3].map(i=>{const b=new T.Bone();b.position.set(i%2?-.105:.105,.86,0);o.pel.add(b);return b});o.skel=new T.Skeleton([c,o.pel,...o.skb],[I4.clone(),I4.clone(),...o.skb.map(b=>new T.Matrix4().makeTranslation(-b.position.x,-.86,0))]);for(const g of o.up.children.slice())if(g.isGroup&&g!==o.hd&&g.position.y>.6&&g.position.y<1.05)o.pel.add(g)}
   for(const G of[o.up,...Object.keys(o.gear).filter(k=>k!=='h').map(k=>o.gear[k])])for(const m of G.children.slice()){if(!m.isMesh||!m.baked)continue;if(m.isSkinnedMesh){m.skeleton=o.skel;continue}const g=m.geometry,P=g.attributes.position,n=P.count;if(!g.boundingBox)g.computeBoundingBox();if(g.boundingBox.min.y>1.24)continue;
-    const I=new Uint8Array(n*4),W_=new Float32Array(n*4);for(let i=0;i<n;i++){const q=clamp((P.getY(i)-.97)/.29,0,1),c=q*q*(3-2*q);I[i*4+1]=1;W_[i*4]=c;W_[i*4+1]=1-c}g.setAttribute('skinIndex',new T.BufferAttribute(I,4));g.setAttribute('skinWeight',new T.BufferAttribute(W_,4));if(!g.boundingSphere)g.computeBoundingSphere();
+    const I=new Uint8Array(n*4),W_=new Float32Array(n*4);for(let i=0;i<n;i++){const q=clamp((P.getY(i)-.97)/.29,0,1),c=q*q*(3-2*q);I[i*4+1]=1;W_[i*4]=c;W_[i*4+1]=1-c;skW(P.getX(i),P.getY(i),P.getZ(i),I,W_,i*4)}g.setAttribute('skinIndex',new T.BufferAttribute(I,4));g.setAttribute('skinWeight',new T.BufferAttribute(W_,4));if(!g.boundingSphere)g.computeBoundingSphere();
     const s=new T.SkinnedMesh(g,m.material);s.bind(o.skel,I4);s.boundingSphere=g.boundingSphere.clone();s.boundingSphere.radius+=.25;s.castShadow=m.castShadow;s.receiveShadow=true;s.baked=1;s.om=m.om;s.gm=m.gm;s.gs=m.gs;s.clone=function(){const q=new T.Mesh(this.geometry,this.material);q.castShadow=this.castShadow;q.receiveShadow=true;return q};G.remove(m);G.add(s)}}
 {const free0=free;free=function(q){if(q.traverse)q.traverse(m=>{if(m.isSkinnedMesh&&m.skeleton&&m.skeleton.boneTexture)m.skeleton.dispose()});free0(q)}}
 const qp=new T.Quaternion(),Bv=new T.Vector3(),Hv=new T.Vector3(),ease=q=>q*q*(3-2*q),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -5508,7 +5513,7 @@ function feet(o,a,P,dt,c){const{x,y,f}=a,{mv,st,kf,rn}=c,Z=o.root.scale.x,th=-f-
   for(let i=0;i<2;i++){const s=i?-1:1,q=R[i],u=((o.ph/6.2832+i*.5)%1+1)%1;let p,up;
     if(u<D){p=1-2*u/D;const e=u/D;up=e>.72?(.055+.05*rn)*(e-.72)/.28:0;q.pt=e<.16?.35*(1-e/.16):e>.6?-.75*(e-.6)/.4:0}else{const e=(u-D)/(1-D);p=-1+2*ease(e)-.34*rn*Math.sin(e*Math.PI)*(1-e);up=(.055+.05*rn)*(1-e)+Math.sin(Math.pow(e,.8)*Math.PI)*(.09+.2*rn);q.pt=e<.6?-.75-.35*Math.sin(e/.6*Math.PI):-.75+1.1*(e-.6)/.4}
     // 站姿：左右腳一前一後，隨側身轉動
-    const hx=s*(.13+.04*(1-mv)+g.wd*(1-.6*mv)+.13*o.sit),hf=(i?.12:-.12)*(1-mv)*(1.2-1.2*o.sit)+(i?1:-1)*(o.lg||0)*(1-.5*mv)-(i?0:.35)*kf+.42*o.sit,F=q.F.set(hx+p*Am*dr*mv+(P.step?.05*P.step:0),0,-(hf+p*Am*df*mv));let lift=up*mv+(P.step&&P.step*s>0?.1*Math.abs(P.step):0),yaw=-s*(.16+.1*(1-mv))-c.yw*.5*(1-mv);
+    const hx=s*(.13+.04*(1-mv)+g.wd*(1-.6*mv)+.13*o.sit),hf=(i?.12:-.12)*(1-mv)*(1.2-1.2*o.sit)+(i?1:-1)*(o.lg||0)*(1-.5*mv)-(i?0:.35)*kf+.42*o.sit,F=q.F.set(hx+p*Am*dr*mv+(P.step?.05*P.step:0),0,-(hf+p*Am*df*mv));let lift=up*mv+(P.step&&P.step*s>0?.1*Math.abs(P.step):0),yaw=-s*(.16+.1*(1-mv))+c.yw*.5*(1-mv);
     const wx=x+(F.x*C_+F.z*S_)*Z,wy=y+(-F.x*S_+F.z*C_)*Z;
     if(free_||mv>.3||q.n===undefined){q.n=1;q.x=wx;q.y=wy;q.a=yaw+th;q.t=-1}
     else{const o2=R[1-i],e=Math.hypot(wx-q.x,wy-q.y)/Z,da=Math.abs(wrapA(yaw+th-q.a));if(q.t<0&&(e>.1||da>.5)&&(o2.t<0||e>.3)){q.t=0;q.x0=q.x;q.y0=q.y;q.a0=q.a;q.h=Math.min(.1,.03+e*.2)}
@@ -5535,7 +5540,7 @@ function animate(o,a,dt){const{x,y,f,st,ad,t,dur}=a;let sp=0,fw=0,rt_=0;spine(o)
   spr(o,'lean',lnT,snap?30:15,rec?.62:.8,dt);spr(o,'tw',twT,snap?42:rec?13:17,rec?.6:.82,dt);spr(o,'cr',P.cr+(calm_?sty.cr*(1-.5*mv):0),13,.9,dt);spr(o,'rol',(P.rl||0)+clamp(o.ar*.01,-.14,.14)*(calm_?1:0),15,.8,dt);
   // 骨盆比胸口早到：出刀時先轉腰，再帶動肩膀和手
   const side_=side(ad)*(a.mir||1),hyT=hold?clamp(side_*.62+(ad==='T'?.4:0),-.7,.7):st==='wind'?o.tw*.42:st==='recover'?P.tw*.6:(st==='ready'||st==='guard'?sty.yw:o.tw*.35)*(1-.7*mv)+.13*sG*loc;spr(o,'hy',st==='roll'||dead||P.spin?0:hyT,hold?34:13,.85,dt);
-  spr(o,'wt',hold?.1:st==='wind'?-.09:st==='recover'?.045:st==='hit'||st==='stag'?-.07:st==='charge'?.05:0,hold?26:12,.8,dt);
+  o.hy=clamp(o.hy,o.tw-TWMAX,o.tw+TWMAX);spr(o,'wt',hold?.1:st==='wind'?-.09:st==='recover'?.045:st==='hit'||st==='stag'?-.07:st==='charge'?.05:0,hold?26:12,.8,dt);
   o.free+=((P.free||0)-o.free)*Math.min(1,dt*12);const ez=(q,v,k)=>o[q]=(o[q]||0)+((v||0)-(o[q]||0))*Math.min(1,dt*k);ez('sit',P.sit,7);ez('sway',(P.sway||0)+sty.sw*idle*Math.sin(clock_t*1.3+seed*0+x*2)-.022*Math.cos(o.ph)*loc*(1-.5*rn),20);spr(o,'hdp',(P.hd||0),16,.6,dt);ez('hrl',P.hr,12);
   o.lg=(o.lg||0)+((P.lg||0)*1.3-(o.lg||0))*Math.min(1,dt*(hold?26:9));{const z=st==='wind'||hold?1.2:1;o.big=(o.big||1)+(z-(o.big||1))*Math.min(1,dt*10);o.wp.scale.setScalar(o.big)}
   // 倒下：膝蓋先軟，再加速倒地，落地小彈一下
@@ -5551,24 +5556,25 @@ function animate(o,a,dt){const{x,y,f,st,ad,t,dur}=a;let sp=0,fw=0,rt_=0;spine(o)
   const drop=(kneel?.42:0)*o.fall+o.cr+.55*o.sit+.4*(o.lm||0)+o.dp+buck,bob=o.sp>.4?rn*(.1*Math.abs(Math.sin(o.ph+.6))-.02):.007*br*idle;
   o.up.position.set(o.sway,bob-drop,-wt);
   // 以腰為軸前傾、扭轉；骨盆只跟一部分，剩下的由腰彎出來
-  el.set(-lean,-o.tw,o.rol,'YXZ');qa.setFromEuler(el);o.up.quaternion.copy(qa);B.set(0,.95,0);A.copy(B).applyQuaternion(qa);o.up.position.add(B).sub(A);
-  const pk=st==='roll'?1:.38;el.set(-lean*pk,-(st==='roll'?o.tw:o.hy),o.rol*.4+(sG>0?1:-1)*0+.055*Math.cos(o.ph)*loc,'YXZ');qp.setFromEuler(el);Bv.set(o.sway,.95+bob-drop,-wt);
+  el.set(-lean,o.tw,o.rol,'YXZ');qa.setFromEuler(el);o.up.quaternion.copy(qa);B.set(0,.95,0);A.copy(B).applyQuaternion(qa);o.up.position.add(B).sub(A);
+  const pk=st==='roll'?1:.38;el.set(-lean*pk,st==='roll'?o.tw:o.hy,o.rol*.4+(sG>0?1:-1)*0+.055*Math.cos(o.ph)*loc,'YXZ');qp.setFromEuler(el);Bv.set(o.sway,.95+bob-drop,-wt);
   o.pel.quaternion.copy(qa).invert().multiply(qp);o.pel.position.copy(B).sub(A.copy(B).applyQuaternion(o.pel.quaternion));
   // 頭保持看著對手
-  o.hd.rotation.set(lean*.72-o.hdp,o.tw*.82+(a.look||0),o.hrl-o.rol*.5);
+  o.hd.rotation.set(lean*.72-o.hdp,-clamp(o.tw*.82,-1.25,1.25)+(a.look||0),o.hrl-o.rol*.5);
   const sh=(i,v,h)=>{v.set(i?-.25:.25,1.42,0).applyQuaternion(qa).add(o.up.position);if(h){Hv.subVectors(h,v);const l=Hv.length();v.addScaledVector(Hv,Math.min(.05,Math.max(0,l-.36)*.25)/(l||1))}return v};
   const d=N.copy(o.d).normalize(),gp=new T.Vector3(o.g.x+o.sway*.6,o.g.y-drop+bob,o.g.z-wt),h0=gp.clone(),sgp=new T.Vector3(o.sg.x+o.sway*.6,o.sg.y-drop+bob,o.sg.z-wt),h1=o.shield?sgp:gp.clone().addScaledVector(d,o.hold).lerp(sgp,o.free);if(o.off){h1.set(-gp.x-.04,gp.y-.02,gp.z+.03);if(o.free>.3)h1.lerp(sgp,o.free)}if(o.sit>.02){gp.y+=.45*o.sit;h0.y+=.45*o.sit;h1.y+=.45*o.sit}
-  fitBody(o,a,P,d,gp,h0,h1,dt);const S=new T.Vector3(),E=new T.Vector3(),pole=new T.Vector3(),ct=o.cut>0?o.cut:0;if(ct&2&&o.wid!=='non')h1.copy(gp);
-  for(let i=0;i<2;i++){let hi=i?h1:h0;sh(i,S,hi);pole.set(i?-.8:.8,-.7,.35);ik(S,hi,.31,.31,pole,E);elbow(o,S,E,hi,i,dt);if(ct&(i?4:2)){hi.set(S.x+(i?-.1:.1),S.y-.5,S.z-.05);ik(S,hi,.31,.31,pole,E);E.lerp(S,.25);o.cap[i?'r':'l'].position.copy(E)}span(o.ua[i],S,E);span(o.fa[i],E,hi);o.hand[i].position.copy(hi)}if(ct&1)o.cap.h.position.set(0,1.5,0).applyQuaternion(o.up.quaternion).add(o.up.position);
-  o.wp.position.copy(h0);qa.setFromUnitVectors(UP,d);o.wp.quaternion.copy(qa);
+  fitBody(o,a,P,d,gp,h0,h1,dt);(o.wdr||(o.wdr=new T.Vector3())).copy(d);const S=new T.Vector3(),E=new T.Vector3(),pole=new T.Vector3(),ct=o.cut>0?o.cut:0;if(ct&2&&o.wid!=='non')h1.copy(gp);
+  for(let i=0;i<2;i++){let hi=i?h1:h0;sh(i,S,hi);pole.set(i?-.8:.8,-.7,.35);ik(S,hi,.31,.31,pole,E);elbow(o,S,E,hi,i,dt);if(!i)wrist(o,E,hi,d);if(ct&(i?4:2)){hi.set(S.x+(i?-.1:.1),S.y-.5,S.z-.05);ik(S,hi,.31,.31,pole,E);E.lerp(S,.25);o.cap[i?'r':'l'].position.copy(E)}span(o.ua[i],S,E);span(o.fa[i],E,hi);o.hand[i].position.copy(hi)}if(ct&1)o.cap.h.position.set(0,1.5,0).applyQuaternion(o.up.quaternion).add(o.up.position);
+  o.wp.position.copy(h0).addScaledVector(d,slideGrip(o,h0,d,dt));qa.setFromUnitVectors(UP,d);o.wp.quaternion.copy(qa);
   o.wp.visible=!(ct&2)&&!(P.gone);if(o.wid==='ton')o.wp.rotateY(1.57);
   if(o.axe){M.set(P.tw||.01,0,-1).applyQuaternion(qa.clone().invert());o.wp.rotateY(Math.atan2(-(-1),0)-0+(st==='strike'||st==='wind'?(side(ad)*a.mir>=0?Math.PI:0):0))}
   if(o.off){o.off.position.copy(h1);const V_=o.odv||(o.odv=new T.Vector3(0,1,0));if(P.od)lerpV(V_,P.od,k);else V_.set(-d.x,d.y,d.z);M.copy(V_).normalize();if(o.str){el.set(P.up?0:.4,0,P.tilt||.12);o.off.quaternion.setFromEuler(el);for(let i=0;i<2;i++){const z=i?-1:1;S.set(0,z*.72,.17).applyQuaternion(o.off.quaternion).add(h1);o.str[i].visible=!(ct&4);if(P.draw)E.copy(h0);else E.set(0,0,.17).applyQuaternion(o.off.quaternion).add(h1);span(o.str[i],S,E)}}else{qa.setFromUnitVectors(UP,M);o.off.quaternion.copy(qa)}}
   if(o.shield){o.shield.position.copy(h1).add(new T.Vector3(0,0,-.07));o.shield.rotation.set(0,-(h1.x)*.9,0)}
   // 腿：接在會轉動的骨盆上
-  for(let i=0;i<2;i++){const s=i?-1:1,q=FT[i],F=q.F;S.set(s*.105,-.09,0).applyQuaternion(qp).add(Bv);
+  const bx=Bv.x,by=Bv.y,bz=Bv.z,qi=qa.copy(qp).invert();
+  for(let i=0;i<2;i++){const s=i?-1:1,q=FT[i],F=q.F;S.set(s*.105,-.09,0).applyQuaternion(qp);S.x+=bx;S.y+=by;S.z+=bz;
     if(o.tk>.01)F.lerp(L(s*.12,.42,.3),o.tk*.85);if(dead&&!a.knee){F.z+=(i?-.05:.14)*o.fall;F.y+=(i?.02:.2)*o.fall*(fd>0?1:.3)}
-    o.foot[i].rotation.y=q.yaw;footPitch(o,i,q,rn*(calm_?1:0));pole.set(s*(.2+.9*o.sit)-Math.sin(q.yaw)*.4,.5*o.sit,-1);ik(S,F,.43,.42,pole,E);if(ct&(i?16:8)){E.lerp(S,.3);o.cap[i?'tr':'tl'].position.copy(E)}span(o.th[i],S,E);span(o.sh[i],E,F);o.foot[i].position.copy(F).add(new T.Vector3(0,-.04,-.05))}
+    o.foot[i].rotation.y=q.yaw;footPitch(o,i,q,rn*(calm_?1:0));pole.set(s*(.2+.9*o.sit)-Math.sin(q.yaw)*.4,.5*o.sit,-1);ik(S,F,.43,.42,pole,E);if(ct&(i?16:8)){E.lerp(S,.3);o.cap[i?'tr':'tl'].position.copy(E)}span(o.th[i],S,E);skirtPose(o,i,S,E,qi);span(o.sh[i],E,F);o.foot[i].position.copy(F).add(new T.Vector3(0,-.04,-.05))}
   if(a.arm)for(const q in o.gear)o.gear[q].visible=a.arm[q]>0;
   {const ex=a.ex||(dead?'dead':st==='hit'||st==='stag'?'pain':st==='strike'||st==='roar'||st==='charge'||st==='spinning'||st==='skill'?'shout':st==='wind'||st==='block'||a.rage?'angry':st==='fear'||a.tired?'scared':st==='emote'?({taunt:'smug',cheer:'happy',laugh:'laugh',clap:'happy',dance:'happy',point:'shout',sit:'calm',bow:'dead'})[ad]:'calm');setFace(o,ex,dt);
     if(o.slit){const c=ex==='angry'||ex==='shout'?1.5:ex==='pain'||ex==='dead'?.25:ex==='happy'||ex==='laugh'?.6:1;for(const q of o.slit){q.scale.y=o.bl<0?.1:c;q.visible=!dead}}}
@@ -5772,7 +5778,7 @@ for(const k of['kick','phal','tmop','laso','gall','hawk','bann'])NOTR.add(k);
   if(o.cape){const v=Math.min(1,o.sp/4.5),w=.1+.95*v+.05*Math.sin(clock_t*(3+7*v)+a.x)-o.lean*.7;o.cp=(o.cp??w)+(w-(o.cp??w))*Math.min(1,dt*9);o.cape.rotation.x=clamp(o.cp,.02,1.35)}
   if(o.fan)o.fan.rotation.z=.04*Math.sin(clock_t*2.7+a.y)-.05*Math.sin(o.ph||0)*Math.min(1,o.sp/3);
   if(o.egl){o.egl.visible=!(a.id==='me'&&hawkT>0);o.egl.rotation.y=.3*Math.sin(clock_t*.9)}
-  const kick=a.st==='skill'&&a.ad==='kick';o.kk=(o.kk||0)+((kick&&a.t>.1&&a.t<.44?1:0)-(o.kk||0))*Math.min(1,dt*26);
+  const kick=a.st==='skill'&&(a.ad==='kick'||a.ad==='volt'),kt=a.ad==='volt'?a.t-.24:a.t;o.kk=(o.kk||0)+((kick&&kt>.1&&kt<.44?1:0)-(o.kk||0))*Math.min(1,dt*26);
   if(o.kk>.03){A_.set(.11,.86-o.cr,0);K_.copy(o.foot[0].position).add(L(0,.04,-.05));K_.lerp(L(.02,1.06,.84),o.kk);ik(A_,K_,.43,.42,L(.1,1,.4),E_);span(o.th[0],A_,E_);span(o.sh[0],E_,K_);o.foot[0].position.copy(K_).add(L(0,.03*o.kk,.05));o.foot[0].rotation.x=1.25*o.kk}else if(o.foot[0].rotation.x)o.foot[0].rotation.x=0;
   const g=a.st==='skill'&&a.ad==='gall';if(g&&!o.gb){o.gb=weaponMesh('bow').off;bake(o.gb);o.root.add(o.gb)}if(o.gb){o.gb.visible=g;if(g){o.gb.position.copy(o.hand[1].position);o.gb.rotation.set(0,0,.2)}}}}
 
@@ -5930,23 +5936,55 @@ function fitBody(o,a,P,d,gp,h0,h1,dt){const st=a.st,big=o.big||1;if(o.wid==='non
     R0=o.fr0||(o.fr0=new T.Vector3()),RD=o.frd||(o.frd=new T.Vector3()),F0=o.f0||(o.f0=new T.Vector3()),FD=o.fd_||(o.fd_=new T.Vector3());
   // 所有修正都先算出「應該在哪」，再用平滑的位移追過去，姿勢切換時手才不會跳
   R0.copy(h0);RD.copy(d);const dd=_d.copy(d),H0=_h.copy(h0);
-  if(!fast&&o.wid!=='non'&&o.wid!=='fst'){const b=wpnOf(o),N_=7;
+  if((!fast||st==='strike'||st==='skill')&&o.wid!=='non'&&o.wid!=='fst'){const b=wpnOf(o),N_=7;
     for(let k=0;k<3;k++)for(let i=0;i<N_;i++){const y=(b.lo+(b.hi-b.lo)*i/(N_-1))*big,r=y>b.hi*.7?b.big:.03;const q=inBody(o,_m.copy(H0).addScaledVector(dd,y),r);if(q<=0)continue;const l=Math.abs(y);if(l<.3)H0.addScaledVector(_n,q*.8);else{H0.addScaledVector(_n,q*.25);dd.addScaledVector(_n,Math.sign(y)*q/l*.75).normalize()}}
     const y=b.hi*big,t=H0.y+dd.y*y;if(t<.05){dd.y+=(.05-t)/y;dd.normalize()}}
   // 左手沿著握把滑到搆得到的地方；長柄在站立、跑步、格擋時左手扶前面
-  const nw=o.hhI!==o.wp,K_=nw?1:Math.min(1,dt*(fast?34:st==='recover'?30:16)),want=two&&!(P.free>.5)&&!P.gone;let h=0;if(two){h=o.hold;if(LONG.has(o.wid)&&FWD.has(st))h=Math.abs(h);h*=big}
+  const nw=o.hhI!==o.wp,K_=nw?1:Math.min(1,dt*(fast?52:st==='recover'?30:16)),want=two&&!(P.free>.5)&&!P.gone;let h=0;if(two){h=o.hold;if(LONG.has(o.wid)&&FWD.has(st))h=Math.abs(h);h*=big}
   const SR=_r.set(.25,1.42,0).applyQuaternion(o.up.quaternion).add(o.up.position),SL=_l.set(-.25,1.42,0).applyQuaternion(o.up.quaternion).add(o.up.position);
-  for(let k=0;k<4;k++){if(k<3){let q=clear1(o,H0,SR,.8);if(q)H0.addScaledVector(_e,q);if(want){q=clear1(o,_g.copy(H0).addScaledVector(dd,h),SL,.8);if(q)H0.addScaledVector(_e,q)}}
+  for(let k=0;k<6;k++){if(rom(o,H0,SR,0))H0.add(_e);if(want&&rom(o,_g.copy(H0).addScaledVector(dd,h),SL,1))H0.addScaledVector(_e,k<4?.7:.4);if(k<5){let q=clear1(o,H0,SR,.8);if(q)H0.addScaledVector(_e,q);if(want){q=clear1(o,_g.copy(H0).addScaledVector(dd,h),SL,.8);if(q)H0.addScaledVector(_e,q)}}
     reach(H0,SR);if(want){_g.copy(H0).addScaledVector(dd,h);let q=_g.distanceTo(SL)-.655;const sg=Math.sign(h)||1;for(let j=0;j<4&&q>0&&Math.abs(h)>.14;j++){h-=sg*.035;_g.copy(H0).addScaledVector(dd,h);q=_g.distanceTo(SL)-.655}if(q>0)H0.addScaledVector(_e.subVectors(SL,_g).normalize(),q)}}
   F0.lerp(H0.sub(R0),K_);FD.lerp(dd.sub(RD),K_);o.hh=nw?h:o.hh+(h-o.hh)*K_;o.lk=nw?+want:(o.lk||0)+((want?1:0)-(o.lk||0))*K_;o.hhI=o.wp;
-  h0.copy(R0).add(F0);d.copy(RD).add(FD).normalize();const q=clear1(o,h1,SL,1);if(q)h1.addScaledVector(_e,q);
+  h0.copy(R0).add(F0);d.copy(RD).add(FD).normalize();if(!two||P.free>.5){if(rom(o,h1,SL,1))h1.add(_e)}const q=clear1(o,h1,SL,1);if(q)h1.addScaledVector(_e,q);
   if(two&&o.lk>.001){_g.copy(h0).addScaledVector(d,o.hh);const u=_g.distanceTo(SL)-.655;if(u>0&&o.lk>.5){_e.subVectors(SL,_g).normalize();h0.addScaledVector(_e,u*o.lk);_g.addScaledVector(_e,u*o.lk)}h1.lerp(_g,o.lk)}
   gp.copy(h0)}
-/* 手肘：繞著肩到手的軸轉，選一個不插進身體又最接近自然的角度 */
-const EA=[0,.45,-.45,.9,-.9,1.35];
-function elbow(o,S,E,H,i,dt){const e=o.ea||(o.ea=[0,0]);_a.subVectors(H,S);const l=_a.length();if(l<.05)return;_a.divideScalar(l);_e.subVectors(E,S);const k=_e.dot(_a);_e.addScaledVector(_a,-k);if(_e.lengthSq()<1e-5)return;let best=0,bs=9;const s=i?-1:1;
-  for(const A_ of EA){const t=A_*s;_m.copy(_e).applyAxisAngle(_a,t).add(S).addScaledVector(_a,k);let c=inBody(o,_m,.05)*3;_s.copy(_m).lerp(H,.5);c+=inBody(o,_s,.05)*2;_s.copy(_m).lerp(S,.45);c+=inBody(o,_s,.05);c+=Math.abs(A_)*.02;if(c<bs){bs=c;best=t}}
-  e[i]+=(best-e[i])*Math.min(1,dt*14);E.copy(_e.applyAxisAngle(_a,e[i])).add(S).addScaledVector(_a,k)}
+/* ================= 真人的關節活動範圍 =================
+   數字參考臨床常用值：肩往後 40～60°、內外轉 70～90°、肘彎 150°、腕左右偏 20～30°（握法再多一點）、軀幹扭轉胸腰約 30～40°。
+   全部在「胸口座標」算：out 往外側、y 往上、z 往後。 */
+const TWMAX=.68,_ti=new T.Quaternion(),_v=new T.Vector3(),_w=new T.Vector3(),_pp=new T.Vector3(),_ee=new T.Vector3(),_uu=new T.Vector3(),_rf=new T.Vector3(),_sw=new T.Quaternion(),DOWN_=new T.Vector3(0,-1,0);
+/* 手搆不到的地方：正背後、從背後跨過中線、貼著肩膀。回傳要推多遠，方向放在 _e（角色座標） */
+function rom(o,H,S,i){const s=i?-1:1;_ti.copy(o.up.quaternion).invert();_v.subVectors(H,S).applyQuaternion(_ti);let x=_v.x*s,y=_v.y,z=_v.z;const x0=x,y0=y,z0=z;
+  const zm=Math.max(.75*x,y<0?-.7*y-.04:0,y>.2?Math.min(.2,(y-.2)*.9):0,-.02);if(z>zm){const q=z-zm;z=zm;if(y<.2&&x<.45)x+=q*.6}
+  const xm=Math.max(-.52,-.1-1.7*Math.max(0,-z));if(x<xm)x=xm;
+  const l=Math.hypot(x,y,z);if(l<.2){const q=.2-l;z-=q*.9;x+=q*.5}
+  _e.set((x-x0)*s,y-y0,z-z0);const q=_e.length();if(q<.002)return 0;_e.applyQuaternion(o.up.quaternion);return q}
+/* 胸口座標裡，點陷進身體多深（同 inBody，只算深度，比較快） */
+function inB_(b,x,y,z,r){let q=0;if(y>.74&&y<1.52){const t=y>1.42?1-(y-1.42)*6:1,X=b.x*t+r,Z=(z<0?b.f:b.b)*t+r,h=Math.hypot(x/X,z/Z);if(h<1)q=(1-h)*Math.min(X,Z)}const h=.2+r-Math.hypot(x,y-1.68,z+.01);return h>q?h:q}
+/* 手肘：繞著肩到手的軸試一圈，選關節最不勉強、又不插進身體的角度。
+   會反折（上臂轉過頭）、往後掰、手腕折斷的角度都要扣分，也盡量跟上一格一樣，手肘才不會跳 */
+const EN=18,WNO=new Set(['fst','ton','non','bow']);
+function elbow(o,S,E,H,i,dt){const e=o.ea||(o.ea=[0,0]),s=i?-1:1,b=bodyOf(o);_ti.copy(o.up.quaternion).invert();_a.subVectors(H,S);const l=_a.length();if(l<.05)return;_a.applyQuaternion(_ti).divideScalar(l);_s.copy(S).sub(o.up.position).applyQuaternion(_ti);
+  const k=l/2,h=Math.sqrt(Math.max(0,.31*.31-k*k));if(h<.02){E.copy(S).lerp(H,.5);return}
+  // 自然的手肘：垂在下面、稍微往外往後；手舉過頭時往外張
+  _pp.set(s*(.5+.5*clamp(_a.y,0,1)),-.85,.22-.3*clamp(_a.y,0,1));_pp.addScaledVector(_a,-_pp.dot(_a));if(_pp.lengthSq()<1e-4)_pp.set(s,0,0).addScaledVector(_a,-s*_a.x);_pp.normalize();_w.crossVectors(_a,_pp);
+  const grip=(i===0||o.lk>.5&&!o.shield&&!o.off)&&!WNO.has(o.wid)&&o.wdr;if(grip)_d.copy(o.wdr).applyQuaternion(_ti);
+  let best=0,bs=1e9;for(let n=0;n<EN;n++){const t=(n/EN*2-1)*Math.PI,c=Math.cos(t)*h,q=Math.sin(t)*h*s;_ee.copy(_a).multiplyScalar(k).addScaledVector(_pp,c).addScaledVector(_w,q);_uu.copy(_ee).divideScalar(.31);
+    const ex=_s.x+_ee.x,ey=_s.y+_ee.y,ez=_s.z+_ee.z,hx=_s.x+_a.x*l,hy=_s.y+_a.y*l,hz=_s.z+_a.z*l,out=_uu.x*s;let w=.22*Math.abs(t)+.6*Math.abs(wrapA(t-e[i]));
+    w+=14*inB_(b,ex,ey,ez,.05)+10*inB_(b,(ex+hx)/2,(ey+hy)/2,(ez+hz)/2,.05)+4*inB_(b,ex*.55+_s.x*.45,ey*.55+_s.y*.45,ez*.55+_s.z*.45,.04);
+    if(_uu.z>.72)w+=9*(_uu.z-.72);if(_uu.z>.12&&out<0)w+=5*-out;if(out<-.72)w+=6*(-.72-out);
+    _d1.set(_a.x*l-_ee.x,_a.y*l-_ee.y,_a.z*l-_ee.z).divideScalar(.31);const fd=_d1.dot(_uu);
+    // 上臂的內外轉：前臂跟「自然往前彎」差多少
+    if(fd<.92&&_uu.y<.6){_sw.setFromUnitVectors(DOWN_,_uu);_rf.set(0,0,-1).applyQuaternion(_sw);const r=_rf.dot(_d1),g=(_rf.y*_d1.z-_rf.z*_d1.y)*_uu.x+(_rf.z*_d1.x-_rf.x*_d1.z)*_uu.y+(_rf.x*_d1.y-_rf.y*_d1.x)*_uu.z,A_=Math.atan2(g,r)*s,ov=A_>1.6?A_-1.6:A_<-1.45?-1.45-A_:0;w+=(1.2+ov*1.6)*(ov>0?1:0)*Math.min(1,(1-fd)*2)}
+    if(grip){const c=Math.abs(_d1.dot(_d));if(c>.84)w+=7*(c-.84)}
+    if(w<bs){bs=w;best=t}}
+  const r=NOFIX.has(o.mst)?24:11;e[i]=wrapA(e[i]+wrapA(best-e[i])*Math.min(1,dt*r));if(o.eaG!==o.wp&&i){o.eaG=o.wp;e[i]=best}
+  E.copy(_a).multiplyScalar(k).addScaledVector(_pp,Math.cos(e[i])*h).addScaledVector(_w,Math.sin(e[i])*h*s).applyQuaternion(o.up.quaternion).add(S)}
+const _d1=new T.Vector3();
+/* 長柄滑握：柄尾會掃進身體時，手往柄尾滑、武器往前送，跟真人揮長柄一樣。回傳往前送多少 */
+function slideGrip(o,h,d,dt){let to=0;if(o.wid!=='non'&&!o.off&&!(o.cut&2)){const b=wpnOf(o),g=o.big||1,lo=b.lo*g;if(lo<-.3)for(let i=0;i<=12;i++){const y=lo*(1-i/12);if(inBody(o,_m.copy(h).addScaledVector(d,y),.02)>.015)to=y-lo+.03}to=Math.min(to,.42,Math.max(0,-lo-.12))}
+  return o.slg=(o.slg||0)+(to-(o.slg||0))*Math.min(1,dt*(to>(o.slg||0)?45:12))}
+/* 手腕：單手武器跟前臂的夾角不超過真人能折的範圍，多出來的由武器轉回來 */
+function wrist(o,E,H,d){if(WNO.has(o.wid)||o.lk>.5&&!o.shield&&!o.off)return;_w.subVectors(H,E).normalize();const c=_w.dot(d),m=.87;if(Math.abs(c)<=m)return;const k=Math.sign(c)*m;_v.copy(d).addScaledVector(_w,-c);if(_v.lengthSq()<1e-4)_v.set(0,1,0).addScaledVector(_w,-_w.y);d.copy(_v.normalize()).multiplyScalar(Math.sqrt(1-k*k)).addScaledVector(_w,k)}
 /* ---- 跑步拿武器：雙手刀扛在右肩前、長柄夾在身側、單手刀收在腰旁 ---- */
 const RUNP={kat:{g:[.27,1.2,.24],d:[.3,.92,-.3],tw:-.3,lean:.24},
   odc:{g:[.27,1.2,.27],d:[.34,.78,-.55],tw:-.38,lean:.24},axe:{g:[.24,1.16,.3],d:[.42,.86,-.28],tw:-.3,lean:.26},ham:{g:[.24,1.12,.3],d:[.5,.84,-.3],tw:-.32,lean:.26,cr:.06},
@@ -5966,7 +6004,7 @@ function footPitch(o,i,q,rn){const k=o.kk>.03&&i===0;if(k)return;const t=(q.pt||
    判定在 feel.js，這裡只有外觀。方向仍跟著 ad，舉刀時看得出要從哪邊砍。 */
 let FA=null;
 {const an0=animate;animate=function(o,a,dt){const F=FEEL[a.w];FA=F&&!a.cs&&(a.st==='wind'||a.st==='strike'||a.st==='recover')&&a.ad!=='S'&&!(a.ad==='T'&&RNG.has(a.w))?a:null;
-  if(FA){const m=F.s[Math.min(a.fi|0,F.s.length-1)],last=(a.fi|0)===F.s.length-1&&F.s.length>1;o.tl=[.11,.14,.19,.23][F.wt]*(last?1.25:1);o.tc=last&&a.ad!=='T'?'#ffd98a':''}else{o.tl=.14;o.tc=''}
+  if(FA){const last=(a.fi|0)===F.s.length-1&&F.s.length>1||a.fi>7&&!!FEEL2[a.w];o.tl=[.11,.14,.19,.23][F.wt]*(last?1.25:1);o.tc=last&&(a.ad!=='T'||a.fi>7)?'#ffd98a':''}else{o.tl=.14;o.tc=''}
   if(a.st!==o.fst){if(a.st==='strike')o.tr=null;o.fst=a.st}   // 每一刀自己一道刀光，不跟上一刀連在一起
  
   try{an0(o,a,dt)}finally{FA=null}}}
@@ -6000,8 +6038,16 @@ const FMO={
   upper:{wind:P=>({...P,g:[.36,.78,-.1],d:[0,.2,1],sg:[-.14,1.4,.36],od:[0,.4,1],tw:-1.0,cr:.36,lean:.26,lg:.2}),
     cut:(P,s,v,q)=>({...P,g:path3([[.34,.8,.1],[.12,1.2,.52],[.03,1.92,.4]],q),d:path3([[0,.2,1],[0,.7,.7],[0,1,.1]],q),sg:[-.2,1.3,.3],od:[0,.4,1],tw:-.8+1.5*q,cr:.34-.34*q,lean:.2-.3*q,lg:-.2,hop:.2*q})}};
 FMO.over=FMO.slam;   // 只有姿勢，沒有震地
+// 跳起來往下劈
+FMO.jump={wind:(P,s,v,h)=>({...FMO.slam.wind(P,s,v,h),cr:.3,lean:-.2}),cut:(P,s,v,q)=>({...FMO.slam.cut(P,s,v,q),hop:.5*Math.sin(Math.min(1,q*1.25)*3.14)*(q<.8?1:0)})};
+// 蹲低掃腳
+FMO.low={wind:(P,s)=>({...P,g:[.66*s,.82,-.06],d:[1.1*s,-.12,-.5],tw:-s*1.2,cr:.42,lean:.3,lg:.42}),
+  cut:(P,s,v,q)=>({...P,g:path3([[.62*s,.8,.1],[.2*s,.72,.66],[-.46*s,.8,.36]],q),d:path3([[1.1*s,-.16,-.2],[.25*s,-.3,1],[-1.1*s,-.14,.15]],q),tw:s*(-1.1+2.1*q),cr:.44,lean:.36,lg:-.5})};
+// 邊退邊砍
+FMO.back={wind:(P,s,v)=>({...P,g:[.6*s,1.3+v*.3,.06],d:[.9*s,.5+v*.2,-.35],tw:-s*1.0,cr:.18,lean:.16,lg:-.3}),
+  cut:(P,s,v,q)=>({...P,g:path3([[.56*s,1.34,.16],[.14*s,1.16,.62],[-.46*s,.98,.22]],q),d:path3([[.95*s,.45,-.1],[.2*s,.0,1],[-1*s,-.3,.1]],q),tw:s*(-.9+1.9*q),lean:.12-.26*q,cr:.16,lg:.42})};
 {const p0=pose;pose=function(st,ad,t,dur,mir,sh,W){const a=FA;if(!a||a.st!==st||!FEEL[W])return p0(st,ad,t,dur,mir,sh,W);
-  const F=FEEL[W],i=Math.min(a.fi|0,F.s.length-1),m=ad==='T'?F.t:F.s[i],mo=ad==='T'?'':(m[4]||{}).mo||'',wt=F.wt,heavy=wt>1,hold=heavy?.78:.55,
+  const F=FEEL[W],X2=a.fi>7&&FEEL2[W],i=X2?0:Math.min(a.fi|0,F.s.length-1),m=X2?X2[a.fi-8]:ad==='T'?F.t:F.s[i],mo=ad==='T'&&!(X2||(m[4]||{}).vt)?'':(m[4]||{}).mo||'',wt=F.wt,heavy=wt>1,hold=heavy?.78:.55,
     // 輕的一路快過去，重的先慢後快
     e=x=>heavy?Math.pow(x,1.7):Math.pow(x,.85),q=st==='recover'?1:e(clamp(t/Math.max(.08,(dur||.2)*.86),0,1));
   // 拳套和枴棍左右手輪流
@@ -6504,7 +6550,7 @@ const set0=setTheme;setTheme=function(k){if(theme===k)return;set0(k);
   if(SKY[k]&&sky&&sky.parent){const H_={s:127,k:130,v:122}[k],[c,q]=cvs(4096,Math.round(H_*6.4));q.scale(6.4,6.4);SKY[k](q,H_,R);sky.material.map.dispose();sky.material.map=smoothT(c,-2);sky.material.map.wrapT=T.ClampToEdgeWrapping;
     const F_=FCOL[k],N=1536,[c1,q1]=cvs(N,N);fill(q1,F_[0],0,0,N,N);{const g=q1.createRadialGradient(N/2,N/2,N*.05,N/2,N/2,N*.5);g.addColorStop(0,F_[1]+'88');g.addColorStop(1,F_[0]+'00');q1.fillStyle=g;q1.fillRect(0,0,N,N)}FLOOR[k](q1,N,R,F_);
     const[c2,q2]=cvs(512,512);fill(q2,F_[0],0,0,512,512);for(let i=0;i<90;i++){const x=R()*512,y=R()*512,w=20+R()*50;q2.globalAlpha=.35;for(const a of[-512,0,512])for(const b of[-512,0,512])pth(q2,F_[1+i%2],[[x-w+a,y+b],[x+a,y-8+b,x+w+a,y+b],[x+a,y+8+b,x-w+a,y+b]])}
-    floor.material.map.dispose();const t2=smoothT(c2);t2.repeat.set(9,9);const fm=(t)=>{const m=new Cel({map:t});m.userData={k:5,id:0};return m};floor.material.dispose();floor.material=fm(t2);const t1=smoothT(c1),mid=new T.Mesh(new T.CircleGeometry(9.55,64),fm(t1));mid.position.z=.004;mid.receiveShadow=true;floor.add(mid);
+    floor.material.map.dispose();const t2=smoothT(c2);t2.repeat.set(9,9);const fm=(t)=>{const m=new Cel({map:t});m.userData={k:5,id:0};return m};floor.material.dispose();floor.material=fm(t2);/* 底層地板往後推一點，兩層地板才不會互相搶著顯示（偶爾整片變暗紫色） */Object.assign(floor.material,{polygonOffset:true,polygonOffsetFactor:2,polygonOffsetUnits:16});const t1=smoothT(c1),mid=new T.Mesh(new T.CircleGeometry(9.55,64),fm(t1));mid.position.z=.004;mid.receiveShadow=true;floor.add(mid);
     const L_=[];EXTRA[k](L_,R);const X=new T.Group();for(const q of L_){q.updateMatrix();for(const m of q.children.slice()){m.updateMatrix();m.applyMatrix4(q.matrix);X.add(m)}}bake(X);for(const m of X.children){m.castShadow=false;m.geometry.big=1}X.scale.set(GS,1,GS);props.add(X)}
   if(!done.has(props)){done.add(props);props.traverse(o=>{if(o.isMesh&&!o.isInstancedMesh&&!o.geometry.big)o.geometry.prop=1});const ms=new Map();props.traverse(o=>{if(!o.isMesh)return;const m=o.material;if(Array.isArray(m))return;
       if(o.isInstancedMesh){const f=folk(),hd=o.geometry.type==='SphereGeometry';if(hd||o.geometry.type==='CylinderGeometry'){o.geometry.dispose();o.geometry=hd?f.h:f.b;o.material=ms.get('folk')||(ms.set('folk',new Cel({vertexColors:true})),ms.get('folk'));o.material.userData={k:0,id:0};return}}
@@ -6853,7 +6899,7 @@ const set2=setTheme;setTheme=function(k){if(theme===k)return;set2(k);const S=NIG
    配件放在背後、肩上、頭上、腰側，胸前和雙手留空，出招才看得清楚。
    布料 drape 每格算一次，會避開背、臀和往後踢的腿。 */
 /* ---- 披風：7×8 的格子，雙層有厚度；貼圖是小張像素畫 ---- */
-const DC=7,DR=8,dG=new T.Vector3(),dP=[0,1,2,3,4,5].map(()=>new T.Vector3()),dQ=new T.Quaternion();
+const DC=7,DR=8,dG=new T.Vector3(),dP=[0,1,2,3,4,5,6,7].map(()=>new T.Vector3()),dQ=new T.Quaternion();
 function drape(o,up,tx,{w0=.42,w1=.6,len=.85,y=1.44,z=.17,x=0,rag=0,fold=.02,hip=[.27,.225]}={}){
   const n=DC*DR,P=new Float32Array(n*6),N_=new Float32Array(n*6),U=new Float32Array(n*4),Cc=new Float32Array(n*6).fill(1),K_=new Float32Array(n*4),I=[];
   for(let s=0;s<2;s++)for(let r=0;r<DR;r++)for(let c=0;c<DC;c++){const i=s*n+r*DC+c;U[i*2]=s?1-c/(DC-1):c/(DC-1);U[i*2+1]=1-r/(DR-1);K_[i*2+1]=bid(.77);if(s)Cc.fill(.55,i*3,i*3+3);if(r<DR-1&&c<DC-1){const a=i,b=i+1,d=i+DC,e=d+1;s?I.push(a,b,d,b,e,d):I.push(a,d,b,b,d,e)}}
@@ -6863,10 +6909,10 @@ function drape(o,up,tx,{w0=.42,w1=.6,len=.85,y=1.44,z=.17,x=0,rag=0,fold=.02,hip
 function hangDrape(o,d,dt){const P=d.m.geometry.attributes.position.array,n=DC*DR,sp=Math.min(1,(o.sp||0)/5),down=(o.fall||0)>.25;
   dQ.copy(o.up.quaternion).invert();dG.set(0,-1,0).applyQuaternion(dQ);const lean=Math.atan2(dG.z,-dG.y);
   // 目標角度：重力加上跑步的風，用彈簧追，停下來時會盪一下
-  const want=down?.02:clamp(lean*.8+.07+sp*.85,.04,1.25);d.v+=((want-d.a)*70-d.v*11)*Math.min(dt,.033);d.a=clamp(d.a+d.v*Math.min(dt,.033),0,1.35);const sw=down?0:clamp((o.tw||0)*-.22,-.3,.3);d.s+=(sw-d.s)*Math.min(1,dt*7);
+  const want=down?.02:clamp(lean*.8+.07+sp*.85,.04,1.25);d.v+=((want-d.a)*70-d.v*11)*Math.min(dt,.033);d.a=clamp(d.a+d.v*Math.min(dt,.033),0,1.35);const sw=down?0:clamp((o.tw||0)*.22,-.3,.3);d.s+=(sw-d.s)*Math.min(1,dt*7);
   // 會撞到布的點：腳跟、膝蓋、手肘
   const pt=(k,m,e)=>{dP[k].set(0,e,0).applyQuaternion(m.quaternion).multiplyScalar(m.scale.y).add(m.position)};
-  if(o.sh[1]&&dt)for(let i=0;i<2;i++){dP[i].copy(o.foot[i].position);pt(2+i,o.sh[i],.5);pt(4+i,o.fa[i],-.5)}else for(const p of dP)p.set(0,0,-9);if(dt)for(const p of dP)p.sub(o.up.position).applyQuaternion(dQ);
+  if(o.sh[1]&&dt)for(let i=0;i<2;i++){dP[i].copy(o.foot[i].position);pt(2+i,o.sh[i],.5);pt(4+i,o.fa[i],-.5);pt(6+i,o.th[i],.2)}else for(const p of dP)p.set(0,0,-9);if(dt)for(const p of dP)p.sub(o.up.position).applyQuaternion(dQ);
   // 臀部是橢圓，會跟著骨盆轉；ha、hb、hc 是轉過的橢圓式子
   const pq=o.pel&&o.pel.quaternion,th=pq?2*Math.atan2(pq.y,pq.w):0,hs=Math.sin(th),hk=Math.cos(th),ia=1/d.hip[0]**2,ib=1/d.hip[1]**2,ha=hk*hk*ia+hs*hs*ib,hc=hs*hs*ia+hk*hk*ib,hb=hs*hk*(ib-ia);
   const ds=d.len/(DR-1);let y=d.y,z=d.z;
@@ -6875,7 +6921,7 @@ function hangDrape(o,d,dt){const P=d.m.geometry.attributes.position.array,n=DC*D
     for(let c=0;c<DC;c++){const u=c/(DC-1)*2-1,X=d.x+u*w+d.s*t*d.len*.5,cu=(1-t)*(1-t);let Z=z-u*u*.1*cu+Math.sin(u*7.5+d.p+(down?0:clock_t*(1+4*sp)*.6))*d.fold*(.35+t),Y=y-u*u*.045*cu;
       if(!down&&Y<1.02){const g=1/Math.min(1,.72+(1.02-Y)*.75)**2,D_=hb*hb*X*X-hc*(ha*X*X-1/g);if(D_>0){const q=(-hb*X+Math.sqrt(D_))/hc+.035;if(q>Z)Z=q}}
       if(d.rag&&r===DR-1)Y+=d.rag*((c*5+2)%4)/3;
-      if(!down)for(let k=0;k<6;k++){const p=dP[k],a=(X-p.x)/.17,b=(Y-p.y)/.26,q=p.z+(k>3?.075:.11)-.3*(a*a+b*b);if(q>Z&&q-Z<.6)Z=q}
+      if(!down)for(let k=0;k<8;k++){const p=dP[k],a=(X-p.x)/.17,b=(Y-p.y)/.26,q=p.z+(k>5?.17:k>3?.075:.11)-.3*(a*a+b*b);if(q>Z&&q-Z<.6)Z=q}
       const i=(r*DC+c)*3,j=i+n*3;P[i]=X;P[i+1]=Y;P[i+2]=Z+.007;P[j]=X;P[j+1]=Y;P[j+2]=Z-.007}}
   // 法線：格子相鄰點的外積
   const N_=d.m.geometry.attributes.normal.array;for(let r=0;r<DR;r++)for(let c=0;c<DC;c++){const l=(r*DC+Math.max(0,c-1))*3,h=(r*DC+Math.min(DC-1,c+1))*3,a=(Math.max(0,r-1)*DC+c)*3,b=(Math.min(DR-1,r+1)*DC+c)*3,x1=P[h]-P[l],y1=P[h+1]-P[l+1],z1=P[h+2]-P[l+2],x2=P[a]-P[b],y2=P[a+1]-P[b+1],z2=P[a+2]-P[b+2];let nx=y1*z2-z1*y2,ny=z1*x2-x1*z2,nz=x1*y2-y1*x2;const q=Math.hypot(nx,ny,nz)||1,i=(r*DC+c)*3,j=i+n*3;N_[i]=nx/q;N_[i+1]=ny/q;N_[i+2]=nz/q;N_[j]=-nx/q;N_[j+1]=-ny/q;N_[j+2]=-nz/q}
@@ -6897,19 +6943,21 @@ Object.assign(TX,{
 const hang=(o,up,x,y,f,m,k=.6,v=1)=>{const g=new T.Group();g.position.copy(L(x,y,f));g.add(...m);bake(g);up.add(g);swingers(o,g,-k,v);return g};
 /* 刀鞘：左腰，尾端朝後 */
 const scab=(c,b,len=.68,cu=.05)=>[loft([[-.19,1.0,.13],[-.262,.95,-.04],[-.3,.9-cu,-.04-len*.55],[-.3,.9,-.04-len]],[.026,.027,.024,.016],c,0,{w:.62,h:1.15,n:8}),...[[-.232,.974,.03],[-.285,.905,-.3]].map(p=>at(ball(.034,b),...p)),at(ball(.024,b),-.3,.9,-.04-len)];
+/* 刀鞘掛在骨盆上；胯比胸口先轉時跟著披風讓開，鞘尾才不會戳穿披風 */
+const scabG=(o,...q)=>{const g=new T.Group(),v=L(-.2,.98,.05);g.position.copy(v);for(const m of scab(...q)){if(m.geometry&&m.position.lengthSq()<1e-9&&!m.rotation.x)m.geometry.translate(-v.x,-v.y,-v.z);else m.position.sub(v);g.add(m)}bake(g);o.scb=g;return g};
 /* 角、頭盔翅膀、尖刺 */
 const horn=(P,R,c='#e8dcc0',b='#c8963a')=>[loft(P,R,c,0,{n:8}),at(ball(R[0]*1.18,b),...P[0])];
 const wing=(s,c,c2,k=1)=>[0,1,2,3].map(i=>loft([[s*.165,.03+i*.025,.045-i*.02],[s*(.2+.012*i),.1+i*.05*k,-.06-i*.012],[s*(.225+.01*i),.13+i*.085*k,-.17-i*.012]],[.02,.034,.004],i%2?c2:c,0,{n:6,h:.35,ref:[1,0,0]}));
 const spike=(x,y,f,dx,dy,df,r,c='#d6e2e6')=>loft([[x,y,f],[x+dx,y+dy,f+df]],[r,.002],c,0,{n:6,sub:1});
 const DET={
   s(up,hd,G,o){drape(o,up,TX.dS,{hip:[.29,.24],w0:.36,w1:.56,len:.86,z:.215,y:1.42});
-    up.add(...scab('#1c1824','#f0c14b',.66,.07),loft([[-.235,.97,.05],[-.31,.86,.02],[-.29,.78,-.04],[-.32,.7,-.05]],[.013,.014,.013,.004],'#bd3530',0,{n:6}),...[-1,1].map(s=>loft([[s*.05,1.02,.17],[s*.11,.95,.19],[s*.09,.86,.21]],[.014,.016,.004],'#f0c14b',0,{n:6})));
+    up.add(scabG(o,'#1c1824','#f0c14b',.66,.07),loft([[-.235,.97,.05],[-.31,.86,.02],[-.29,.78,-.04],[-.32,.7,-.05]],[.013,.014,.013,.004],'#bd3530',0,{n:6}),...[-1,1].map(s=>loft([[s*.05,1.02,.17],[s*.11,.95,.19],[s*.09,.86,.21]],[.014,.016,.004],'#f0c14b',0,{n:6})));
     // 鍬形中間的日輪和三支光芒、面具的獠牙、吹返的家紋
     o.gear.h.add(at(cyl(.045,.045,.014,'#f0c14b'),0,.2,.175,Math.PI/2),at(disc(.026,.026,'#bd3530'),0,.2,.186),...[-1,0,1].map(i=>loft([[i*.03,.23,.172],[i*.045,.35+.07*!i,.168]],[.014,.003],i?'#f0d890':'#f0c14b',0,{h:.4,n:6,ref:[0,0,1]})),...[-1,1].flatMap(s=>[loft([[s*.034,-.108,.158],[s*.038,-.078,.166]],[.0095,.001],'#fff8e8',0,{n:6}),at(disc(.018,.018,'#f0c14b'),s*.196,.05,.1,0,-s*1.05)]));
     for(const[k,s]of[['l',1],['r',-1]])o.gear[k].add(at(disc(.04,.04,'#f0c14b'),s*.374,1.3,0,0,-s*Math.PI/2,0),at(ball(.02,'#f0c14b'),s*.35,1.47,.11),at(ball(.02,'#f0c14b'),s*.35,1.47,-.11));
     o.gear.b.add(...[-1,1].map(s=>at(ball(.026,'#f0c14b'),s*.115,1.4,.15)),...[-1,1].map(s=>loft([[s*.115,1.39,.165],[s*.06,1.33,.2],[0,1.35,.205]],[.009,.01,.009],'#f0c14b',0,{n:5})))},
   k(up,hd,G,o){drape(o,up,TX.dK,{w0:.42,w1:.62,len:.92,z:.2,y:1.45});
-    up.add(...scab('#3a2a3c','#f0c14b',.62,.01),...belt('#6e3f2b',null,.985,.19,.03));
+    up.add(scabG(o,'#3a2a3c','#f0c14b',.62,.01),...belt('#6e3f2b',null,.985,.19,.03));
     o.gear.h.add(...[-1,1].flatMap(s=>[...wing(s,'#f0c14b','#f0d890'),at(ball(.036,'#f0c14b'),s*.172,.045,.03)]),...Array.from({length:8},(_,i)=>loft([pol(.168,i*45+22.5,.125,1.05),pol(.166,i*45+22.5,.185,1.05)],[.014,.003],'#f0c14b',0,{n:5,sub:1})));
     o.gear.b.add(lame(.2,1.4,.12,1.49,'#aeb9c8',0,{sz:.82}),lame(.204,1.395,.2,1.412,'#f0c14b',0,{sz:.82}),at(ball(.03,'#d02a2a'),0,1.425,.158),...[-1,1].map(s=>at(ball(.034,'#f0c14b'),s*.15,1.44,.09)));
     for(const[k,s]of[['l',1],['r',-1]])o.gear[k].add(loft([[s*.2,1.5,.1],[s*.215,1.575,.03],[s*.215,1.575,-.05],[s*.2,1.5,-.11]],[.01,.034,.034,.01],'#aeb9c8',0,{w:.3,n:7,ref:[1,0,0]}),loft([[s*.29,1.545,.09],[s*.3,1.56,0],[s*.29,1.545,-.09]],[.006,.012,.006],'#f0c14b',0,{n:6}),at(ball(.022,'#f0c14b'),s*.4,1.44,0))},
@@ -6952,10 +7000,10 @@ const DET={
     hd.add(at(disc(.032,.027,'#1c1418'),-.047,.012,.132,0,.33),deco(loft([[-.12,.055,.05],[-.05,.045,.125],[.04,.08,.12],[.11,.11,.04]],[.005,.006,.006,.005],'#1c1418',0,{n:5})));
     o.gear.b.add(lame(.19,1.41,.115,1.5,'#9cabbd',0,{sz:.84}),lame(.194,1.405,.19,1.42,'#f0c14b',0,{sz:.84}),...[-1,1].flatMap(s=>[deco(loft([[s*.045,1.38,.168],[s*.1,1.3,.158],[s*.075,1.2,.158],[s*.03,1.1,.16]],[.007,.01,.008,.004],'#c8963a',0,{n:5})),loft([[s*.12,1.4,.14],[s*.075,1.33,.19],[0,1.29,.205]],[.0105,.0115,.0105],'#f0c14b',0,{n:6})]),at(cyl(.034,.034,.016,'#f0c14b'),0,1.275,.21,Math.PI/2),at(ball(.015,'#d02a2a'),0,1.275,.222));
     for(const[k,s]of[['l',1],['r',-1]])o.gear[k].add(...[-1,0,1].map(i=>spike(s*.3,1.52,i*.075,s*.035,.07,i*.012,.016,'#f0c14b')));
-    up.add(...scab('#3a2430','#f0c14b',.4,.01),new T.Mesh(new T.TorusGeometry(.034,.009,6,12),mat('#aeb9c8'))),at(up.children[up.children.length-1],-.18,1.01,.16,1.1);
+    up.add(scabG(o,'#3a2430','#f0c14b',.4,.01),new T.Mesh(new T.TorusGeometry(.034,.009,6,12),mat('#aeb9c8'))),at(up.children[up.children.length-1],-.18,1.01,.16,1.1);
     o.gear.h.add(at(ball(.03,'#d02a2a'),-.165,.12,.06),at(ball(.02,'#f0c14b'),-.165,.12,.085))},
   p(up,hd,G,o){up.remove(o.cape);o.cape=null;drape(o,up,TX.dP,{w0:.46,w1:.7,len:.98,z:.225,y:1.46,fold:.03});
-    up.add(loft([[-.25,1.47,.02],[-.17,1.5,-.12],[0,1.5,-.17],[.17,1.5,-.12],[.25,1.47,.02]],[.035,.05,.05,.05,.035],'#b8222c',0,{n:8}),...scab('#6e3f2b','#dcae52',.42,.01));
+    up.add(loft([[-.25,1.47,.02],[-.17,1.5,-.12],[0,1.5,-.17],[.17,1.5,-.12],[.25,1.47,.02]],[.035,.05,.05,.05,.035],'#b8222c',0,{n:8}),scabG(o,'#6e3f2b','#dcae52',.42,.01));
     for(const[k,s]of[['l',1],['r',-1]])o.gear[k].add(at(cyl(.045,.045,.02,'#f0d890'),s*.2,1.45,.17,Math.PI/2,0,0),at(ball(.02,'#b8222c'),s*.2,1.45,.185),...stack(3,1.27,1.47,.115,.1,.008,'#c8963a',0,'#f0d890',{a:s>0?[0,180]:[-180,0],n:10}).map(m=>{m.position.x=s*.255;return m}));
     // 垂到背後的長鬃
     const g=new T.Group();g.position.copy(L(0,.0,-.27));g.add(...plume([[0,.05,.0],[0,-.08,-.05],[0,-.24,-.05],[0,-.4,-.0]],[.03,.045,.04,.006],'#d8323a','#b8222c',9));bake(g);o.gear.h.add(g);swingers(o,g,-.35);
@@ -6965,7 +7013,7 @@ const DET={
     o.gear.b.add(...[0,45,95,140,180,220,265,315].flatMap(a=>{const p=pol(.155,a,1.475-.02*Math.cos(a*Math.PI/180),.85);return fur(...p,.07,'#9a7a58','#c8b090',8,.8)}),...[-1,1].map(s=>loft([[s*.17,1.4,.13],[s*.09,1.33,.215],[0,1.3,.235]],[.01,.011,.01],'#e0a840',0,{n:6})));
     // 盔後的狼尾、耳旁的毛尾、腰上的彎刀鞘
     for(const[x,f,l]of[[0,-.17,.42],[.16,-.05,.3],[-.16,-.05,.3]]){const g=new T.Group();g.position.copy(L(x,.03,f));g.add(loft([[0,0,0],[0,-l*.35,-.035],[0,-l*.75,-.03],[0,-l,0]],[.018,.042,.036,.003],x?'#5a4030':'#e8dcc0',0,{n:8}),loft([[0,-l*.8,-.02],[0,-l*1.03,.0]],[.028,.002],x?'#c8b090':'#2b1a18',0,{n:6}));bake(g);o.gear.h.add(g);swingers(o,g,-.3)}
-    up.add(...scab('#8a2430','#e0a840',.6,.12));
+    up.add(scabG(o,'#8a2430','#e0a840',.6,.12));
     // 獵鷹：原本是方塊，換成有羽毛的
     const e=o.egl;if(e){for(const m of e.children.slice())if(m.isMesh)e.remove(m);const b='#6a4630',d='#3c2820';e.add(loft([[0,.0,-.03],[0,.08,.0],[0,.17,.02],[0,.23,.02]],[.03,.066,.058,.036],b,0,{n:9}),loft([[0,.05,.045],[0,.13,.062],[0,.19,.05]],[.012,.034,.02],'#e8dcc0',0,{n:7,h:.5}),at(ball(.046,'#f2ead8'),0,.255,.03),loft([[0,.258,.065],[0,.25,.1],[0,.228,.106]],[.017,.013,.001],'#f0c14b',0,{n:6}),...[-1,1].flatMap(s=>[at(ball(.0095,'#1c1418'),s*.03,.265,.06),deco(loft([[s*.012,.28,.068],[s*.04,.278,.045]],[.007,.004],d,0,{n:5})),...[0,1].map(i=>spike(s*(.02+i*.018),.0,.02,0,-.035,.03,.009,'#f0c14b'))]),...[-1,0,1].map(i=>loft([[i*.012,.02,-.03],[i*.03,-.1,-.075],[i*.035,-.17,-.085]],[.02,.026,.008],i?b:d,0,{n:6,h:.3})));bake(e);
       e.w.forEach((q,i)=>{const s=i?1:-1;for(const m of q.children.slice())q.remove(m);q.add(loft([[0,0,.03],[s*.16,.01,.05],[s*.32,.0,.02]],[.035,.04,.012],b,0,{n:7,h:.35}),...[0,1,2,3,4].map(j=>loft([[s*(.06+j*.06),0,.02],[s*(.09+j*.075),-.004,-.08-.012*j],[s*(.1+j*.085),-.004,-.13-.01*j]],[.024,.03,.004],j%2?d:b,0,{n:6,h:.2,ref:[0,1,0]})));bake(q)})}},
@@ -6973,13 +7021,13 @@ const DET={
     // 金色日輪背飾、寬項圈、尾巴、膝上的翡翠面具
     if(o.fan){const g=grp(at(cyl(.14,.14,.022,'#c8963a'),0,.02,.035,Math.PI/2),at(cyl(.1,.1,.026,'#f0c14b'),0,.02,.028,Math.PI/2),...Array.from({length:12},(_,i)=>{const a=i*.5236;return loft([[.13*Math.cos(a),.02+.13*Math.sin(a),.03],[.2*Math.cos(a),.02+.2*Math.sin(a),.03]],[.024,.002],i%2?'#f0c14b':'#c23a32',0,{n:5,sub:1,h:.5})}));bake(g);g.position.z=.1;o.fan.add(g)}
     o.gear.b.add(...[[.235,1.395,'#f0c14b'],[.215,1.43,'#1c8a7a'],[.19,1.463,'#c23a32'],[.16,1.49,'#f0c14b']].map(([r,y,c])=>lame(r,y,r-.025,y+.032,c,0,{sz:.84})),...Array.from({length:9},(_,i)=>{const a=(i-4)*17,p=pol(.236,a,1.385,.84);return loft([p,[p[0]*1.02,p[1]-.055,p[2]+.006]],[.014,.003],i%2?'#f2ead8':'#2cb090',0,{n:6,sub:1})}));
-    const t=new T.Group();t.position.copy(L(0,.96,-.19));t.add(loft([[0,0,0],[.02,-.16,-.12],[.05,-.36,-.14],[.09,-.46,-.24],[.1,-.42,-.36]],[.034,.034,.033,.032,.02],'#d8a048','jag',{n:9}),loft([[.1,-.425,-.35],[.09,-.37,-.41]],[.026,.006],'#2b1a18',0,{n:8}));bake(t);up.add(t);swingers(o,t,-.35,.7);
+    const t=new T.Group();t.position.copy(L(0,.96,-.19));t.add(loft([[0,0,0],[.02,-.16,-.12],[.05,-.36,-.14],[.09,-.46,-.24],[.1,-.42,-.36]],[.034,.034,.033,.032,.02],'#d8a048','jag',{n:9}),loft([[.1,-.425,-.35],[.09,-.37,-.41]],[.026,.006],'#2b1a18',0,{n:8}));bake(t);up.add(t);swingers(o,t,-.35,.7);o.tl_=t;
     for(const[k,s]of[['l',1],['r',-1]])o.gear[k].add(...[-1,0,1].map(i=>loft([[s*.33,1.5,i*.07],[s*.42,1.54,i*.09-.03],[s*.47,1.5,i*.1-.07]],[.013,.026,.003],i?'#1f9a5a':'#2a5ac8',0,{n:6,h:.4})))},
   u(up,hd,G,o){drape(o,up,TX.dU,{hip:[.34,.27],w0:.42,w1:.64,len:.92,z:.23,y:1.4,fold:.03});
     if(o.fan)o.fan.position.z+=.045;
     // 獸面吞肩：眼、角、獠牙；護心鏡的紅穗；腰間佩劍
     for(const[k,s]of[['l',1],['r',-1]])o.gear[k].add(...[-1,1].flatMap(i=>[at(M_(new T.SphereGeometry(.017,8,6),'#ff5a3a',0,4),s*.43,1.485,i*.058),loft([[s*.36,1.55,i*.06],[s*.41,1.6,i*.1],[s*.4,1.66,i*.115]],[.02,.015,.002],'#f0d890',0,{n:6}),spike(s*.45,1.4,i*.05,s*.012,.055,0,.012,'#fff8e8')]),loft([[s*.42,1.53,-.07],[s*.455,1.5,0],[s*.42,1.53,.07]],[.012,.018,.012],'#1f6a4a',0,{n:6}));
-    up.add(...scab('#1c1824','#e0a840',.62,.0),loft([[-.17,1.45,-.1],[-.19,1.49,.0],[-.14,1.43,.13],[0,1.37,.2],[.12,1.41,.16],[.19,1.49,.02],[.17,1.45,-.1]],[.03,.036,.034,.03,.034,.036,.03],'#1f6a4a',0,{n:8}));
+    up.add(scabG(o,'#1c1824','#e0a840',.62,.0),loft([[-.17,1.45,-.1],[-.19,1.49,.0],[-.14,1.43,.13],[0,1.37,.2],[.12,1.41,.16],[.19,1.49,.02],[.17,1.45,-.1]],[.03,.036,.034,.03,.034,.036,.03],'#1f6a4a',0,{n:8}));
     hang(o,up,.0,.93,.23,[at(box(.1,.3,.014,'#1f6a4a'),0,-.15,0),at(box(.105,.03,.018,'#f0c14b'),0,-.285,0),at(cyl(.03,.03,.02,'#f0c14b'),0,-.13,0,Math.PI/2)],.16)}};
 for(const K in DET){const S=BODY[K]?BODY:NEWR,f0=S[K];S[K]=function(up,hd,G,o){f0(up,hd,G,o);DET[K](up,hd,G,o)}}
 /* ---- 手腳的細節：護肘、護膝、綁帶、紋身、手裏劍、鎖鏈 ---- */
@@ -7000,7 +7048,14 @@ const LX={
 /* 併進原本的肢體網格，不增加繪圖次數。limb 依序是上臂、前臂、大腿、小腿 */
 let lx=null,li=0;{const l0=limb;limb=function(len,...m){const x=lx&&lx[[0,1,3,4][li++]];return l0(len,...m,...(x||[]))}}
 for(const K in LX){const f0=LB[K];LB[K]=i=>{lx=LX[K](i);li=0;try{const q=f0(i);if(lx[5])q[5]=grp(q[5],bake(grp(...lx[5])));return q}finally{lx=null}}}
-{const an1=animate;animate=function(o,a,dt){an1(o,a,dt);if(o.dr_)for(const d of o.dr_)hangDrape(o,d,Math.max(dt,1e-4))}}
+{const an1=animate;animate=function(o,a,dt){an1(o,a,dt);
+  // 尾巴：腿往後踢時跟著抬高、往外讓開
+  if(o.tl_&&o.tp){const w=Math.min(o.tp[0],o.tp[1],0),r=clamp((o.tp[1]-o.tp[0])*.5,-.5,.5);o.ta=(o.ta||0)+(w-(o.ta||0))*Math.min(1,dt*12);o.ts=(o.ts||0)+(r-(o.ts||0))*Math.min(1,dt*9);o.tl_.rotation.x+=o.ta*.8-.12;o.tl_.rotation.y+=o.ts}
+  // 背後的羽扇和旗子：手舉到身後時收攏、往後倒，讓出空間
+  if(o.fan){const F=o.fan;if(!o.fb){o.fb=F.children.map(q=>q.rotation.z);o.fx0=F.rotation.x}dQ.copy(o.up.quaternion).invert();let b=0;for(let i=0;i<2;i++)for(const e of[-.5,0,.5]){dG.set(0,e,0).applyQuaternion(o.fa[i].quaternion).multiplyScalar(o.fa[i].scale.y).add(o.fa[i].position).sub(o.up.position).applyQuaternion(dQ);if(dG.y>1.2)b=Math.max(b,clamp((dG.z-.09)/.16,0,1))}
+    o.ff=(o.ff||0)+(b-(o.ff||0))*Math.min(1,dt*16);F.children.forEach((q,i)=>{q.rotation.z=o.fb[i]*(1-.42*o.ff)});F.rotation.x=o.fx0+.22*o.ff}
+  if(o.scb)o.scb.rotation.y=Math.min(0,(o.tw||0)-(o.hy||0));
+  if(o.dr_)for(const d of o.dr_)hangDrape(o,d,Math.max(dt,1e-4))}}
 
 /* ================= 十把神兵的專屬模型 =================
    接在 detail.js 後面、pixel.js 前面。只換外觀：握把位置、長度、揮砍的面都和原本那把武器一樣，所以姿勢和防穿模不用改。
@@ -7096,108 +7151,6 @@ function artOf(a){const A=window.towerArms;if(!A)return'';if(a.id==='me')return 
 /* 自己和隊友拿神兵揮砍時，刀光換成那把神兵的顏色。敵人的刀光（橘、紫）不變；橘色系的神兵改用金色，免得和敵人的混在一起 */
 {const TC={duan:'#ffd75a',long:'#ffd75a',yin:'#ff4a7a'},t0=trail;trail=function(o,b,c,foe){const m0=o.tr;t0(o,b,c,foe);if(foe||!o.sj||o.tr===m0||!o.tr)return;const a=o.tr.m.geometry.attributes.color;if(!a)return;const k_=o.sj.replace('+',''),e=C('#58c8ff'),q=C(TC[k_]||LOOKS[k_].c);
   for(let i=0;i<a.count;i++){const k=Math.min(1,Math.max(0,(1-a.getX(i))/(1-e.r)));a.setXYZ(i,1+(q.r-1)*k,1+(q.g-1)*k,1+(q.b-1)*k)}a.needsUpdate=true}}
-
-/* ================= 武器升級的外觀 =================
-   接在 arm-look.js 後面、pixel.js 前面。0 素刃（原樣）、1 精鍛、2 名鍛、3 絕世；階段由 tower-coin.js 的 towerForge 決定。
-   不用替每把武器另外做模型：weaponMesh 做好以後，這裡看它的形狀再加工，所以新武器會自動有三階外觀。
-   - 有用 blade() 做刀身的，沿著它的中線和刀鋒加工。
-   - 沒有的（鎚、枴、拳套、弓…），從左右前後打射線找到表面，把銘文貼在上面。
-   只加在表面，長度、握把、揮砍的面都不變，姿勢和防穿模不用改。
-   想替某把武器指定樣子，在 GRX 加一筆：{skip:1} 不加工；{y:[低,高]} 指定銘文的範圍；{e:[顏色…]} 這些顏色的零件當成刃口，名鍛起會發光。 */
-const GRC=['','#e8f2ff','#6ad0ff','#ffcf5a'],GRX={mac:{e:['#8a90c0']}};
-/* 淬鍊的顏色：刀根的寶石和飄出來的光點。勾用粉色，不用原本的紫（紫色留給不能擋的招） */
-const GTM={hui:'#a8f0ff',gou:'#ff9ab8',lie:'#ffb04a',gon:'#ffe27a',tan:'#ffd75a',jie:'#8fdc78',sui:'#c8d4e8',sho:'#ff5a4a'};
-/* 金屬換色：[刀身暗、刀身亮、配件]。亮度照原本的高低對應，所以每把武器的明暗層次還在 */
-const GST=[0,['#8fa2bc','#ffffff','#dfe8f4'],['#3a5a8c','#c8ecff','#e8f2ff'],['#3a2c30','#ffe9a8','#ffc83a']];
-let GRL='',BLS=null;
-{const b0=blade;blade=function(P,wb,we,th,...q){const L_=b0(P,wb,we,th,...q);if(BLS)L_[1].userData.bl={P,wb,we,th};return L_}}
-const lum=c=>.3*c.r+.59*c.g+.11*c.b,gv_=new T.Vector3(),gq_=new T.Vector3(),gR=new T.Raycaster();
-/* 把 m 的零件座標（blade 的 X 面）換到武器座標 */
-const gput=(g,M)=>{g.applyMatrix4(M);return g};
-/* 不受光的小方塊；hot 會泛光 */
-const gcube=(w,h,d,c,hot)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),hot?HOT(c):mat(c,0,4));m.userData.id=0;return m};
-/* 沿折線的細條：P 點、f(i) 粗細 */
-const gline=(P,w,th,c,hot,M)=>P.slice(1).map((b,i)=>{const a=P[i],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),m=gcube(w,l+w*.3,th,c,hot);m.geometry.rotateZ(-Math.atan2(dx,dy)).translate((a[0]+b[0])/2,(a[1]+b[1])/2,0);gput(m.geometry,M);return m});
-/* 折線上每隔 st 取一點：[x,y,方向x,方向y,寬度] */
-function gwalk(B,st,a=.1,z=.86){const O=[],P=B.P;let L_=0;const S=P.slice(1).map((b,i)=>{const l=Math.hypot(b[0]-P[i][0],b[1]-P[i][1]);L_+=l;return l});
-  for(let d=L_*a;d<L_*z;d+=st){let i=0,r=d;while(r>S[i]&&i<S.length-1)r-=S[i++];const k=r/S[i],p=P[i],q=P[i+1],w=v=>v[i]+(v[i+1]-v[i])*k;O.push([p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k,(q[0]-p[0])/S[i],(q[1]-p[1])/S[i],w(B.wb),w(B.we)])}return O}
-/* 銘文：每個字是一直一橫，看起來像刻上去的字；s 字高 */
-const GLY=[[[0,0,.2,1],[.12,.25,.7,.2]],[[0,0,.2,1],[-.12,-.2,.7,.2],[.1,.3,.5,.2]],[[-.2,0,.2,.9],[.22,0,.2,.6]],[[0,.32,.8,.2],[0,-.1,.2,.8]],[[0,0,.8,.2],[0,0,.2,1]]];
-const glyph=(i,s,th,c,X)=>GLY[i%GLY.length].map(([x,y,w,h])=>{const m=gcube(w*s,h*s,th,c,1);m.geometry.translate(x*s,y*s,0);m.geometry.applyMatrix4(X);return m});
-/* 光暈：和神兵覺醒用同一種材質，中間亮、邊緣透明。很薄，中間會被刀身擋住，所以只有外圍一圈光，刀身的紋路還看得到 */
-function gaura(P,W,c,M){const mt=auraM(c);return blade(P,W,W,.004).map(m=>{const p=m.geometry.attributes.position,q=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)q.fill(Math.min(1,Math.abs(p.getZ(i))/.002),i*3,i*3+3);m.geometry.setAttribute('color',new T.BufferAttribute(q,3));gput(m.geometry,M);m.position.set(0,0,0);m.rotation.set(0,0,0);m.material=mt;m.userData.id=0;m.userData.ga=1;return m})}
-/* 沒有刀身的武器，光暈是把零件外殼撐大一點、只畫背面，剩下輪廓外的一圈 */
-const AUB={},shellM=c=>AUB[c]||(AUB[c]=new T.MeshBasicMaterial({color:c,transparent:true,opacity:.42,side:T.BackSide,depthWrite:false,fog:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}));
-function gshell(L_,c,d){const P=[];for(const m of L_){const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++)P.push(p.getX(i)+n.getX(i)*d,p.getY(i)+n.getY(i)*d,p.getZ(i)+n.getZ(i)*d);g.dispose()}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));const m=new T.Mesh(g,shellM(c));m.userData.id=0;return[m]}
-/* 沿著方塊、圓柱、圓球零件本身的大小加一圈亮邊 */
-function gbelt(m,lv,c,hot){const g=m.geometry,q=g.parameters||{},w=lv>2?.018:.013,e=.007,mk=(a,b,d,x,y,z)=>{const k=gcube(a,b,d,c,hot);k.geometry.translate(x,y,z);gput(k.geometry,m.matrixWorld);return k};
-  if(g.type==='BoxGeometry'){const S=[q.width,q.height,q.depth],i=S.indexOf(Math.min(...S));if(Math.max(...S)<.12)return[];const D=S.map(v=>v+e);D[i]=w;return[mk(...D,0,0,0)]}
-  if(g.type==='CylinderGeometry'){if(Math.max(q.radiusTop,q.radiusBottom)<.024||q.height>.3)return[];return(lv>1?[-1,1]:[1]).map(s=>{const r=(s>0?q.radiusTop:q.radiusBottom)+.005,k=new T.Mesh(new T.CylinderGeometry(r,r,w,10),hot?HOT(c):mat(c,0,4));k.userData.id=0;k.geometry.translate(0,s*(q.height/2-w/2),0);gput(k.geometry,m.matrixWorld);return k})}
-  if(g.type==='SphereGeometry'&&q.radius>.05){const k=new T.Mesh(new T.CylinderGeometry(q.radius+.004,q.radius+.004,w,12),hot?HOT(c):mat(c,0,4));k.userData.id=0;gput(k.geometry,m.matrixWorld);return[k]}return[]}
-/* 沒有刀身的武器：從四個方向打射線，把銘文貼在表面 */
-function gface(G,Ms,lv,c,sh,rg){const bx=new T.Box3(),b1=new T.Box3();for(const m of Ms){b1.setFromObject(m);bx.union(b1)}if(bx.isEmpty())return[];if(!rg&&!sh&&bx.max.y>.7&&bx.min.y<0)rg=[.27,9];/* 握把上下留空，手才不會碰到字 */if(rg){bx.min.y=Math.max(bx.min.y,rg[0]);bx.max.y=Math.min(bx.max.y,rg[1])}
-  const s=bx.getSize(new T.Vector3()),o=bx.getCenter(new T.Vector3()),O=[],ax=sh?['z']:s.x<s.z*.7?['x']:s.z<s.x*.7?['z']:['x','z'];
-  for(const a of ax){const t=a==='x'?'z':'x',up=s.y>=s[t],L_=up?s.y:s[t],n=Math.max(1,Math.min(9,Math.floor(L_*.84/.062))),z=Math.min(.05,(up?s[t]:s.y)*.5);
-    for(const d of[-1,1])for(let i=0;i<n;i++){const k=n>1?(i/(n-1)-.5)*L_*.76:0,hit=q=>{gv_.copy(o);gv_[up?'y':t]+=k;gv_[t]+=q;gv_[a]=o[a]+d*2;gq_.set(0,0,0);gq_[a]=-d;gR.set(gv_,gq_);return gR.intersectObjects(Ms,false)[0]};
-      /* 彎的武器（弓）中線不在正中間，往兩邊找 */
-      let h=null;for(const q of[0,.04,-.04,.08,-.08,.13,-.13])if(h=hit(up?q*(s[t]>.12?1:0):0))break;if(!h)continue;
-      const X=new T.Matrix4().makeRotationY(a==='x'?Math.PI/2:0);X.setPosition(h.point);O.push(...glyph(i,Math.max(.022,z*.8),.012,c,X))}}
-  return O}
-/* 盾：沿著外框走一圈 */
-function grim(S,lv,c,hot){const V_=[],n=32,R_=Array(n).fill(0),Z=Array(n).fill(0);S.updateMatrixWorld(true);S.traverse(m=>{if(!m.isMesh)return;const g=m.geometry,p=g.attributes.position,ix=g.index,n_=ix?ix.count:p.count,at_=i=>gv_.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(m.matrixWorld).toArray();for(let i=0;i+2<n_;i+=3){const t=[at_(i),at_(i+1),at_(i+2)];for(let e=0;e<3;e++){const a=t[e],b=t[(e+1)%3];for(let k=0;k<6;k++)V_.push(a.map((v,j)=>v+(b[j]-v)*k/6))}}});
-  for(const[x,y,z]of V_){const r=Math.hypot(x,y),i=Math.round(Math.atan2(y,x)/6.2832*n+n)%n;if(r>R_[i]){R_[i]=r;Z[i]=z}}
-  const Q=R_.map((r,i)=>{if(!r)r=Math.max(R_[(i+1)%n],R_[(i+n-1)%n]);const a=i/n*6.2832;return[r*.985*Math.cos(a),r*.985*Math.sin(a),Z[i]]}),O=[];
-  for(let i=0;i<n;i++){const a=Q[i],b=Q[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(lv===1&&i%4===3)continue;const m=gcube(l*1.04,lv>2?.022:.016,.05,c,hot);m.geometry.rotateZ(Math.atan2(b[1]-a[1],b[0]-a[0])).translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);O.push(m)}return O}
-/* 對一組零件加工 */
-function gdeck(G,id,lv,tm,art,main){G.updateMatrixWorld(true);const Ms=[],B=[],X_=GRX[id]||{},N=[],c=GRC[lv],hot=lv>1;G.traverse(m=>{if(m.isMesh&&!m.material.transparent){Ms.push(m);if(m.userData.bl)B.push(m)}});if(!Ms.length)return;
-  /* 1. 金屬換色。神兵保留自己的顏色 */
-  const GLE=new Set();if(!art)for(const m of Ms){const u=m.material.userData;if(!u||u.k!==1||m.material.map)continue;const q=m.material.color,h=Math.max(q.r,q.g,q.b)-Math.min(q.r,q.g,q.b),S=GST[lv],gold=h>.25;if(lum(q)>.6&&/Extrude|Cone/.test(m.geometry.type))GLE.add(m);m.material=mat(gold?S[2]:lum(q)>.6?S[1]:S[0],0,1)}
-  let L_=0;for(const m of B){const P=m.userData.bl.P;let l=0;for(let i=1;i<P.length;i++)l+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);m.userData.bl.l=l;L_=Math.max(L_,l)}
-  const big=B.filter(m=>m.userData.bl.l>.14),I=new T.Matrix4();let gem_=null;const GLO_=[];
-  for(const m of big){const b=m.userData.bl,M=m.matrixWorld,ed=[1,...(b.wb.every((v,i)=>Math.abs(v-b.we[i])<.002)?[-1]:[])];
-    /* 2. 刃口的亮線 */
-    for(const s of ed){const P=b.P.map((p,i)=>{const a=b.P[Math.max(0,i-1)],e=b.P[Math.min(b.P.length-1,i+1)],x=e[0]-a[0],y=e[1]-a[1],l=Math.hypot(x,y)||1,w=(s>0?b.we[i]:-b.wb[i])*.96;return[p[0]+y/l*w,p[1]-x/l*w]});N.push(...gline(P,[0,.006,.007,.011][lv],[0,.007,.008,.012][lv],lv===1?'#ffffff':c,hot,M))}
-    /* 3. 銘文：名鍛開始有。神兵已經有自己的紋路，不再刻字 */
-    if(lv>1&&!art){const g=lv>2?.052:.064;gwalk(b,g).forEach(([x,y,dx,dy,wb,we],i)=>{const s=Math.min(.034,(wb+we)*.62);if(s<.012)return;const off=(we-wb)/2*.5,X=new T.Matrix4().makeRotationZ(-Math.atan2(dx,dy));X.setPosition(x+dy*off,y-dx*off,0);N.push(...glyph(i,s,b.th+.006,lv>2?'#fff0b0':c,X.premultiply(M)))})}
-    /* 4. 絕世：整把刀的光暈 */
-    if(lv>2){const W=b.P.map((_,i)=>i===b.P.length-1?0:Math.max(b.wb[i],b.we[i])+(i?.045:.02));N.push(...gaura(b.P,W,c,M))}
-    if(!gem_||b.l>gem_.l)gem_={l:b.l,p:gv_.set(b.P[0][0],b.P[0][1],0).applyMatrix4(M).clone(),w:Math.max(b.wb[0],b.we[0])}}
-  if(!big.length||X_.y){const top=Ms.filter(m=>{new T.Box3().setFromObject(m).getCenter(gv_);return gv_.y>.07}),me_=top.filter(m=>m.material.userData&&m.material.userData.k===1),T_=G.userData.bow||!top.length?Ms:me_.length?me_:top;
-    if(lv>1&&!art)N.push(...gface(G,G.userData.bow||!top.length?Ms:top,lv,lv>2?'#fff0b0':c,0,X_.y));
-    /* 沒有刀鋒：淺色的刃片直接發亮，方塊和圓柱零件加一圈亮邊 */
-    const E_=X_.e||[],lit=m=>GLE.has(m)||E_.some(e=>m.material===mat(vc(e)));for(const m of Ms)if(lit(m))GLO_.push(m);else if(m.material.userData&&m.material.userData.k===1)N.push(...gbelt(m,lv,lv===1?'#ffffff':c,hot));
-    const bx=new T.Box3();for(const m of T_)bx.union(new T.Box3().setFromObject(m));const s=bx.getSize(new T.Vector3()),o=bx.getCenter(new T.Vector3());gem_={p:G.userData.bow?new T.Vector3(0,.11,.022):new T.Vector3(o.x,bx.min.y+.07,o.z),w:G.userData.bow?.028:Math.min(s.x,s.z)/2};
-    if(lv>2&&!art)N.push(...gshell(T_,c,.02));for(const m of GLO_){m.material=hot?HOT(c):mat('#ffffff',0,4);m.userData.id=0}}
-  /* 神兵的造型保留，用輪廓外的一圈光分階段 */
-  if(art&&hot){const t=Ms.filter(m=>new T.Box3().setFromObject(m).getCenter(gv_).y>.07);N.push(...gshell(!t.length||G.userData.bow?Ms:t,c,lv>2?.026:.017))}
-  /* 5. 刀根的箍：幾階就幾道，遠遠也數得出來；淬鍊過就鑲上那種顏色的寶石 */
-  if(gem_&&main!==2){const p=gem_.p,r=Math.max(.026,Math.min(.05,gem_.w*.8));if(big.length)for(let i=0;i<lv;i++){const m=new T.Mesh(new T.CylinderGeometry(r,r,.011,8),mat(lv>2?'#ffc83a':'#eef4ff',0,1));m.position.set(p.x,p.y-.012-i*.019,p.z);N.push(m)}
-    tm.forEach((k,i)=>{for(const s of[-1,1])for(const a of[0,1]){const m=glow(new T.OctahedronGeometry(.016),GTM[k]||c);const q=r+.004;m.position.set(p.x+(a?s*q:0),p.y-.012-i*.034,p.z+(a?0:s*q));N.push(m)}})}
-  G.add(...N)}
-{const old=weaponMesh;weaponMesh=function(id,va=0){const[l,t]=GRL.split('|'),lv=+l||0,tm=t?t.split(','):[];if(!lv&&!tm.length)return old(id,va);BLS=1;let o;try{o=old(id,va)}finally{BLS=null}if((GRX[id]||{}).skip)return o;
-  if(o.off)o.off.userData.bow=o.bow;if(lv){gdeck(o.w,id,lv,tm,ARTC,o.bow?2:1);if(o.off)gdeck(o.off,id,lv,tm,ARTC,1);if(o.shield)o.shield.add(...grim(o.shield,lv,lv===1?'#ffffff':GRC[lv],lv>1))}
-  else{/* 只淬鍊、還沒升階：只鑲寶石 */const y=.055;tm.forEach((k,i)=>{for(const s of[-1,1]){const m=glow(new T.OctahedronGeometry(.015),GTM[k]);m.position.set(0,y-i*.034,s*.03);(o.bow?o.off:o.w).add(m)}})}
-  return o}}
-{const s0=setWeapon;setWeapon=function(o,id,art,g=''){if((o.gr||'')!==g){if(o.wid===id)o.wid=null;o.gr=g}GRL=g;try{s0(o,id,art)}finally{GRL=''}}}
-/* 這個人的階段和淬鍊："階段|淬鍊,淬鍊"。自己看 towerForge 和 ARMS，隊友看封包；敵人一律素刃 */
-function gradeOf(a){if(a.foe||a.beast)return'';const F=window.towerForge,A=window.towerArms,me_=a.id==='me';let lv=0,t=[];
-  if(me_)t=A&&RUN.on()?A.A.tm:[];else{const s=Net.peers.get(a.id),r=s&&s.g&&s.g.me;t=r&&r.gt||[];if(!r)return''}
-  lv=F?me_?F.level():F.of(a.id):me_&&A&&RUN.on()?Math.min(3,A.A.tm.length+A.A.w.length):0;lv=Math.max(0,Math.min(3,lv|0));return lv||t.length?lv+'|'+t.join(','):''}
-/* 會動的部分：刀上飄的光點、光暈一明一暗、升階那一下的光柱。隊友升階也看得到，因為是看階段變了沒有 */
-const lvOf=o=>+(o.gr||'').split('|')[0]||0;
-/* 升階：光環、螺旋往上的光點、一道光柱。不擋畫面，0.9 秒結束 */
-function gradeUp(o,lv){const c=GRC[lv],p=o.root.position,n=Math.round((14+lv*10)*Q_());shock(p.x,p.z,1+.5*lv,c);if(lv>1)shock(p.x,p.z,.7+.3*lv,'#ffffff');
-  for(let i=0;i<n;i++){const a=i*.62,r=.55-.25*i/n;put(p.x+Math.cos(a)*r,.1+1.5*i/n,p.z+Math.sin(a)*r,[-Math.sin(a)*1.1,rnd(.8,2),Math.cos(a)*1.1],i%3?c:'#ffffff',rnd(.5,.9),1.2)}
-  const m=new T.Mesh(new T.CylinderGeometry(.34+.08*lv,.42+.08*lv,3.4,14,1,true),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.5,side:T.BackSide,depthWrite:false,fog:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}));m.position.set(p.x,1.7,p.z);put_(m,.9,(_,k)=>{m.material.opacity=.5*(1-k);m.scale.set(1-.75*k,1,1-.75*k)});
-  if(o.wp){o.root.updateMatrixWorld();const v=o.wp.localToWorld(new T.Vector3(0,o.len*.7,0));star3({x:v.x,u:v.y,y:v.z},.7+.25*lv,.28)}}
-{const a0=animate,v=new T.Vector3();animate=function(o,a,dt){a0(o,a,dt);const lv=lvOf(o);if(o.glv!==undefined&&lv>o.glv&&!a.gh&&a.st!=='dead')gradeUp(o,lv);o.glv=lv;if(!o.gr||a.gh||a.hd||a.st==='dead'||!o.wp||!o.wp.visible)return;
-  const tm=(o.gr.split('|')[1]||'').split(',').filter(Boolean),q=Q_(),at_=f=>{o.root.updateMatrixWorld();const w=o.str?o.off:o.off&&Math.random()<.5&&a.w!=='kus'?o.off:o.wp;return w.localToWorld(v.set(0,o.str?rnd(-.6,.6):o.len*f,0))};
-  if(lv&&Math.random()<dt*.4){at_(rnd(.5,.95));star3({x:v.x,u:v.y,y:v.z},.16+.05*lv,.16)}
-  if(lv>1&&Math.random()<dt*q*(lv>2?8:3)){at_(rnd(.25,1));put(v.x+rnd(-.04,.04),v.y,v.z+rnd(-.04,.04),[rnd(-.12,.12),rnd(.2,.6),rnd(-.12,.12)],lv>2&&Math.random()<.3?'#fff6d0':GRC[lv],rnd(.35,.75),-.3)}
-  if(tm.length&&Math.random()<dt*q*2.5){at_(rnd(.1,.8));put(v.x,v.y,v.z,[rnd(-.2,.2),rnd(0,.35),rnd(-.2,.2)],GTM[tm[Math.random()*tm.length|0]]||'#ffffff',rnd(.3,.6),.6)}
-  if(lv>2&&!o.sj)auraM(GRC[3]).opacity=.4+.14*Math.sin(clock_t*3.2)}}
-/* 刀光：名鍛偏青白，絕世是金色。連段最後一刀和神兵照原本的顏色 */
-{const t0=trail;trail=function(o,b,c,foe){const lv=lvOf(o),k=o.tc;if(foe||lv<2||o.sj||k)return t0(o,b,c,foe);o.tc=lv>2?'#ffd75a':'#8affea';t0(o,b,c,foe);o.tc=k}}
 
 /* ================= 敵我一眼分清 =================
    敵人小兵：換成「無名兵」。衣服灰撲撲、臉藏在帽子或面罩底下只露兩點紅眼，沒有披風、金飾和羽毛。
@@ -7537,7 +7490,234 @@ const OLD=new Set(['#ffe0a0','#ffb04a','#ff6a4a','#c0a0ff','#c0c8e0']),mineNow=(
 const sh1=shock;shock=function(x,y,r,c){if(OLD.has(c)&&mineNow(x,y))return;sh1(x,y,r,c)};
 const sl1=slash;slash=function(x,y,f,R){if(mineNow(x,y)&&p.skid==='line')return;sl1(x,y,f,R)};
 const sm1=smoke;smoke=function(x,y,k){if(k===.5&&mineNow(x,y))return;sm1(x,y,k)};
+/* ================= 細劍、齊眉棍、鏈錘、蛇腹劍：模型、姿勢、技能 =================
+   build.py 把這個檔放進 skillfx.js 的區塊裡，所以可以直接用那邊的姿勢和特效工具。
+   鏈子和分節的劍身（FLEX）不是固定模型：每一節跟著「稍早一點的刀的方向」走，甩起來自然會彎、會慢半拍。 */
+const FLEX={fla:{n:6,at:.34,seg:.085,lag:.016},snk:{n:9,at:.1,seg:.088,lag:.02}};
+const chainLink=i=>{const t=new T.Mesh(new T.TorusGeometry(.024,.0085,5,8),mat(i%2?'#aeb9c8':'#66738f'));t.scale.y=1.55;t.rotation.y=i%2*1.57;return t};
+const starBall=()=>[at(ball(.088,'#4a5268'),0,0,0),at(new T.Mesh(new T.TorusGeometry(.09,.012,5,12),mat('#c8963a')),0,0,0,Math.PI/2),...[[1,0,0],[-1,0,0],[0,1,0],[0,0,1],[0,0,-1],[.6,.6,.6],[-.6,.6,.6],[.6,.6,-.6],[-.6,.6,-.6],[.6,-.6,.6],[-.6,-.6,-.6]].map(d=>{const c=cone(.024,.085,'#d6e2e6',5),v=new T.Vector3(...d).normalize();c.position.copy(v).multiplyScalar(.115);c.quaternion.setFromUnitVectors(UP,v);return c})];
+/* 一節劍身：菱形刀片，兩邊有倒鉤，中間一道紅槽 */
+const fang=i=>{const k=1-.045*i,tip=i===8;return[...blade(tip?[[0,-.045],[0,0],[0,.13]]:[[0,-.05],[0,-.02],[0,.045],[0,.06]],tip?[.03,.034,0]:[.018*k,.043*k,.034*k,.012],tip?[.03,.034,0]:[.018*k,.043*k,.034*k,.012],.024,'#8fa0b8','#eaf2fb'),deco(at(box(.012,.07,.027,'#c23a32'),0,0,0))]};
+const flexPart=(id,i)=>id==='snk'?fang(i):i===FLEX.fla.n-1?starBall():[chainLink(i)];
+let noFlex=0;
+{const w0=weaponMesh;weaponMesh=function(id,va=0){if(!['rap','bos','fla','snk'].includes(id))return w0(id,va);const r=RIG;RIG=1;const w=new T.Group(),o={w,len:.85,hold:-.17},A=(...m)=>w.add(...m.flat(3));
+  if(id==='rap'){A(wrapG(-.12,.03,.0145,'#2b2940','#f0c14b',7),at(ball(.026,'#f0c14b'),0,-.145,0),at(cone(.016,.04,'#f0c14b',6),0,-.175,0,Math.PI),
+      // 護手：碗形、十字、一道護指的彎環
+      at(lathe([[.022,-.012],[.052,0],[.074,.026],[.08,.05]],'#d8a038'),0,.03,0),at(new T.Mesh(new T.TorusGeometry(.08,.006,5,16),mat('#fff0b0')),0,.08,0,Math.PI/2),loft([[-.12,.062,0],[-.06,.05,0],[.06,.05,0],[.12,.038,0]],[.012,.01,.01,.012],'#f0c14b',0,{n:6}),loft([[.07,.05,0],[.085,-.02,0],[.07,-.1,0],[.018,-.14,0]],[.008,.009,.009,.007],'#f0c14b',0,{n:6}),
+      blade([[0,.06],[0,.25],[0,.7],[0,1.0],[0,1.1]],[.02,.017,.013,.009,0],[.02,.017,.013,.009,0],.017,'#b8c6d8','#f4f9ff'),deco(at(box(.007,.3,.0185,'#66738f'),0,.24,0)));o.len=1.08}
+  else if(id==='bos'){A(at(cyl(.022,.022,1.72,'#b0743c'),0,0,0),wrapG(-.2,.2,.0245,'#8a2430','#f0c14b',9));for(const s of[-1,1])A(at(cyl(.029,.027,.24,'#d83a2c'),0,s*.8,0),...[.68,.78,.88].map(y=>at(cyl(.033,.033,.022,'#f0c14b'),0,s*y,0)),at(ball(.033,'#f0c14b'),0,s*.925,0));o.len=.92;o.hold=-.34}
+  else if(id==='fla'){A(at(cyl(.021,.024,.5,'#6e3f2b'),0,.06,0),wrapG(-.17,.06,.0245,'#3a2430','#c8963a',6),at(cyl(.03,.03,.05,'#c8963a'),0,-.19,0),at(cyl(.029,.025,.08,'#66738f'),0,.29,0),at(new T.Mesh(new T.TorusGeometry(.022,.008,5,8),mat('#aeb9c8')),0,.345,0));o.len=.95;o.hold=-.15}
+  else{A(wrapG(-.15,.03,.0185,'#2b2940','#c23a32',7),at(ball(.028,'#c23a32'),0,-.175,0),at(box(.05,.05,.05,'#f0c14b'),0,.055,0),loft([[-.13,.1,0],[-.09,.055,0],[0,.05,0],[.09,.055,0],[.13,.1,0]],[.004,.016,.018,.016,.004],'#f0c14b',0,{n:7}),at(ball(.016,'#7ff0b0'),0,.06,-.03));o.len=.88}
+  // 掉在地上、丟出去、縮圖用的：鏈子和劍身固定排好
+  if(FLEX[id]&&!noFlex){const F=FLEX[id];for(let i=0;i<F.n;i++)for(const m of flexPart(id,i)){m.position.y+=F.at+F.seg*(i+.5)+(id==='fla'&&i===F.n-1?.06:0);w.add(m)}}
+  RIG=r;return o}}
+/* 換武器時順便做好會動的那幾節 */
+{const s0=setWeapon;setWeapon=function(o,id,...r){const was=o.wp;noFlex=1;try{s0(o,id,...r)}finally{noFlex=0}if(o.wp===was)return;if(o.flx){for(const m of[...o.flx.s,...o.flx.l]){free(m);o.root.remove(m)}o.flx=null}
+  const F=FLEX[id];if(!F)return;const r_=RIG;RIG=1;const s=[],l=[];for(let i=0;i<F.n;i++){const q=new T.Group();q.add(...flexPart(id,i));bake(q);q.traverse(x=>{if(x.isMesh){x.castShadow=true;x.receiveShadow=true}});o.root.add(q);s.push(q);if(id==='snk'){const w=bone(.006,.006,'#3a4256');o.root.add(w);l.push(w)}}RIG=r_;
+  o.flx={id,F,s,l,H:[],t:0,e:0,w:0,p:s.map(()=>new T.Vector3()),b:new T.Vector3(),c:new T.Vector3(),sw:new T.Vector3()};o.wb={lo:-.2,hi:id==='snk'?.88:.4,big:.03};o.wbI=o.wp}}
+/* 伸長多少（公尺）：招式和第三刀才伸，平常收成一把劍 */
+const fxV=new T.Vector3(),fxA=new T.Vector3(),fxQ=new T.Quaternion(),fxR=new T.Quaternion(),fxD=new T.Vector3(),fxP=new T.Vector3();
+function flexLen(o,a){const st=a.st,X2=a.fi>7&&FEEL2[a.w],m=X2?X2[a.fi-8]:a.ad==='T'?FEEL.snk.t:FEEL.snk.s[Math.min(a.fi|0,2)],k=(m[4]||{});
+  if(st==='skill'){const t=a.t;return a.ad==='lash'?(t<1.04?3.6:.8):a.ad==='grap'?(t<.12?.8:t<.44?4.6:.8):.8}
+  if(st==='strike'&&k.r)return(a.foe?1.7:2.1)+k.r-.35;if(st==='recover'&&k.r&&a.t<a.dur*.25)return 1.8;return .8}
+function flexStep(o,a,dt){const X=o.flx,F=X.F,sn=X.id==='snk',st=a.st,t=a.t,hot=st==='strike'||st==='skill'||st==='spinning';X.t+=dt;
+  fxR.copy(o.root.quaternion);fxD.copy(UP).applyQuaternion(o.wp.quaternion);const n=F.n,vis=o.wp.visible&&!(o.cut&2);
+  // 記住最近的刀的方向（世界座標），後面的節往回查
+  fxV.copy(fxD).applyQuaternion(fxR);X.H.push([X.t,fxV.x,fxV.y,fxV.z]);while(X.H.length>40||X.H.length>2&&X.t-X.H[1][0]>.4)X.H.shift();
+  const past=(s,v)=>{const T_=X.t-s;let i=X.H.length-1;while(i>0&&X.H[i][0]>T_)i--;const q=X.H[i],z=X.H[Math.min(i+1,X.H.length-1)],u=z[0]>q[0]?clamp((T_-q[0])/(z[0]-q[0]),0,1):0;v.set(q[1]+(z[1]-q[1])*u,q[2]+(z[2]-q[2])*u,q[3]+(z[3]-q[3])*u);return v};
+  fxQ.copy(fxR).invert();
+  let seg=F.seg,w=1,lag=F.lag;
+  if(sn){const L_=flexLen(o,a),k=L_>X.e?26:st==='skill'?14:11;X.e+=(Math.max(.8,L_)-Math.max(.8,X.e))*Math.min(1,dt*k)+(X.e<.8?.8-X.e:0);seg=X.e/n;lag=F.lag*clamp((X.e-.8)/1.2,0,1)}
+  else{const T_=st==='skill'&&(a.ad==='orbi'||a.ad==='mete')?1:st==='strike'?1:st==='wind'||st==='spinning'?.85:st==='recover'?.45:0;X.w+=(T_-X.w)*Math.min(1,dt*(T_>X.w?18:5));w=X.w;
+    // 鏈子長度：流星迴旋一圈比一圈長，墜星拋得最遠
+    const L_=st==='skill'&&a.ad==='orbi'?.7+1.6*clamp(t/1.25,0,1):st==='skill'&&a.ad==='mete'?(t<.2?.7:t<.6?2.6:.7):st==='strike'?.75+((FEEL2.fla[a.fi-8]||[,,,,{}])[4].r||0):.5;X.e+=(L_-(X.e||.5))*Math.min(1,dt*14);seg=(X.e||.5)/n}
+  // 鬆著的時候往下垂，走路會晃
+  X.sw.x+=(clamp(-(o.lvr||0)*.06,-.3,.3)+.05*Math.sin(clock_t*2+a.x)-X.sw.x)*Math.min(1,dt*6);X.sw.z+=(clamp((o.lvf||0)*.07,-.35,.35)-X.sw.z)*Math.min(1,dt*6);
+  fxA.set(0,F.at,0).multiplyScalar(o.big||1).applyQuaternion(o.wp.quaternion).add(o.wp.position);
+  const spn=st==='strike'&&a.fi===8?.3:1,wv=sn&&(X.e>1.6)?.16:0;
+  for(let i=0;i<n;i++){const m=X.s[i];past(lag*spn*(i+1),fxV).applyQuaternion(fxQ);if(w<1){fxP.set(X.sw.x,-1,X.sw.z);fxV.multiplyScalar(w).addScaledVector(fxP,1-w)}
+    if(wv){fxV.x+=wv*Math.sin(i*.9-X.t*24);fxV.y+=wv*.6*Math.cos(i*.9-X.t*24)}fxV.normalize();
+    fxP.copy(fxA).addScaledVector(fxV,seg);
+    // 不插進身體、不鑽進地板
+    if(!hot||!sn){const q=inBody(o,fxP,i===n-1&&!sn?.13:.04);if(q>0)fxP.addScaledVector(_n,q)}
+    const lo=(i===n-1&&!sn?.12:.05)-o.root.position.y;if(fxP.y<lo)fxP.y=lo;
+    fxV.subVectors(fxP,fxA);const l=fxV.length()||1;fxV.divideScalar(l);m.visible=vis;m.position.lerpVectors(fxA,fxP,!sn&&i===n-1?1:.5);m.quaternion.setFromUnitVectors(UP,fxV);if(sn&&o.axe===undefined)m.scale.setScalar((o.big||1)*(1+.12*clamp(X.e-.8,0,1)));else if(!sn)m.scale.set(1,i===n-1?1:Math.max(1,l/.085),1);
+    if(X.l[i]){X.l[i].visible=vis&&X.e>1;if(X.e>1)span(X.l[i],fxA,fxP)}X.p[i].copy(fxP);fxA.copy(fxP)}
+  o.root.updateMatrixWorld();X.b.copy(X.p[sn?Math.floor(n*.45):1]);X.c.copy(X.p[n-1]);o.root.localToWorld(X.b);o.root.localToWorld(X.c);X.ok=1}
+
+/* ---- 姿勢 ---- */
+Object.assign(RUNP,{rap:{g:[.36,1.06,.1],d:[.2,.5,.85],sg:[-.3,1.16,.2],lean:.3,free:1},bos:{g:[.34,1.02,.06],d:[.1,.36,.94],free:1,sg:[-.33,1.14,.22],tw:-.1,lean:.24},fla:{g:[.38,1.12,.12],d:[.35,.9,-.2],sg:[-.32,1.12,.22],lean:.26,free:1},snk:{g:[.38,1.02,.0],d:[.42,.45,-.78],sg:[-.33,1.12,.22],lean:.3,free:1}});
+LONG.add('bos');HEAVY.add('fla');
+/* 棍的另一頭打出去：手的路線一樣，方向反過來 */
+FMO.butt={wind:(P,s,v)=>({...P,g:[-.04*s,1.2+v*.12,.36],d:[-.95*s,-.1-v*.25,.4],tw:-s*.75,cr:.16,lean:.06,lg:.26}),
+  cut:(P,s,v,q)=>({...P,g:path3([[.02*s,1.22,.42],[.02*s,1.18,.5],[-.04*s,1.12,.44]],q),d:path3([[-1*s,-.1-v*.2,.2],[-.3*s,.0,-1],[.9*s,.12+v*.2,-.4]],q),tw:s*(-.8+1.7*q),lean:.2,cr:.2,lg:-.3})};
+/* 細劍的另外兩種刺：反手由下往上刺、舉高往下刺 */
+FMO.pokeL={wind:P=>({...P,g:[.44,.88,-.1],d:[-.2,.28,1],sg:[-.38,1.5,-.2],cr:.34,lean:.1,tw:-.8,lg:.36}),cut:(P,s,v,q)=>({...P,g:[.2,.98+.16*q,.1+.62*q],d:[-.08,.3,1],sg:[-.44,1.36,-.4],tw:.35*q,cr:.36,lean:.3,lg:-.52})};
+FMO.pokeH={wind:P=>({...P,g:[.32,1.74,-.16],d:[-.06,-.18,1],sg:[-.2,1.4,.36],cr:.06,lean:-.16,tw:-1,lg:.26}),cut:(P,s,v,q)=>({...P,g:[.14,1.66-.14*q,.05+.62*q],d:[-.02,-.26,1],sg:[-.44,1.06,-.36],tw:.3*q,cr:.12,lean:.3,lg:-.4})};
+/* 甩鞭：手臂先抽到腦後，再整條往前甩直 */
+FMO.whip={wind:(P,s,v)=>({...P,g:[.42*s+.1,1.86,-.24],d:[.35*s,.35,-1],sg:[-.24,1.36,.42],tw:-s*1.05,lean:-.2,cr:.12,lg:.34,free:1}),
+  cut:(P,s,v,q)=>({...P,g:path3([[.4*s+.08,1.86,-.05],[.2*s,1.7,.5],[.02,1.22,.66]],q),d:path3([[.3*s,.8,-.7],[.14*s,.75,.75],[-.06*s,-.02,1]],q),sg:[-.44,1.08,-.06],tw:s*(-.9+1.5*q),lean:-.1+.44*q,cr:.12+.12*q,lg:-.44,free:1})};
+const ONEH=new Set(['rap','fla','snk']);
+{const n0=newPose;newPose=function(W,st,ad,t,dur,mir){const y=ad[0]==='U'?.2:ad[0]==='D'?-.24:0,s=(side(ad)||0)*mir;
+  if(W==='rap'){const b=.012*SI(clock_t*3.4),P=P1([.3,1.14+y*.3+b,.4],[-.1+.06*s,.16+y*.5,1],[-.36,1.42,-.24],{tw:-.55,lean:.04,cr:.12,k:15});   // 擊劍：側身，左手舉在後面
+    if(st==='ready')return P;if(st==='block'){const u=ad==='U';return{...P,g:u?[.36,1.6,.38]:[.24+.14*s,1.1+y*.4,.48],d:u?[-1,.16,.2]:[-.12+.3*s,.95,.3],k:30}}
+    if(ad==='S'||!['wind','strike','recover'].includes(st))return null;if(ad==='T'){if(st==='wind')return{...P,g:[.6,1.3,-.06],d:[.9,.5,-.3],tw:-1,lg:.26,k:17};const q=st==='recover'?1:clamp(t/.13,0,1);return{...P,g:[.56-.9*q,1.28,.3+.3*SI(q*3.14)],d:[1.1-2.2*q,.1,SI(q*3.14)+.1],tw:-.8+1.4*q,lean:.12,k:60,lg:-.3}}
+    if(st==='wind')return{...P,sg:[-.5,1.3,.02],g:[.36,1.2+y*.6,-.12],d:[-.08+.12*s,y*.5,1],tw:-.95,lean:-.08,cr:.2,lg:.3,k:18};
+    if(st==='recover'&&t>dur*.45)return{...P,k:14};const q=st==='recover'?1:clamp(t/.12,0,1);return{...P,g:[.14,1.24+y*.6,.1+.66*q],d:[-.04+.1*s,y*.5,1],sg:[-.42,1.2,-.42],tw:.3,lean:.34,cr:.24,lg:-.48,k:60}}
+  if(W==='bos'){if(st==='ready')return P2([.27,1.06+y*.2,.24],[-.32,.86+y*.4,.42],{tw:-.3,lean:.03,cr:.08,k:12});if(st==='block')return ad==='U'?P2([.36,1.62,.42],[1,.06,.04],{k:30,cr:.1}):P2([.3+.1*s,1.16,.46],[.12-.2*s,1,.06],{k:30,cr:.12});
+    if(ad==='T'&&st==='wind')return P2([.42,1.12,-.2],[-.14,.06,1],{tw:-.95,cr:.2,lg:.32,k:15});if(ad==='T'&&(st==='strike'||st==='recover')){if(st==='recover'&&t>dur*.55)return newPose(W,'ready','U',0,1,mir);const q=st==='recover'?1:clamp(t/.12,0,1);return P2([.26,1.16,-.05+.62*q],[-.12,.02,1],{tw:.35,lean:.38,cr:.22,lg:-.42,k:60})}return null}
+  if(W==='fla'&&st==='ready')return P1([.4,1.12+y*.2,.24],[.3,1,.18],[-.3,1.14,.34],{tw:-.2,lean:.04,cr:.08,k:11});
+  if(W==='fla'&&st==='block')return P1([.3+.1*s,1.3+y*.8,.44],[-.8,.5,.1],[-.22,1.36+y*.4,.46],{k:28,cr:.14});
+  if(W==='snk'&&st==='ready')return P1([.36,1.04+y*.2,.26],[.16,.3+y*.5,1],[-.34,1.12,.12],{tw:-.4,lean:.06,cr:.1,k:12});
+  return n0(W,st,ad,t,dur,mir)};
+const p0=pose;pose=function(st,ad,t,dur,mir,sh,W){const P=p0(st,ad,t,dur,mir,sh,W);if(!ONEH.has(W)||!P||P.free||!['wind','strike','recover','hit','stag','hop','back'].includes(st)||ad==='S')return P;const s=(side(ad)||1)*mir,q=st==='strike'||st==='recover';return{...P,free:1,sg:q?[-.46,1.06,-.1]:[-.34,1.28,.34]}};
+}
+/* ---- 招式姿勢 ---- */
+const poke=(u,d,ext,q)=>P1([.16+.1*(1-ext),u,.06+.66*ext],d,[-.42,1.26,-.36],{tw:-.7+1*ext,lean:.08+.26*ext,cr:.2,lg:-.36,k:56,...q}),STAR5=[[0,.34],[.34,.1],[-.22,-.3],[.22,-.3],[-.34,.1]];
+const orbA=t=>t*(t<1.3?18.5:14);
+Object.assign(SKP,{
+  // 玫瑰劍陣：立劍行禮 → 五個角各一劍 → 收到腰邊，全身送出去
+  rose:[q=>P1([.1,1.34,.36],[0,1,.06],[-.34,1.3,-.26],{tw:-.5,cr:.06,lean:-.04,k:14}),t=>{const n=Math.floor((t-.04)/.12),u=((t-.04)%.12+.12)%.12/.12;if(t<.66){const[a,b]=STAR5[Math.max(0,n)%5];return poke(1.28+b*.5,[a-.08,b*.8,1],u<.6?1:.35)}
+    return t<.84?P1([.34,1.06,-.3],[-.06,.06,1],[-.2,1.3,.4],{tw:-1.05,cr:.32,lean:.0,lg:.4,k:22}):P1([.12,1.24,.78],[-.04,0,1],[-.46,1.12,-.44],{tw:.4,lean:.48,cr:.32,lg:-.6,k:t<.94?58:11})}],
+  // 飛步突：壓低 → 身體拉成一直線飛出去
+  flec:[q=>P1([.36,1.02,-.26],[-.06,.06,1],[-.24,1.24,.42],{tw:-1*K_(q),lean:.3*K_(q),cr:.38,lg:.4,k:15}),t=>t<.08?P1([.36,1.02,-.28],[-.06,.06,1],[-.24,1.24,.42],{tw:-1,lean:.4,cr:.4,lg:.42,k:24}):t<.46?P1([.12,1.3,.8],[-.03,-.02,1],[-.44,1.14,-.5],{tw:.4,lean:.74,cr:.24,lg:-.62,k:50}):P1([.3,1.2,.36],[-.08,.4,1],[-.36,1.42,-.24],{tw:-.5,lean:-.12,cr:.16,lg:.3,k:16})],
+  // 撐竿飛踢：棍尖點地 → 人撐起來橫著飛 → 踹出去
+  volt:[q=>P2([.24,1.3,.36],[-.1,-.5,.85],{lean:.24*K_(q),cr:.24,k:15,lg:.3}),t=>t<.12?P2([.2,1.28,.5],[-.05,-.85,.5],{lean:.3,cr:.2,k:30,lg:.3}):t<.6?P2([.3,1.34,.18],[.2,-1,-.12],{hop:.85*SI(clamp((t-.1)/.5,0,1)*3.14),lean:t<.34?.1:-.62,tw:-.5,cr:-.02,k:26,hd:-.2}):P2([.3,1.02,.24],[-.3,.8,.5],{cr:.32,lean:.16,k:15,lg:-.3})],
+  // 棍花：棍在身前轉成一面盾
+  twir:[q=>P2([.2,1.22,.4],[-.7,.7,.1],{cr:.14,k:18}),t=>{const w=t*21;return P2([.06+.08*SI(w*.5),1.22+.05*Math.cos(w),.56],[SI(w),Math.cos(w),.1],{tw:.16*SI(t*7),lean:.08,cr:.2,lg:.24*SI(t*7),k:60,free:.8,sg:[-.2,1.2,.4]})}],
+  // 流星迴旋：球在頭上繞，越繞越低越遠
+  orbi:[(q,t)=>P1([.24,1.76,.12],[SI(t*15),.5,Math.cos(t*15)],[-.4,1.2,.24],{tw:-.3,cr:.12,k:26}),t=>{const w=orbA(t),h=clamp(t/1.3,0,1);return P1([.26+.06*SI(w),1.84-.5*h,.14+.06*Math.cos(w)],[-SI(w),.12-.14*h,Math.cos(w)],[-.5,1.16+.1*SI(w),.1],{tw:.3*SI(w),lean:.1*Math.cos(w),rl:.06*SI(w),cr:.1+.16*h,lg:.3,k:60})}],
+  // 墜星：球在身側加速轉 → 拋到最高 → 整條鏈子砸下來
+  mete:[(q,t)=>P1([.42,1.3,.1],[.1,SI(t*(10+q*12)),Math.cos(t*(10+q*12))],[-.34,1.3,.36],{tw:-.4,cr:.16+.12*q,k:40,lean:-.05,lg:.3}),t=>t<.3?P1([.2,2.0,-.02],[.02,1,-.12],[-.4,1.5,.3],{lean:-.32,cr:0,lg:.3,k:26,hd:-.35}):t<.46?P1([.12,1.6,.5],[0,.75,.8],[-.44,1.2,.0],{lean:.1,cr:.1,k:46,lg:-.3}):P1([.1,.96,.62],[0,-.16,1],[-.46,1.05,-.16],{lean:.52,cr:.36,lg:-.46,k:t<.6?56:11})],
+  // 蛇纏：往後甩 → 鞭子直直飛出去 → 被拉著飛過去 → 收劍斬下
+  grap:[q=>P1([.5,1.66,-.3],[.4,.4,-.9],[-.22,1.36,.46],{tw:-.95*K_(q),lean:-.18,cr:.16,lg:.36,k:16}),t=>t<.13?P1([.5,1.7,-.2],[.3,.7,-.7],[-.22,1.36,.46],{tw:-.95,lean:-.1,k:30}):t<.42?P1([.12,1.36,.7],[-.02,-.02,1],[-.46,1.16,-.4],{tw:.35,lean:.6,cr:.16,lg:-.5,k:54,hop:t>.2?.3*SI((t-.2)/.24*3.14):0}):cut(t,.42,.52,RUDL,{tw:-.8,lean:.2,cr:.2},{tw:.75,lean:.36,cr:.34,lg:-.44},[-.46,1.1,-.1])],
+  // 狂蛇亂舞：手腕畫八字，鞭影滿場
+  lash:[q=>P1([.5,1.5,-.24],[.7,.5,-.7],[-.3,1.3,.36],{tw:-.9*K_(q),lean:-.08,cr:.2,lg:.32,k:15}),t=>{if(t>1.02)return P1([.4,1.04,.2],[.2,.3,1],[-.4,1.1,.0],{lean:.12,cr:.16,k:13});const n=Math.floor((t-.04)/.15),u=((t-.04)%.15+.15)%.15/.15,s=n%2?-1:1,v=n%3-1;return P1([(.42-.72*u)*s+.1,1.36+v*.24*(1-2*u),.42+.2*SI(u*3.14)],[(1-2*u)*.95*s,.18*v*(1-2*u),.85],[-.44,1.12,-.1],{tw:s*(-.6+1.2*u),lean:.2,cr:.22,lg:-.3,k:54})}]});
+Object.assign(TINT,{rose:'red',flec:'steel',volt:'gold',twir:'wind',orbi:'smoke',mete:'fire',grap:'soul',lash:'soul'});
+Object.assign(FXT,{
+  rose:[...rep(.06,.12,5,(i,x,y,f,c)=>{const[a,b]=STAR5[i],[u,v]=at2(x,y,f,.8,a*.8),[e,g]=at2(x,y,f,2.2,a*1.3);lance(u,1.3+b*.6,v,f,1.8,.08,c,.2);hoop(e,1.3+b*.8,g,f,.05,.42,c,.5,.1)}),
+    [.82,(x,y,f,c,o,me)=>{const[u,v]=at2(x,y,f,.8),[e,g]=at2(x,y,f,2.4);lance(u,1.3,v,f,3,.18,c,.26);hoop(e,1.3,g,f,.2,1.2,c,.34,.5);spray(e,1.3,g,f,1,4,2.2,22,c,{l:.7,s:.06,g:3});shakeMe(me,3)}]],
+  flec:[[.09,(x,y,f,c,o)=>{shade(o,c[1],.24);crack(x,y,f+Math.PI,.7,c,3,.7,.8);spray(x,.1,y,f+Math.PI,.5,4,1.6,8,HUE.sand,{l:.35})}],[.17,(x,y,f,c,o)=>{shade(o,c[1],.24);const[u,v]=at2(x,y,f,.6);lance(u,1.28,v,f,2.6,.15,c,.24)}],[.24,(x,y,f,c)=>{const[u,v]=at2(x,y,f,1.5);hoop(u,1.28,v,f,.1,.9,c,.24,.8)}]],
+  volt:[[.12,(x,y,f,c)=>{const[u,v]=at2(x,y,f,.6);crack(u,v,f,.8,HUE.sand,5);around(u,.08,v,.2,2.4,1.8,8,HUE.sand,{l:.4,s:.06})}],[.41,(x,y,f,c)=>{const[u,v]=at2(x,y,f,1);hoop(u,1.25,v,f,.1,1.1,c,.26,1.1);hoop(u,1.25,v,f,.08,.6,c,.32,2);spray(u,1.25,v,f,.5,7,2,14,c,{l:.35,st:.045})}]],
+  twir:rep(.04,.15,10,(i,x,y,f,c)=>{const[u,v]=at2(x,y,f,.72);arcFx(u,v,f+Math.PI/2,{R:.95,w:.22,a0:i*1.9,a1:i*1.9+3.4,u:1.24,tilt:Math.PI/2,c,l:.2});if(i%2)spray(u,1.24,v,f,1.4,2.4,1.2,3,c,{l:.25,s:.04,st:.03})}),
+  orbi:[...rep(.1,.34,4,(i,x,y,f,c,o,me)=>{arcFx(x,y,f,{R:1.5+.48*i,w:.26+.1*i,a0:i,a1:i-ring2,u:1.75-.24*i,tilt:.06*(i%2?1:-1),c:i>2?HUE.gold:HUE.steel,l:.36});if(i>1)around(x,.08,y,1.2+.4*i,3,1.4,10,HUE.sand,{l:.4,s:.06});if(i>2)shakeMe(me,3)})],
+  mete:[[.02,(x,y,f,c)=>around(x,1.6,y,.6,-1.2,2.4,8,c,{l:.35,st:.03})],[.44,(x,y,f,c,o,me)=>{const d=me&&typeof p==='object'&&p&&p.mtd||3.1,[u,v]=at2(x,y,f,d);arcFx(x,y,f,{R:d,w:.7,a0:-1.7,a1:0,u:.9,tilt:Math.PI/2,c,l:.2});slam(u,v,f,c,1.8,8,10)}]],
+  grap:[[.15,(x,y,f,c)=>{const[u,v]=at2(x,y,f,.8);lance(u,1.3,v,f,4.4,.07,c,.24);hoop(u,1.3,v,f,.08,.5,c,.24,1.4)}],[.26,(x,y,f,c,o)=>{shade(o,c[1],.24);spray(x,.3,y,f+Math.PI,.6,3,1.4,6,c,{l:.35,st:.03})}],[.44,(x,y,f,c)=>arcFx(x,y,f,{R:2.1,w:.55,a0:1.4,a1:-1.4,u:1.15,tilt:-.65,pitch:.4,c,l:.26})]],
+  lash:rep(.1,.15,6,(i,x,y,f,c,o,me)=>{const s=i%2?1:-1,b=i>4;arcFx(x,y,f,{R:3.7+(b?.3:0),w:b?.7:.4,a0:-.95*s,a1:.95*s,u:1.15+.2*(i%3-1),tilt:.28*(i%3-1),pitch:.1,c,l:b?.32:.2});const[u,v]=at2(x,y,f,3.3,(i%3-1)*.8);spray(u,1,v,f,1.4,3,2,7,c,{l:.35,s:.05});if(b)shakeMe(me,3)})});
+for(const id of['rose','flec','volt','twir','orbi','mete','grap','lash']){FXT[id].sort((a,b)=>a[0]-b[0]);const[a,b]=SKP[id],dr=()=>CAST[id]||.38;ULT[id]=[(q,t)=>a(clamp(t/dr(),0,1),t),b];NOTR.add(id)}
+
+/* ---- 每一格：齊眉棍換頭時刀光也換頭；鏈子和劍身最後才算 ---- */
+{const tr0=trail;trail=function(o,b,c,foe){if(o.flx&&o.flx.ok){tr0(o,o.flx.b.clone(),o.flx.c.clone(),foe);return}tr0(o,b,c,foe)};
+const a0=animate;animate=function(o,a,dt){if(o.wid==='bos'){const m=a.ad!=='T'&&a.fi<8&&FEEL.bos.s[a.fi|0];o.len=(a.st==='strike'||a.st==='recover')&&m&&(m[4]||{}).mo==='butt'?-.92:.92}
+  a0(o,a,dt);if(o.flx&&dt>0)flexStep(o,a,dt);else if(o.flx)for(const m of[...o.flx.s,...o.flx.l])m.visible=m.visible&&o.wp.visible}}
+
 XFX.sfxLab={ids:Object.keys(SKP),fx:FXT,tint:TINT,hue:HUE,get n(){return live.length},get b(){return bk.filter(Boolean).length},rigs,inBody,wpnOf};
+/* ================= 武器升級的外觀 =================
+   放在 skillfx.js 區塊的最後面（新武器 arms2-view.js 之後），要在所有 weaponMesh 之後，新武器才吃得到。0 素刃（原樣）、1 精鍛、2 名鍛、3 絕世；階段由 tower-coin.js 的 towerForge 決定。
+   不用替每把武器另外做模型：weaponMesh 做好以後，這裡看它的形狀再加工，所以新武器會自動有三階外觀。
+   - 有用 blade() 做刀身的，沿著它的中線和刀鋒加工。
+   - 沒有的（鎚、枴、拳套、弓…），從左右前後打射線找到表面，把銘文貼在上面。
+   只加在表面，長度、握把、揮砍的面都不變，姿勢和防穿模不用改。
+   想替某把武器指定樣子，在 GRX 加一筆：{skip:1} 不加工；{y:[低,高]} 指定銘文的範圍；{e:[顏色…]} 這些顏色的零件當成刃口，名鍛起會發光。 */
+const GRC=['','#e8f2ff','#6ad0ff','#ffcf5a'],GRX={mac:{e:['#8a90c0']}};
+/* 淬鍊的顏色：刀根的寶石和飄出來的光點。勾用粉色，不用原本的紫（紫色留給不能擋的招） */
+const GTM={hui:'#a8f0ff',gou:'#ff9ab8',lie:'#ffb04a',gon:'#ffe27a',tan:'#ffd75a',jie:'#8fdc78',sui:'#c8d4e8',sho:'#ff5a4a'};
+/* 金屬換色：[刀身暗、刀身亮、配件]。亮度照原本的高低對應，所以每把武器的明暗層次還在 */
+const GST=[0,['#8fa2bc','#ffffff','#dfe8f4'],['#3a5a8c','#c8ecff','#e8f2ff'],['#3a2c30','#ffe9a8','#ffc83a']];
+let GRL='',BLS=null;
+{const b0=blade;blade=function(P,wb,we,th,...q){const L_=b0(P,wb,we,th,...q);if(BLS)L_[1].userData.bl={P,wb,we,th};return L_}}
+const lum=c=>.3*c.r+.59*c.g+.11*c.b,gv_=new T.Vector3(),gq_=new T.Vector3(),gR=new T.Raycaster();
+/* 把 m 的零件座標（blade 的 X 面）換到武器座標 */
+const gput=(g,M)=>{g.applyMatrix4(M);return g};
+/* 不受光的小方塊；hot 會泛光 */
+const gcube=(w,h,d,c,hot)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),hot?HOT(c):mat(c,0,4));m.userData.id=0;return m};
+/* 沿折線的細條：P 點、f(i) 粗細 */
+const gline=(P,w,th,c,hot,M)=>P.slice(1).map((b,i)=>{const a=P[i],dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy),m=gcube(w,l+w*.3,th,c,hot);m.geometry.rotateZ(-Math.atan2(dx,dy)).translate((a[0]+b[0])/2,(a[1]+b[1])/2,0);gput(m.geometry,M);return m});
+/* 折線上每隔 st 取一點：[x,y,方向x,方向y,寬度] */
+function gwalk(B,st,a=.1,z=.86){const O=[],P=B.P;let L_=0;const S=P.slice(1).map((b,i)=>{const l=Math.hypot(b[0]-P[i][0],b[1]-P[i][1]);L_+=l;return l});
+  for(let d=L_*a;d<L_*z;d+=st){let i=0,r=d;while(r>S[i]&&i<S.length-1)r-=S[i++];const k=r/S[i],p=P[i],q=P[i+1],w=v=>v[i]+(v[i+1]-v[i])*k;O.push([p[0]+(q[0]-p[0])*k,p[1]+(q[1]-p[1])*k,(q[0]-p[0])/S[i],(q[1]-p[1])/S[i],w(B.wb),w(B.we)])}return O}
+/* 銘文：每個字是一直一橫，看起來像刻上去的字；s 字高 */
+const GLY=[[[0,0,.2,1],[.12,.25,.7,.2]],[[0,0,.2,1],[-.12,-.2,.7,.2],[.1,.3,.5,.2]],[[-.2,0,.2,.9],[.22,0,.2,.6]],[[0,.32,.8,.2],[0,-.1,.2,.8]],[[0,0,.8,.2],[0,0,.2,1]]];
+const glyph=(i,s,th,c,X)=>GLY[i%GLY.length].map(([x,y,w,h])=>{const m=gcube(w*s,h*s,th,c,1);m.geometry.translate(x*s,y*s,0);m.geometry.applyMatrix4(X);return m});
+/* 光暈：和神兵覺醒用同一種材質，中間亮、邊緣透明。很薄，中間會被刀身擋住，所以只有外圍一圈光，刀身的紋路還看得到 */
+function gaura(P,W,c,M){const mt=auraM(c);return blade(P,W,W,.004).map(m=>{const p=m.geometry.attributes.position,q=new Float32Array(p.count*3);for(let i=0;i<p.count;i++)q.fill(Math.min(1,Math.abs(p.getZ(i))/.002),i*3,i*3+3);m.geometry.setAttribute('color',new T.BufferAttribute(q,3));gput(m.geometry,M);m.position.set(0,0,0);m.rotation.set(0,0,0);m.material=mt;m.userData.id=0;m.userData.ga=1;return m})}
+/* 沒有刀身的武器，光暈是把零件外殼撐大一點、只畫背面，剩下輪廓外的一圈 */
+const AUB={},shellM=c=>AUB[c]||(AUB[c]=new T.MeshBasicMaterial({color:c,transparent:true,opacity:.42,side:T.BackSide,depthWrite:false,fog:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}));
+function gshell(L_,c,d){const P=[];for(const m of L_){const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone();g.applyMatrix4(m.matrixWorld);const p=g.attributes.position,n=g.attributes.normal;for(let i=0;i<p.count;i++)P.push(p.getX(i)+n.getX(i)*d,p.getY(i)+n.getY(i)*d,p.getZ(i)+n.getZ(i)*d);g.dispose()}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));const m=new T.Mesh(g,shellM(c));m.userData.id=0;return[m]}
+/* 沿著方塊、圓柱、圓球零件本身的大小加一圈亮邊 */
+function gbelt(m,lv,c,hot){const g=m.geometry,q=g.parameters||{},w=lv>2?.018:.013,e=.007,mk=(a,b,d,x,y,z)=>{const k=gcube(a,b,d,c,hot);k.geometry.translate(x,y,z);gput(k.geometry,m.matrixWorld);return k};
+  if(g.type==='BoxGeometry'){const S=[q.width,q.height,q.depth],i=S.indexOf(Math.min(...S));if(Math.max(...S)<.12)return[];const D=S.map(v=>v+e);D[i]=w;return[mk(...D,0,0,0)]}
+  if(g.type==='CylinderGeometry'){if(Math.max(q.radiusTop,q.radiusBottom)<.024||q.height>.3)return[];return(lv>1?[-1,1]:[1]).map(s=>{const r=(s>0?q.radiusTop:q.radiusBottom)+.005,k=new T.Mesh(new T.CylinderGeometry(r,r,w,10),hot?HOT(c):mat(c,0,4));k.userData.id=0;k.geometry.translate(0,s*(q.height/2-w/2),0);gput(k.geometry,m.matrixWorld);return k})}
+  if(g.type==='SphereGeometry'&&q.radius>.05){const k=new T.Mesh(new T.CylinderGeometry(q.radius+.004,q.radius+.004,w,12),hot?HOT(c):mat(c,0,4));k.userData.id=0;gput(k.geometry,m.matrixWorld);return[k]}return[]}
+/* 沒有刀身的武器：從四個方向打射線，把銘文貼在表面 */
+function gface(G,Ms,lv,c,sh,rg){const bx=new T.Box3(),b1=new T.Box3();for(const m of Ms){b1.setFromObject(m);bx.union(b1)}if(bx.isEmpty())return[];if(!rg&&!sh&&bx.max.y>.7&&bx.min.y<0)rg=[.27,9];/* 握把上下留空，手才不會碰到字 */if(rg){bx.min.y=Math.max(bx.min.y,rg[0]);bx.max.y=Math.min(bx.max.y,rg[1])}
+  const s=bx.getSize(new T.Vector3()),o=bx.getCenter(new T.Vector3()),O=[],ax=sh?['z']:s.x<s.z*.7?['x']:s.z<s.x*.7?['z']:['x','z'];
+  for(const a of ax){const t=a==='x'?'z':'x',up=s.y>=s[t],L_=up?s.y:s[t],n=Math.max(1,Math.min(9,Math.floor(L_*.84/.062))),z=Math.min(.05,(up?s[t]:s.y)*.5);
+    for(const d of[-1,1])for(let i=0;i<n;i++){const k=n>1?(i/(n-1)-.5)*L_*.76:0,hit=q=>{gv_.copy(o);gv_[up?'y':t]+=k;gv_[t]+=q;gv_[a]=o[a]+d*2;gq_.set(0,0,0);gq_[a]=-d;gR.set(gv_,gq_);return gR.intersectObjects(Ms,false)[0]};
+      /* 彎的武器（弓）中線不在正中間，往兩邊找 */
+      let h=null;for(const q of[0,.04,-.04,.08,-.08,.13,-.13])if(h=hit(up?q*(s[t]>.12?1:0):0))break;if(!h)continue;
+      const X=new T.Matrix4().makeRotationY(a==='x'?Math.PI/2:0);X.setPosition(h.point);O.push(...glyph(i,Math.max(.022,z*.8),.012,c,X))}}
+  return O}
+/* 盾：沿著外框走一圈 */
+function grim(S,lv,c,hot){const V_=[],n=32,R_=Array(n).fill(0),Z=Array(n).fill(0);S.updateMatrixWorld(true);S.traverse(m=>{if(!m.isMesh)return;const g=m.geometry,p=g.attributes.position,ix=g.index,n_=ix?ix.count:p.count,at_=i=>gv_.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(m.matrixWorld).toArray();for(let i=0;i+2<n_;i+=3){const t=[at_(i),at_(i+1),at_(i+2)];for(let e=0;e<3;e++){const a=t[e],b=t[(e+1)%3];for(let k=0;k<6;k++)V_.push(a.map((v,j)=>v+(b[j]-v)*k/6))}}});
+  for(const[x,y,z]of V_){const r=Math.hypot(x,y),i=Math.round(Math.atan2(y,x)/6.2832*n+n)%n;if(r>R_[i]){R_[i]=r;Z[i]=z}}
+  const Q=R_.map((r,i)=>{if(!r)r=Math.max(R_[(i+1)%n],R_[(i+n-1)%n]);const a=i/n*6.2832;return[r*.985*Math.cos(a),r*.985*Math.sin(a),Z[i]]}),O=[];
+  for(let i=0;i<n;i++){const a=Q[i],b=Q[(i+1)%n],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(lv===1&&i%4===3)continue;const m=gcube(l*1.04,lv>2?.022:.016,.05,c,hot);m.geometry.rotateZ(Math.atan2(b[1]-a[1],b[0]-a[0])).translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);O.push(m)}return O}
+/* 對一組零件加工 */
+function gdeck(G,id,lv,tm,art,main){G.updateMatrixWorld(true);const Ms=[],B=[],X_=GRX[id]||{},N=[],c=GRC[lv],hot=lv>1;G.traverse(m=>{if(m.isMesh&&!m.material.transparent){Ms.push(m);if(m.userData.bl)B.push(m)}});if(!Ms.length)return;
+  /* 1. 金屬換色。神兵保留自己的顏色 */
+  const GLE=new Set();if(!art)for(const m of Ms){const u=m.material.userData;if(!u||u.k!==1||m.material.map)continue;const q=m.material.color,h=Math.max(q.r,q.g,q.b)-Math.min(q.r,q.g,q.b),S=GST[lv],gold=h>.25;if(lum(q)>.6&&/Extrude|Cone/.test(m.geometry.type))GLE.add(m);m.material=mat(gold?S[2]:lum(q)>.6?S[1]:S[0],0,1)}
+  let L_=0;for(const m of B){const P=m.userData.bl.P;let l=0;for(let i=1;i<P.length;i++)l+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);m.userData.bl.l=l;L_=Math.max(L_,l)}
+  const big=B.filter(m=>m.userData.bl.l>(main===2?.08:.14)),I=new T.Matrix4();let gem_=null;const GLO_=[];
+  for(const m of big){const b=m.userData.bl,M=m.matrixWorld,ed=[1,...(b.wb.every((v,i)=>Math.abs(v-b.we[i])<.002)?[-1]:[])];
+    /* 2. 刃口的亮線 */
+    for(const s of ed){const P=b.P.map((p,i)=>{const a=b.P[Math.max(0,i-1)],e=b.P[Math.min(b.P.length-1,i+1)],x=e[0]-a[0],y=e[1]-a[1],l=Math.hypot(x,y)||1,w=(s>0?b.we[i]:-b.wb[i])*.96;return[p[0]+y/l*w,p[1]-x/l*w]});N.push(...gline(P,[0,.006,.007,.011][lv],[0,.007,.008,.012][lv],lv===1?'#ffffff':c,hot,M))}
+    /* 3. 銘文：名鍛開始有。神兵已經有自己的紋路，不再刻字 */
+    if(lv>1&&!art){const g=lv>2?.052:.064;gwalk(b,g).forEach(([x,y,dx,dy,wb,we],i)=>{const s=Math.min(.034,(wb+we)*.62);if(s<.012)return;const off=(we-wb)/2*.5,X=new T.Matrix4().makeRotationZ(-Math.atan2(dx,dy));X.setPosition(x+dy*off,y-dx*off,0);N.push(...glyph(i,s,b.th+.006,lv>2?'#fff0b0':c,X.premultiply(M)))})}
+    /* 4. 絕世：整把刀的光暈 */
+    if(lv>2){const W=b.P.map((_,i)=>i===b.P.length-1?0:Math.max(b.wb[i],b.we[i])+(i?.045:.02));N.push(...gaura(b.P,W,c,M))}
+    if(!gem_||b.l>gem_.l)gem_={l:b.l,p:gv_.set(b.P[0][0],b.P[0][1],0).applyMatrix4(M).clone(),w:Math.max(b.wb[0],b.we[0])}}
+  if(!big.length||X_.y){const top=Ms.filter(m=>{new T.Box3().setFromObject(m).getCenter(gv_);return gv_.y>.07}),me_=top.filter(m=>m.material.userData&&m.material.userData.k===1),T_=G.userData.bow||!top.length?Ms:me_.length?me_:top;
+    if(lv>1&&!art)N.push(...gface(G,G.userData.bow||!top.length?Ms:top,lv,lv>2?'#fff0b0':c,0,X_.y));
+    /* 沒有刀鋒：淺色的刃片直接發亮，方塊和圓柱零件加一圈亮邊 */
+    const E_=X_.e||[],lit=m=>GLE.has(m)||E_.some(e=>m.material===mat(vc(e)));for(const m of Ms)if(lit(m))GLO_.push(m);else if(m.material.userData&&m.material.userData.k===1)N.push(...gbelt(m,lv,lv===1?'#ffffff':c,hot));
+    const bx=new T.Box3();for(const m of T_)bx.union(new T.Box3().setFromObject(m));const s=bx.getSize(new T.Vector3()),o=bx.getCenter(new T.Vector3());gem_={p:G.userData.bow?new T.Vector3(0,.11,.022):new T.Vector3(o.x,bx.min.y+.07,o.z),w:G.userData.bow?.028:Math.min(s.x,s.z)/2};
+    if(lv>2&&!art)N.push(...gshell(T_,c,.02));for(const m of GLO_){m.material=hot?HOT(c):mat('#ffffff',0,4);m.userData.id=0}}
+  /* 神兵的造型保留，用輪廓外的一圈光分階段 */
+  if(art&&hot){const t=Ms.filter(m=>new T.Box3().setFromObject(m).getCenter(gv_).y>.07);N.push(...gshell(!t.length||G.userData.bow?Ms:t,c,lv>2?.026:.017))}
+  /* 5. 刀根的箍：幾階就幾道，遠遠也數得出來；淬鍊過就鑲上那種顏色的寶石 */
+  if(gem_&&main!==2){const p=gem_.p,r=Math.max(.026,Math.min(.05,gem_.w*.8));if(big.length)for(let i=0;i<lv;i++){const m=new T.Mesh(new T.CylinderGeometry(r,r,.011,8),mat(lv>2?'#ffc83a':'#eef4ff',0,1));m.position.set(p.x,p.y-.012-i*.019,p.z);N.push(m)}
+    tm.forEach((k,i)=>{for(const s of[-1,1])for(const a of[0,1]){const m=glow(new T.OctahedronGeometry(.016),GTM[k]||c);const q=r+.004;m.position.set(p.x+(a?s*q:0),p.y-.012-i*.034,p.z+(a?0:s*q));N.push(m)}})}
+  G.add(...N)}
+{const old=weaponMesh;weaponMesh=function(id,va=0){const[l,t]=GRL.split('|'),lv=+l||0,tm=t?t.split(','):[];if(!lv&&!tm.length)return old(id,va);BLS=1;let o;try{o=old(id,va)}finally{BLS=null}if((GRX[id]||{}).skip)return o;const r_=RIG;RIG=1;try{
+  if(o.off)o.off.userData.bow=o.bow;if(lv){gdeck(o.w,id,lv,tm,ARTC,o.bow?2:1);if(o.off)gdeck(o.off,id,lv,tm,ARTC,1);if(o.shield)o.shield.add(...grim(o.shield,lv,lv===1?'#ffffff':GRC[lv],lv>1))}
+  else{/* 只淬鍊、還沒升階：只鑲寶石 */const y=.055;tm.forEach((k,i)=>{for(const s of[-1,1]){const m=glow(new T.OctahedronGeometry(.015),GTM[k]);m.position.set(0,y-i*.034,s*.03);(o.bow?o.off:o.w).add(m)}})}}finally{RIG=r_}
+  return o}}
+{const s0=setWeapon;setWeapon=function(o,id,art,g=''){if((o.gr||'')!==g){if(o.wid===id)o.wid=null;o.gr=g}GRL=g;const was=o.wp;try{s0(o,id,art)}finally{GRL=''}
+  /* 鏈錘的鏈子、蛇腹劍的劍節是每格重算位置的零件（o.flx），一節一節加工，光才會跟著彎 */
+  const lv=+g[0]||0;if(!lv||o.wp===was||!o.flx||typeof flexPart!=='function')return;const r_=RIG;RIG=1;try{o.flx.s.forEach((q,i)=>{const v=q.visible,P=q.position.clone(),R_=q.quaternion.clone();free(q);q.clear();BLS=1;let L_;try{L_=flexPart(id,i)}finally{BLS=null}q.position.set(0,0,0);q.quaternion.identity();q.add(...L_);q.parent.remove(q);gdeck(q,id,lv,[],'',2);bake(q);q.traverse(m=>{if(m.isMesh){m.castShadow=!m.material.transparent;m.receiveShadow=true}});q.position.copy(P);q.quaternion.copy(R_);q.visible=v;o.root.add(q)})}finally{RIG=r_}}}
+/* 這個人的階段和淬鍊："階段|淬鍊,淬鍊"。自己看 towerForge 和 ARMS，隊友看封包；敵人一律素刃 */
+function gradeOf(a){if(a.foe||a.beast)return'';const F=window.towerForge,A=window.towerArms,me_=a.id==='me';let lv=0,t=[];
+  if(me_)t=A&&RUN.on()?A.A.tm:[];else{const s=Net.peers.get(a.id),r=s&&s.g&&s.g.me;t=r&&r.gt||[];if(!r)return''}
+  lv=F?me_?F.level():F.of(a.id):me_&&A&&RUN.on()?Math.min(3,A.A.tm.length+A.A.w.length):0;lv=Math.max(0,Math.min(3,lv|0));return lv||t.length?lv+'|'+t.join(','):''}
+/* 會動的部分：刀上飄的光點、光暈一明一暗、升階那一下的光柱。隊友升階也看得到，因為是看階段變了沒有 */
+const lvOf=o=>+(o.gr||'').split('|')[0]||0;
+/* 升階：光環、螺旋往上的光點、一道光柱。不擋畫面，0.9 秒結束 */
+function gradeUp(o,lv){const c=GRC[lv],p=o.root.position,n=Math.round((14+lv*10)*Q_());shock(p.x,p.z,1+.5*lv,c);if(lv>1)shock(p.x,p.z,.7+.3*lv,'#ffffff');
+  for(let i=0;i<n;i++){const a=i*.62,r=.55-.25*i/n;put(p.x+Math.cos(a)*r,.1+1.5*i/n,p.z+Math.sin(a)*r,[-Math.sin(a)*1.1,rnd(.8,2),Math.cos(a)*1.1],i%3?c:'#ffffff',rnd(.5,.9),1.2)}
+  const m=new T.Mesh(new T.CylinderGeometry(.34+.08*lv,.42+.08*lv,3.4,14,1,true),new T.MeshBasicMaterial({color:c,transparent:true,opacity:.5,side:T.BackSide,depthWrite:false,fog:false,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor}));m.position.set(p.x,1.7,p.z);put_(m,.9,(_,k)=>{m.material.opacity=.5*(1-k);m.scale.set(1-.75*k,1,1-.75*k)});
+  if(o.wp){o.root.updateMatrixWorld();const v=o.wp.localToWorld(new T.Vector3(0,o.len*.7,0));star3({x:v.x,u:v.y,y:v.z},.7+.25*lv,.28)}}
+{const a0=animate,v=new T.Vector3();animate=function(o,a,dt){a0(o,a,dt);const lv=lvOf(o);if(o.glv!==undefined&&lv>o.glv&&!a.gh&&a.st!=='dead')gradeUp(o,lv);o.glv=lv;if(!o.gr||a.gh||a.hd||a.st==='dead'||!o.wp||!o.wp.visible)return;
+  const tm=(o.gr.split('|')[1]||'').split(',').filter(Boolean),q=Q_(),at_=f=>{o.root.updateMatrixWorld();const w=o.str?o.off:o.off&&Math.random()<.5&&a.w!=='kus'?o.off:o.wp;return w.localToWorld(v.set(0,o.str?rnd(-.6,.6):o.len*f,0))};
+  if(lv&&Math.random()<dt*.4){at_(rnd(.5,.95));star3({x:v.x,u:v.y,y:v.z},.16+.05*lv,.16)}
+  if(lv>1&&Math.random()<dt*q*(lv>2?8:3)){at_(rnd(.25,1));put(v.x+rnd(-.04,.04),v.y,v.z+rnd(-.04,.04),[rnd(-.12,.12),rnd(.2,.6),rnd(-.12,.12)],lv>2&&Math.random()<.3?'#fff6d0':GRC[lv],rnd(.35,.75),-.3)}
+  if(tm.length&&Math.random()<dt*q*2.5){at_(rnd(.1,.8));put(v.x,v.y,v.z,[rnd(-.2,.2),rnd(0,.35),rnd(-.2,.2)],GTM[tm[Math.random()*tm.length|0]]||'#ffffff',rnd(.3,.6),.6)}
+  if(lv>2&&!o.sj)auraM(GRC[3]).opacity=.4+.14*Math.sin(clock_t*3.2)}}
+/* 刀光：名鍛偏青白，絕世是金色。連段最後一刀和神兵照原本的顏色 */
+{const t0=trail;trail=function(o,b,c,foe){const lv=lvOf(o),k=o.tc;if(foe||lv<2||o.sj||k)return t0(o,b,c,foe);o.tc=lv>2?'#ffd75a':'#8affea';t0(o,b,c,foe);o.tc=k}}
+/* 測試用：指定 weaponMesh 要做哪一階 */
+XFX.gradeLab=g=>{GRL=g};
+
 }
 
 return{...XFX,get raw(){return{scene:scene3}},get info(){return R.info.render},get mem(){return R.info.memory},has:id=>rigs.has(id),shadow(n){if(!ok)return;shadowQ(n)},render,project,dropGear,sever,clear,init,resize,spark,blood,dust,shock,star3,smoke,chain,net,rain,slash}})();
@@ -10407,10 +10587,10 @@ const STK=(()=>{
 /* 一對一沒有別人幫忙，所以對手比圍毆時耐打（VIG）、下手重一點（DMX）。十二場都是同一個倍率，不是難度 */
 const N=12,VIG=1.8,DMX=1.25,on=()=>!!coop&&coop.md===5;
 /* 每個職業用哪一套基本 AI；第五場起，部分對手改拿這些少見的武器 */
-const BASE={s:'s',k:'k',v:'v',n:'n',m:'s',d:'d',h:'h',l:'d',p:'d',o:'s',z:'n',u:'v'},ODD=['spr','dul','ham','fst','scy','nag','odc','kus'];
+const BASE={s:'s',k:'k',v:'v',n:'n',m:'s',d:'d',h:'h',l:'d',p:'d',o:'s',z:'n',u:'v'},ODD=['spr','dul','ham','fst','scy','nag','odc','kus','rap','bos','fla','snk'];
 /* 對手拿各種武器的手感：[起手, 傷害, 連段, 多出的距離] */
 const FEEL={spr:[1.06,.95,0,.55],dul:[.84,.72,.25,0],ham:[1.12,1.18,-.05,.05],odc:[1.2,1.25,-.1,.5],nag:[1.05,1,.05,.4],scy:[1.15,1.12,0,.4],trd:[1,1,0,.45],kus:[.92,.95,.1,.1],ton:[.88,.85,.2,-.1],
-  fst:[.8,.68,.3,-.2],dor:[1.02,.92,0,.35],sab:[.9,.88,.15,.05],mac:[.95,.92,.05,0],gdo:[1.18,1.2,-.05,.45]};
+  fst:[.8,.68,.3,-.2],dor:[1.02,.92,0,.35],sab:[.9,.88,.15,.05],mac:[.95,.92,.05,0],gdo:[1.18,1.2,-.05,.45],rap:[.86,.8,.2,.25],bos:[.95,.85,.2,.25],fla:[1.15,1.08,0,.2],snk:[1,.95,.05,.45]};
 /* 習慣：名稱、他怎麼對付你、判斷方式（回傳 0 以上的強度，1 以上算明顯） */
 const HAB={
   dir:{n:()=>'老是砍'+DN[Y_.top],d:'會先防那個方向',v:()=>Y_.att<6?0:Y_.share/.36},
@@ -10528,15 +10708,41 @@ const FEEL={
 for(const k in TIP)WPN[k].tip=TIP[k]}
 const FL={on:0,m:null,F:null};
 const feelLen=m=>m[1]+.07+m[2];
+/* 變招與衝刺擊：每把武器各多兩個動作，數字的寫法和上面一樣。
+   b 變招：左鍵連段打到一半按右鍵，換成另一種收尾；r 衝刺擊：跑起來後的第一刀。
+   多的選項：T 用刺的、mv 起手時的走速、bk 打完往後退。傳給別人看的 fi：8＝變招、9＝衝刺擊。 */
+const FEEL2={
+  kat:[[.4,.09,.3,1.2,{mo:'back',bk:9,r:.2,n:'引斬'}],[.42,.09,.3,1.2,{mo:'wide',st:1.8,r:.15,mv:3.6}]],
+  sns:[[.4,.08,.3,1.2,{mo:'lunge',T:1,st:1.6,r:.2,n:'盾上刺'}],[.44,.1,.34,.9,{mo:'bash',gb:2.4,p:.9,st:2,mv:3.6}]],
+  axe:[[.62,.16,.56,1.35,{mo:'low',a:1.4,stag:.7,n:'斷足斬'}],[.66,.17,.62,1.45,{mo:'jump',st:2,p:.5,mv:3}]],
+  spr:[[.5,.12,.4,1.2,{mo:'over',a:3,p:.5,n:'劈槍'}],[.42,.08,.34,1.25,{mo:'lunge',r:.4,st:2,mv:3.4}]],
+  dul:[[.36,.08,.32,1.05,{mo:'spin',a:9,p:.3,n:'旋刃'}],[.34,.07,.24,1.1,{mo:'cross',st:2,mv:4}]],
+  ham:[[.8,.18,.66,1.45,{mo:'rise',p:1.3,n:'撩天鎚'}],[.78,.19,.76,1.5,{mo:'jump',a:1.4,st:2,mv:2.6}]],
+  fst:[[.4,.07,.34,1.6,{mo:'lunge',T:1,st:1.8,p:1,stag:.4,n:'貫心拳'}],[.36,.07,.24,1.5,{mo:'upper',st:2.2,mv:4}]],
+  ton:[[.4,.08,.34,1.15,{mo:'cross',gb:2.2,p:.4,n:'雙棍合擊'}],[.36,.08,.26,1.1,{mo:'spin',a:9,st:2,mv:4}]],
+  scy:[[.56,.17,.5,1.25,{mo:'low',a:1.2,p:-.6,stag:.5,n:'刈足'}],[.58,.17,.48,1.25,{mo:'wide',st:1.9,mv:3}]],
+  odc:[[.58,.15,.52,1.3,{mo:'rise',r:.1,n:'逆斬'}],[.6,.15,.54,1.35,{mo:'wide',st:2,a:1.3,mv:3.2}]],
+  nag:[[.42,.12,.36,1.05,{mo:'low',a:1.4,stag:.5,n:'拂地'}],[.46,.14,.36,1.1,{mo:'spin',a:9,st:1.8,mv:3.6}]],
+  kus:[[.38,.08,.3,1.15,{mo:'over',p:-.3,n:'斷首鐮'}],[.34,.07,.24,1.05,{mo:'rise',st:2,mv:4}]],
+  trd:[[.54,.14,.44,1.2,{mo:'wide',a:4,p:.9,n:'甩叉'}],[.5,.09,.4,1.3,{mo:'lunge',r:.35,st:2,mv:3.2}]],
+  dor:[[.46,.1,.36,1,{mo:'bash',a:2.4,gb:2.4,p:.8,n:'盾崩'}],[.44,.09,.34,1.2,{mo:'lunge',r:.2,st:2.1,mv:3.6}]],
+  sab:[[.36,.08,.28,1.1,{mo:'back',bk:10,r:.2,n:'回鞍斬'}],[.34,.09,.22,1.1,{mo:'wide',a:1.5,st:2,mv:4.7}]],
+  mac:[[.46,.12,.36,1.2,{mo:'over',gb:1.6,n:'碎牙'}],[.46,.13,.36,1.2,{mo:'jump',st:2.1,mv:3.8}]],
+  gdo:[[.58,.16,.56,1.4,{mo:'rise',p:.7,n:'撩月'}],[.66,.17,.54,1.4,{mo:'wide',a:1.3,st:2,mv:3}]]};
 /* 起手：決定這是連段的第幾下，回傳起手秒數 */
 function feelGo(type){const F=FEEL[wp.id],R=p.shot;p.fm=null;p.fin=false;p.hT=undefined;if(!F||type==='bash'||R){p.fi=0;return .26+.17*wp.wind}
-  const L=F.s.length;if(type==='thrust'){p.fm=F.t}else{const go=p.fw===wp.id&&clock<(p.fW||0)&&p.fN<L;p.fi=go?p.fN:0;if(!p.fi)p.cmb=0;p.fm=F.s[p.fi];p.fin=p.fi===L-1&&p.cmb>=L-1}
-  const w=p.fm[0];return p.fast?clamp(w*.52,.18,.36):p.rolled?Math.max(.28,w*.72):w}
+  const L=F.s.length,X2=FEEL2[wp.id],in_=p.fw===wp.id&&clock<(p.fW||0)&&p.fN<L;if(X2&&type==='thrust'&&in_&&p.fN>0&&!wp.rng){const m=p.fm=X2[0];p.fi=8;p.fin=p.cmb>=p.fN;if(!m[4].T){p.type='swing';p.adir=p.dir}}
+  else if(X2&&type==='swing'&&(p.rnT||0)>.35&&!wp.rng){const m=p.fm=X2[1];p.fi=9;p.cmb=0;p.rnT=0}
+  else if(type==='thrust'){p.fi=0;p.fm=F.t}else{const go=in_;p.fi=go?p.fN:0;if(!p.fi)p.cmb=0;p.fm=F.s[p.fi];p.fin=p.fi===L-1&&p.cmb>=L-1}
+  const w=p.fm[0]*feelW();return p.fast?clamp(w*.52,.18,.36):p.rolled?Math.max(.28,w*.72):w}
 /* 出刀：回傳這一刀總共多久 */
-function feelCut(){const m=p.fm;if(!m)return .17;p.hT=m[1];p.fw=wp.id;p.fN=p.type==='thrust'?p.fi||0:(p.fi||0)+1;p.fW=clock+feelLen(m)*1.5+.65;return m[1]+(wp.dual?.12:.08)}
+function feelCut(){const m=p.fm;if(!m)return .17;p.hT=m[1];p.fw=wp.id;p.fN=p.fi===8?99:p.fi===9?1:p.type==='thrust'?0:(p.fi||0)+1;p.fW=clock+feelLen(m)*1.5+.65;return m[1]+(wp.dual?.12:.08)}
 const feelRec=()=>{const m=p.fm;if(!m)return(p.whiff?.36:p.landed?.2:.3)*wp.rec;return p.whiff?m[2]*1.65+.06:p.landed?m[2]:m[2]*1.3+.04};
 const feelO=()=>p.fm&&p.fm[4]||{},feelF=()=>FEEL[wp.id]||{};
-const feelStep=()=>feelO().st||1,feelMv=(d)=>p.shot?feelF().shot||1.5:feelF().mv||d;
+const feelStep=()=>feelO().st||1,feelMv=(d)=>p.shot?feelF().shot||1.5:feelO().mv||feelF().mv||d;
+/* 起手快慢的加成（arms2.js 的齊眉棍、鏈錘會用到） */
+let feelW=()=>1;
+{const s0=stepP;stepP=function(dt){s0(dt);if(p.run)p.rnT=(p.rnT||0)+dt;else if(p.state==='ready'||p.state==='roll'||p.state==='hit')p.rnT=0}}
 /* 命中時的傷害倍率，只算普通攻擊；技能、投射物不受影響 */
 function feelD(f){if(!FL.on||p.shotHit||!p.fm)return 1;const F=FL.F,D=dist(f,p);let k=p.fm[3];if(F.near&&D<F.near[0])k*=F.near[1];else if(F.far&&D>F.far[0])k*=F.far[1];
   if(F.read&&f.state==='wind')k*=F.read;if(F.back&&off(f,p)>BACK)k*=F.back;if(F.ride&&Math.hypot(p.vx,p.vy)>2.4)k*=F.ride;if(wp.id==='kus'&&clock<(p.hkT||0)&&p.adir!=='T')k*=1.25;return k}
@@ -10550,7 +10756,7 @@ const feelAim=(R)=>FEEL[wp.id].perf&&R.dr&&p.t>=R.dr&&p.t<R.dr+FEEL[wp.id].perf?
 
 {const s0=startAtk;startAtk=function(t){p.fhN=(p.fhN||0)+1;s0(t)}}
 {const s0=swing;swing=function(n2){FL.on=1;FL.F=feelF();const m=p.fm,o=feelO(),was=p.x;try{s0(n2)}finally{FL.on=0}
-  if(!m||n2)return;if(o.mo==='slam'){const x=p.x+1.2*Math.cos(p.f),y=p.y+1.2*Math.sin(p.f);V3.shock(x,y,1.7,'#ffe0a0');V3.dust(x,y,16,1.6);sfx.quake();shake=Math.max(shake,7)}
+  if(!m||n2)return;if(o.bk){p.vx-=Math.cos(p.f)*o.bk;p.vy-=Math.sin(p.f)*o.bk}if(o.mo==='slam'||o.mo==='jump'){const x=p.x+1.2*Math.cos(p.f),y=p.y+1.2*Math.sin(p.f);V3.shock(x,y,1.7,'#ffe0a0');V3.dust(x,y,16,1.6);sfx.quake();shake=Math.max(shake,7)}
   else if(p.whiff&&FL.F.wt>2&&!o.mo){V3.dust(p.x+1.3*Math.cos(p.f),p.y+1.3*Math.sin(p.f),7,1);shake=Math.max(shake,2.5)}}}
 /* 打中的回饋：輕武器脆、重武器頓。只在出手的這台電腦上 */
 function feelHit(r,f){const F=FL.F;if(!r||p.shotHit||!F||!F.sp||p.brk>0)return;const k=(p.fin?1.35:1)*(wp.dual?.8:1);if(stop_<.09)stop_=F.sp*k;if(shake<7)shake=F.sh*k;if(F.wt>1){const a=ang(p,f);V3.dust(f.x-.2*Math.cos(a),f.y-.2*Math.sin(a),F.wt*3,1)}}
@@ -10562,6 +10768,94 @@ function feelHit(r,f){const F=FL.F;if(!r||p.shotHit||!F||!F.sp||p.brk>0)return;c
 {const t0=take;take=function(v,a,by){const g=feelF().grd;if(g&&!p.shot&&(p.state==='wind'||p.state==='strike')&&Math.abs(wrap(a+Math.PI-p.f))<.9)v*=g;t0(v,a,by)}}
 /* 弩的後座力 */
 {const f0=fire;fire=function(k,dm,sp,o){f0(k,dm,sp,o);const q=feelF().kick;if(q&&p.shot&&p.state==='wind'){push(p,p.f+Math.PI,q);shake=Math.max(shake,5);V3.dust(p.x,p.y,6,1)}}}
+
+/* ================= 第二批武器：細劍、齊眉棍、鏈錘、蛇腹劍 =================
+   放在 feel.js 後面、ui.js 前面，資料全部用附加的方式登記，不改原檔。外觀和動作在 arms2-view.js。
+   每把武器各有一條自己的規則（寫在 FEEL 那一列）：
+   細劍 fence  打中會自動退半步，進退之間保持距離
+   齊眉棍 bounce  被擋下時借力換另一頭，下一棍快很多
+   鏈錘 mom、thru  一直甩會越甩越快（甩勁），擋住也會被鏈子繞過去打到
+   蛇腹劍 tear  刀身伸長時的刀尖會撕開傷口（流血） */
+Object.assign(WPN,{
+  rap:{nm:'細劍',tip:'左鍵連刺，打中自動退半步，專挑盔甲縫隙；掃不到旁邊的人，擋重武器很吃力',wind:.66,dmg:.82,arm:.7,blk:1.3,rec:.65,reach:.3,arc:.95,rip:1.35,gb:.7,cost:.62,stab:1,sk:['rose','flec']},
+  bos:{nm:'齊眉棍',tip:'兩頭輪流打五下，被擋下反而打得更快；砍不斷東西，單下不重',wind:.8,dmg:.8,arm:1.2,blk:.8,rec:.8,reach:.35,arc:1.2,rip:1.1,gb:1.25,cost:.72,blunt:1,sk:['volt','twir']},
+  fla:{nm:'鏈錘',tip:'一直甩會越甩越快越痛，對手擋住也會受點傷；停手或挨打就要從頭甩',wind:1.3,dmg:1.12,arm:1.7,blk:1.45,rec:1.1,reach:.2,arc:1.3,rip:1,gb:1.7,cost:.95,push:.2,blunt:1,sk:['orbi','mete']},
+  snk:{nm:'蛇腹劍',tip:'前兩刀是劍，第三刀和右鍵伸長成鞭，刀尖會撕開傷口；伸出去要時間收回來',wind:1,dmg:1,arm:.8,blk:1.2,rec:1.05,reach:.1,arc:1.15,rip:1.1,gb:.9,cost:.9,sk:['grap','lash']}});
+Object.assign(SK,{
+  rose:{nm:'玫瑰劍陣',tip:'五個方向各刺一劍，最後一劍刺進中心',cd:8,st:20,dur:1.15},flec:{nm:'飛步突',tip:'飛身直刺最遠的對手，刺完馬上退開',cd:8,st:18,dur:.72},
+  volt:{nm:'撐竿飛踢',tip:'撐著棍子飛過去把人踹開',cd:8,st:18,dur:.78},twir:{nm:'棍花護身',tip:'邊走邊轉棍，擋掉正面的刀和箭',cd:11,st:18,dur:1.6},
+  orbi:{nm:'流星迴旋',tip:'鏈子越放越長，掃四圈',cd:10,st:24,dur:1.55},mete:{nm:'墜星',tip:'把鐵球拋高，砸向遠處的一塊地',cd:10,st:24,dur:.95},
+  grap:{nm:'蛇纏',tip:'纏住遠處的人，把自己拉過去砍一刀',cd:8,st:16,dur:.68},lash:{nm:'狂蛇亂舞',tip:'劍身伸到最長，連甩六下，會流血',cd:10,st:24,dur:1.2}});
+for(const k of['rap','bos','fla','snk']){WPN[k].id=k;if(!WID.includes(k))WID.push(k);PK['w_'+k]={v:15,r:.6}}
+for(const k of['rose','flec','volt','twir','orbi','mete','grap','lash'])if(!SKID.includes(k))SKID.push(k);
+Object.assign(GBF,{rap:.75,bos:1.1,fla:1.5,snk:1});
+Object.assign(CAST,{rose:.3,flec:.28,volt:.3,twir:.1,orbi:.36,mete:.6,grap:.4,lash:.36});
+NOHIT.add('twir');NOHIT.add('grap');UNB.add('mete');
+Object.assign(FEEL,{
+  rap:{wt:0,mv:3,sp:.035,sh:2,hs:.85,fence:5,far:[2,1.15],s:[[.31,.05,.13,.92],[.27,.05,.13,.92,{mo:'pokeL'}],[.29,.05,.13,.98,{mo:'pokeH'}],[.46,.08,.34,1.35,{mo:'lunge',r:.45,st:2,n:'弓步刺'}]],t:[.36,.07,.22,1.05]},
+  bos:{wt:1,mv:2.4,sp:.05,sh:3.5,hs:1,bounce:.6,s:[[.42,.09,.12,.9,{mo:'wide'}],[.29,.08,.12,.85,{mo:'butt'}],[.31,.08,.12,.9,{mo:'rise'}],[.29,.08,.13,.85,{mo:'butt'}],[.52,.12,.42,1.25,{mo:'slam',p:.5,stag:.5,n:'當頭棒'}]],t:[.4,.07,.24,1.05,{p:.5}]},
+  fla:{wt:2,mv:2.1,sp:.09,sh:6,hs:1.2,mom:3,thru:.35,clv:.85,s:[[.62,.14,.3,1.05,{mo:'wide'}],[.52,.14,.3,1.05,{mo:'rise'}],[.52,.14,.3,1.1,{mo:'wide'}],[.66,.16,.52,1.35,{mo:'over',p:.5,n:'流星砸'}]],t:[.54,.1,.36,1.15]},
+  snk:{wt:1,mv:2.3,sp:.06,sh:3.5,hs:1,tear:2.35,s:[[.44,.09,.2,1],[.38,.09,.2,1,{mo:'rise'}],[.58,.15,.46,1.15,{mo:'whip',r:1.5,a:.75,st:.3,n:'蛇牙'}]],t:[.54,.13,.42,1.05,{mo:'whip',vt:1,r:1.9,st:.2}]}});
+Object.assign(FEEL2,{
+  rap:[[.32,.07,.26,1.1,{mo:'wide',T:1,vt:1,bk:10,r:.2,n:'退步削'}],[.36,.07,.3,1.3,{mo:'lunge',r:.35,st:2.3,mv:4.2}]],
+  bos:[[.4,.11,.36,1.05,{mo:'low',a:1.5,stag:.7,n:'掃堂棍'}],[.48,.13,.4,1.2,{mo:'jump',st:2.1,mv:3.6}]],
+  fla:[[.56,.18,.48,1.25,{mo:'spin',a:9,r:.35,p:.5,n:'流星轉'}],[.6,.15,.46,1.3,{mo:'over',st:2,mv:3.2}]],
+  snk:[[.5,.17,.46,1.1,{mo:'spin',a:9,r:.8,n:'盤蛇'}],[.5,.14,.42,1.15,{mo:'whip',r:1.3,st:1.2,mv:3.6}]]});
+/* 聲音：先借最接近的武器。audio.js 有了專屬的聲音以後，把 SNA、SNS 對應的那一項刪掉就會改用新的 */
+const SNA={rap:['knf','spr','sns'],bos:['nag','ton','nag'],fla:['ham','ham','ham'],snk:['kus','kat','kat']},SNS={rose:'tri',flec:'iai',volt:'bang',twir:'mill',orbi:'whrl',mete:'quake',grap:'hook',lash:'flur'};   // [揮動, 命中, 格擋]
+{const as=(w,i)=>{w=w===undefined?SND.me:w;return SNA[w]?SNA[w][i]:w};
+for(const[k,i]of[['swing',0],['thrust',0],['hit',1],['hurt',1]]){const s0=sfx[k];sfx[k]=(w,...r)=>{const v=as(w,i);s0(v,...r);if(!i&&(w===undefined?SND.me:w)==='fla')sfx.chain(r[0])}}
+const c0=sfx.clang;sfx.clang=(w,g,p)=>c0(as(w,2),SNA[g]?SNA[g][2]:g,p);const k0=sfx.skill;sfx.skill=(id,p)=>k0(SNS[id]||id,p)}
+Object.assign(WI,{
+  rap:[[8,16,21,3,1.2,'B'],[5,14,10,19,1.4,'G'],[4,17,8,20,2,'G'],[3,21,7,17,2,'w']],
+  bos:[[4,20,20,4,2.4,'N'],[2,22,5,19,2.8,'R'],[19,5,22,2,2.8,'R'],[9,15,14,10,2.6,'W']],
+  fla:[[3,22,9,14,2.2,'W'],[9,14,11,9,1,'b'],[11,9,14,8,1,'b'],[17,9,17,9,8,'D'],[17,9,17,9,5,'b'],[17,3,17,4,1.6,'B'],[22,9,23,9,1.6,'B'],[17,14,17,15,1.6,'B'],[12,9,13,9,1.6,'B']],
+  snk:[[3,21,7,17,2.2,'R'],[6,14,10,18,1.6,'G'],[9,14,11,11,2.8,'B'],[12,9,15,8,2.6,'B'],[17,9,19,11,2.4,'B'],[20,8,19,5,2.2,'B'],[17,3,14,2,1.8,'B'],[9,14,15,8,.8,'b'],[15,8,20,10,.8,'b'],[20,10,18,4,.8,'b']]});
+
+/* ---------- 甩勁：每甩一下加一層，1.8 秒沒再甩、或挨打就歸零 ---------- */
+const momOf=()=>feelF().mom&&clock<(p.moT||0)?p.mo||0:0;
+{const w0=feelW;feelW=()=>w0()*(1-.1*momOf())*(feelF().bounce&&clock<(p.bnT||0)?feelF().bounce:1);
+const d0=feelD;feelD=function(f){return d0(f)*(FL.on?1+.08*momOf():1)};
+const s0=swing;swing=function(n2){const F=feelF();s0(n2);if(n2||!p.fm)return;p.bnT0=0;
+  if(F.mom){p.mo=Math.min(F.mom,momOf()+1);p.moT=clock+1.8}
+  if(F.fence&&p.landed&&p.state==='strike'&&!feelO().bk){p.vx-=Math.cos(p.f)*F.fence;p.vy-=Math.sin(p.f)*F.fence}};
+const g0=startAtk;startAtk=function(t){g0(t);if(p.state==='wind')p.bnT=0};
+const t0=take;take=function(v,a,by){p.moT=0;t0(v,a,by)};
+const h0=hitFoe;hitFoe=function(f,dir,k){if(!FL.on)return h0(f,dir,k);const F=FL.F,D=dist(f,p),r=h0(f,dir,k),mine_=f.owner===Net.me&&f.hp>0;
+  if(!r&&f.state==='block'){if(F.bounce&&p.state!=='recover'){p.bnT=clock+.9;p.rip=Math.max(p.rip,.35);say('借力！','#a8f0ff',0,30)}
+    if(F.thru&&mine_&&PART[dir]){partE(f,PART[dir],DMG[dir]*wp.dmg*F.thru*p.pow,true,-1);say('鏈子繞過去了！','#ffe27a',0,30)}}
+  if(r&&F.tear&&D>F.tear&&mine_&&!(f.arm[PART[dir]]>0))bleed(f,3,2);return r};
+const l0=hitPl;hitPl=function(m,dir,k,o={}){const F=FL.on&&FL.F,r=l0(m,dir,k,F&&F.thru?{...o,ch:0}:o);if(r&&F&&F.tear&&dist(m,p)>F.tear)bleed(m,2.5,1.5);return r};
+/* 對手玩家擋下我的棍子，一樣借力 */
+const e0=coopEvent;coopEvent=function(id,q){if(q.k==='phr'&&q.r===1&&q.to===Net.me&&coop&&feelF().bounce&&(p.state==='strike'||p.state==='recover'))p.bnT=clock+.9;e0(id,q)}}
+
+/* ---------- 棍花護身：正面的刀和箭都擋掉 ---------- */
+{const on=()=>p.state==='skill'&&p.skid==='twir',ping=()=>{sfx.clang(undefined,'bos');V3.spark({x:p.x+.6*Math.cos(p.f),u:1.3,y:p.y+.6*Math.sin(p.f)},10)};
+const h0=hitP;hitP=function(f){if(alive()&&!f.hv&&on()&&f.type!=='bash'&&off(p,f)<BACK&&dist(f,p)<3+f.rr){f.whiff=false;f.done=true;ping();poise(f,12);say('撥開！','#dfe2e2',0,132);return}h0(f)};
+const g0=gotHit;gotHit=function(id,q){if(coop&&alive()&&on()&&!q.ub&&q.d!=='S'&&off(p,{x:num(q.x,-15,15),y:num(q.y,-15,15)})<BACK){ping();Net.send({k:'phr',to:id,r:1});return}g0(id,q)};
+const a0=arrowMe;arrowMe=function(q,f){if(on()&&off(p,{x:q.x-Math.cos(q.a)*2,y:q.y-Math.sin(q.a)*2})<1.4){ping();return 1}return a0(q,f)}}
+
+/* ---------- 技能 ---------- */
+Object.assign(XSK,{
+  rose(t,dt,once,T){if(T&&T.state!=='dead')turn(p,ang(p,T),8*dt);const n=p.n;if(n<5&&t>=.08+n*.12){p.n++;sfx.thrust();sweepHit(DIRS[n%5],.6,2.75,.45,{ch:.4,one:1})}
+    if(once(5,.84)){sfx.thrust();sfx.kiai();shake=5;sweepHit('T',1.5,3.1,.4,{ch:.12,one:1,push:.8,stag:.7})}return t>.72&&t<.86?5:1.1},
+  flec(t,dt,once,T,D){if(once(0,0)){aimFar(7);p.flk=0}const G=p.tgo&&p.tgo.state!=='dead'?p.tgo:null;if(G&&t<.3)turn(p,ang(p,G),14*dt);const d=G?dist(G,p):9;
+    if(!p.flk&&t>.08&&(d<2.1&&G||t>.4)){p.flk=t;sfx.thrust();const f=G&&d<2.6&&off(p,G)<.6?G:null;p.whiff=!f;if(f)strikeOn(f,'T',2.1,{ch:.15,stag:.7,push:.4})}
+    return!p.flk?t>.08?15:0:t-p.flk>.16&&t-p.flk<.32?-8:0},
+  volt(t,dt,once,T,D){if(once(0,.12)){sfx.grunt(.9);V3.dust(p.x,p.y,8,1.2)}if(once(1,.42)){const n=sweepHit('U',1,2.2,.95,{dm:26,ch:.2,stag:.9,push:1.5});V3.dust(p.x,p.y,12,1.4);if(n){sfx.punch();shake=6}}return t>.1&&t<.44?clamp((D-1.1)*4,3,10):0},
+  twir(t,dt,once,T){if(T&&T.state!=='dead')turn(p,ang(p,T),6*dt);const n=p.n;if(n<5&&t>=.14+n*.29){p.n++;sfx.swing('nag');sweepHit(n%2?'UL':'UR',.42,2.1,1.1,{ch:.5,push:.25})}const[x,y]=moveDir(),L=Math.hypot(x,y);if(L){p.x+=x/L*2.4*dt;p.y+=y/L*2.4*dt}return 0},
+  orbi(t,dt,once){const n=p.n;if(n<4&&t>=.22+n*.34){p.n++;sfx.swing('ham');sfx.chain();sweepHit(n%2?'UL':'DR',.72,2+.45*n,7,n===3?{ch:.15,stag:.8,push:.9}:{ch:.35,push:.2})}const[x,y]=moveDir(),L=Math.hypot(x,y);if(L){p.x+=x/L*2.2*dt;p.y+=y/L*2.2*dt}return 0},
+  mete(t,dt,once){if(once(0,0)){aimFar(6);const T=p.tgo&&p.tgo.state!=='dead'?p.tgo:null,d=T?clamp(dist(T,p),1.4,5.4):3.2,a=T?ang(p,T):p.f;p.f=a;p.mt={x:p.x+d*Math.cos(a),y:p.y+d*Math.sin(a)};p.mtd=d;V3.shock(p.mt.x,p.mt.y,1.7,'#b040ff');sfx.chain()}
+    if(once(1,.46)&&p.mt){const m=p.mt;sfx.quake();shake=8;V3.dust(m.x,m.y,22,2);for(const f of victims())if(dist(f,m)<1.75+(f.boss?.3:0)&&!wall(p,f))strikeOn(f,'S',1,{dm:34,stag:1.1,push:.4});if(!p.landed)p.whiff=true}return 0},
+  grap(t,dt,once){if(once(0,0))aimFar(7.5);const T=p.tgo&&p.tgo.state!=='dead'?p.tgo:null;if(T&&t<.2)turn(p,ang(p,T),14*dt);
+    if(once(1,.16)){sfx.chain();const f=T&&dist(T,p)<7&&off(p,T)<.6&&!wall(p,T)?T:null;p.gp=f;if(!f)say('沒纏到','#b2b6c4',0,30)}
+    const f=p.n>1?p.gp:null;if(f&&t<.46&&f.state!=='dead'){turn(p,ang(p,f),14*dt);const d=dist(f,p)-1.4;if(once(2,.44)){p.gp=null;sfx.eswing();if(d<1.2)strikeOn(f,'DL',1.35,{ch:.3,stag:.5});else p.whiff=true}return clamp(d*11,0,17)}return 0},
+  lash(t,dt,once,T){if(T&&T.state!=='dead')turn(p,ang(p,T),5*dt);const n=p.n;if(n<6&&t>=.12+n*.15){p.n++;sfx.eswing();const H=victims().filter(f=>dist(f,p)<4+(f.boss?.3:0)&&off(p,f)<.8&&!wall(p,f)).sort((a,b)=>dist(a,p)-dist(b,p)).slice(0,5);for(const f of H)if(strikeOn(f,DIRS[(n*2+1)%5],n===5?.95:.55,{ch:.35,push:n===5?.6:0}))bleed(f,3,2)}return .6}});
+
+/* ---------- 敵人也會拿：約四分之一的武士、騎士、維京人、忍者改拿新武器 ---------- */
+{const Q={kat:[1,1,0,0],spr:[1.06,.95,0,.55],dul:[.84,.72,.25,0],ham:[1.12,1.18,-.05,.05],odc:[1.2,1.25,-.1,.5],nag:[1.05,1,.05,.4],scy:[1.15,1.12,0,.4],kus:[.92,.95,.1,.1],ton:[.88,.85,.2,-.1],axe:[1,1,0,0],rap:[.86,.8,.2,.25],bos:[.95,.85,.2,.25],fla:[1.15,1.08,0,.2],snk:[1,.95,.05,.45]},NW={s:'bos',v:'fla',n:'snk',l:'rap'};
+const m0=mkFoe;mkFoe=function(kind,id,x,y){const f=m0(kind,id,x,y);if(f.boss||f.an||coop.md===5||!NW[f.K]||hash('w'+id)%4)return f;const w=NW[f.K],a=Q[f.w],b=Q[w];if(!a)return f;f.w=w;f.m={...f.m,wind:f.m.wind*b[0]/a[0],dmg:f.m.dmg*b[1]/a[1],combo:f.m.combo+b[2]-a[2]};f.rr=b[3];return f}}
+{const h0=hud;hud=function(){h0();if(!coop||scene!=='fight'||endT||!alive()||!feelF().mom)return;const n=momOf(),x=96,y=H-74;text('甩勁',x,y,n?'#ffb04a':'#9fb0cc');for(let i=0;i<3;i++){rect(x+tw('甩勁')+5+i*9,y+2,8,8,'#0d0a18');rect(x+tw('甩勁')+6+i*9,y+3,6,6,i<n?'#ffb04a':'#4a4260')}}}
 
 /* ================= 選單介面（網頁元素） ================= */
 const MODES=[0,3,2,1,4,5],SAY=['來戰！','等我一下','手下留情','再來一場'];
@@ -10585,7 +10879,7 @@ const chip=(a,t,on,tip,dis)=>`<button data-a="${a}" aria-pressed="${!!on}" data-
 const pips=(t,n)=>`<span class="pip">${t}<i>${[1,2,3,4,5].map(i=>`<b${i<=n?' class="on"':''}></b>`).join('')}</i></span>`;
 function tryInfo(s,id){const C=CLS[id],w=s===1?WPN[id]:null,k=s>1?trySk(s,id):'',R=w&&w.rng,five=v=>clamp(Math.round(v),1,5);
   const m=s===0?`<span>${WPN[C.w].nm}</span>`:w?pips('傷害',five(R?R.dm/8:w.dmg*(w.dual?2:1)*3))+pips('速度',five(5.6-2.6*w.wind))+pips('距離',R?5:five(2.4+3.2*w.reach)):`<span>鬥志 ${s===3?3:1} 格</span><span>冷卻 ${Math.round(cdOf(k,s-1)*10)/10} 秒</span>${SK[k].ub?'<span class="ub">不能擋</span>':''}`;
-  return`<h3>${tryNm(s,id)}</h3><div class="meta">${m}</div><p>${esc(tryTip(s,id).replace('（不能擋）',''))}</p>`}
+  return`<h3>${tryNm(s,id)}</h3><div class="meta">${m}</div><p>${esc(tryTip(s,id).replace('（不能擋）',''))}</p>${s===1&&FEEL2[id]?`<p>連段中按右鍵接「${FEEL2[id][0][4].n}」，跑起來砍是衝刺擊</p>`:''}`}
 function pnKit(){const s=TRY.s,cur=tryCur(s),own=p.w===CLS[Net.state.char].w;
   return`<aside class="pn kit" aria-label="配裝"><header><h2>配裝</h2><button class="btn x" data-a="pn" aria-label="關閉配裝">關閉${key('B')}</button></header>
   <div class="slots">${[0,1,2,3].map(i=>`<button data-a="sl:${i}" aria-pressed="${i===s}" aria-label="${TRYN[i]}：${tryNm(i,tryCur(i))}">${key(i+1)}<small>${['','','C','V'][i]}</small><b>${tryNm(i,tryCur(i))}</b></button>`).join('')}</div>

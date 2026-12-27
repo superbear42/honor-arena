@@ -1,5 +1,5 @@
 /* ================= 武器升級的外觀 =================
-   接在 arm-look.js 後面、pixel.js 前面。0 素刃（原樣）、1 精鍛、2 名鍛、3 絕世；階段由 tower-coin.js 的 towerForge 決定。
+   放在 skillfx.js 區塊的最後面（新武器 arms2-view.js 之後），要在所有 weaponMesh 之後，新武器才吃得到。0 素刃（原樣）、1 精鍛、2 名鍛、3 絕世；階段由 tower-coin.js 的 towerForge 決定。
    不用替每把武器另外做模型：weaponMesh 做好以後，這裡看它的形狀再加工，所以新武器會自動有三階外觀。
    - 有用 blade() 做刀身的，沿著它的中線和刀鋒加工。
    - 沒有的（鎚、枴、拳套、弓…），從左右前後打射線找到表面，把銘文貼在上面。
@@ -54,7 +54,7 @@ function gdeck(G,id,lv,tm,art,main){G.updateMatrixWorld(true);const Ms=[],B=[],X
   /* 1. 金屬換色。神兵保留自己的顏色 */
   const GLE=new Set();if(!art)for(const m of Ms){const u=m.material.userData;if(!u||u.k!==1||m.material.map)continue;const q=m.material.color,h=Math.max(q.r,q.g,q.b)-Math.min(q.r,q.g,q.b),S=GST[lv],gold=h>.25;if(lum(q)>.6&&/Extrude|Cone/.test(m.geometry.type))GLE.add(m);m.material=mat(gold?S[2]:lum(q)>.6?S[1]:S[0],0,1)}
   let L_=0;for(const m of B){const P=m.userData.bl.P;let l=0;for(let i=1;i<P.length;i++)l+=Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]);m.userData.bl.l=l;L_=Math.max(L_,l)}
-  const big=B.filter(m=>m.userData.bl.l>.14),I=new T.Matrix4();let gem_=null;const GLO_=[];
+  const big=B.filter(m=>m.userData.bl.l>(main===2?.08:.14)),I=new T.Matrix4();let gem_=null;const GLO_=[];
   for(const m of big){const b=m.userData.bl,M=m.matrixWorld,ed=[1,...(b.wb.every((v,i)=>Math.abs(v-b.we[i])<.002)?[-1]:[])];
     /* 2. 刃口的亮線 */
     for(const s of ed){const P=b.P.map((p,i)=>{const a=b.P[Math.max(0,i-1)],e=b.P[Math.min(b.P.length-1,i+1)],x=e[0]-a[0],y=e[1]-a[1],l=Math.hypot(x,y)||1,w=(s>0?b.we[i]:-b.wb[i])*.96;return[p[0]+y/l*w,p[1]-x/l*w]});N.push(...gline(P,[0,.006,.007,.011][lv],[0,.007,.008,.012][lv],lv===1?'#ffffff':c,hot,M))}
@@ -75,11 +75,13 @@ function gdeck(G,id,lv,tm,art,main){G.updateMatrixWorld(true);const Ms=[],B=[],X
   if(gem_&&main!==2){const p=gem_.p,r=Math.max(.026,Math.min(.05,gem_.w*.8));if(big.length)for(let i=0;i<lv;i++){const m=new T.Mesh(new T.CylinderGeometry(r,r,.011,8),mat(lv>2?'#ffc83a':'#eef4ff',0,1));m.position.set(p.x,p.y-.012-i*.019,p.z);N.push(m)}
     tm.forEach((k,i)=>{for(const s of[-1,1])for(const a of[0,1]){const m=glow(new T.OctahedronGeometry(.016),GTM[k]||c);const q=r+.004;m.position.set(p.x+(a?s*q:0),p.y-.012-i*.034,p.z+(a?0:s*q));N.push(m)}})}
   G.add(...N)}
-{const old=weaponMesh;weaponMesh=function(id,va=0){const[l,t]=GRL.split('|'),lv=+l||0,tm=t?t.split(','):[];if(!lv&&!tm.length)return old(id,va);BLS=1;let o;try{o=old(id,va)}finally{BLS=null}if((GRX[id]||{}).skip)return o;
+{const old=weaponMesh;weaponMesh=function(id,va=0){const[l,t]=GRL.split('|'),lv=+l||0,tm=t?t.split(','):[];if(!lv&&!tm.length)return old(id,va);BLS=1;let o;try{o=old(id,va)}finally{BLS=null}if((GRX[id]||{}).skip)return o;const r_=RIG;RIG=1;try{
   if(o.off)o.off.userData.bow=o.bow;if(lv){gdeck(o.w,id,lv,tm,ARTC,o.bow?2:1);if(o.off)gdeck(o.off,id,lv,tm,ARTC,1);if(o.shield)o.shield.add(...grim(o.shield,lv,lv===1?'#ffffff':GRC[lv],lv>1))}
-  else{/* 只淬鍊、還沒升階：只鑲寶石 */const y=.055;tm.forEach((k,i)=>{for(const s of[-1,1]){const m=glow(new T.OctahedronGeometry(.015),GTM[k]);m.position.set(0,y-i*.034,s*.03);(o.bow?o.off:o.w).add(m)}})}
+  else{/* 只淬鍊、還沒升階：只鑲寶石 */const y=.055;tm.forEach((k,i)=>{for(const s of[-1,1]){const m=glow(new T.OctahedronGeometry(.015),GTM[k]);m.position.set(0,y-i*.034,s*.03);(o.bow?o.off:o.w).add(m)}})}}finally{RIG=r_}
   return o}}
-{const s0=setWeapon;setWeapon=function(o,id,art,g=''){if((o.gr||'')!==g){if(o.wid===id)o.wid=null;o.gr=g}GRL=g;try{s0(o,id,art)}finally{GRL=''}}}
+{const s0=setWeapon;setWeapon=function(o,id,art,g=''){if((o.gr||'')!==g){if(o.wid===id)o.wid=null;o.gr=g}GRL=g;const was=o.wp;try{s0(o,id,art)}finally{GRL=''}
+  /* 鏈錘的鏈子、蛇腹劍的劍節是每格重算位置的零件（o.flx），一節一節加工，光才會跟著彎 */
+  const lv=+g[0]||0;if(!lv||o.wp===was||!o.flx||typeof flexPart!=='function')return;const r_=RIG;RIG=1;try{o.flx.s.forEach((q,i)=>{const v=q.visible,P=q.position.clone(),R_=q.quaternion.clone();free(q);q.clear();BLS=1;let L_;try{L_=flexPart(id,i)}finally{BLS=null}q.position.set(0,0,0);q.quaternion.identity();q.add(...L_);q.parent.remove(q);gdeck(q,id,lv,[],'',2);bake(q);q.traverse(m=>{if(m.isMesh){m.castShadow=!m.material.transparent;m.receiveShadow=true}});q.position.copy(P);q.quaternion.copy(R_);q.visible=v;o.root.add(q)})}finally{RIG=r_}}}
 /* 這個人的階段和淬鍊："階段|淬鍊,淬鍊"。自己看 towerForge 和 ARMS，隊友看封包；敵人一律素刃 */
 function gradeOf(a){if(a.foe||a.beast)return'';const F=window.towerForge,A=window.towerArms,me_=a.id==='me';let lv=0,t=[];
   if(me_)t=A&&RUN.on()?A.A.tm:[];else{const s=Net.peers.get(a.id),r=s&&s.g&&s.g.me;t=r&&r.gt||[];if(!r)return''}
@@ -99,3 +101,5 @@ function gradeUp(o,lv){const c=GRC[lv],p=o.root.position,n=Math.round((14+lv*10)
   if(lv>2&&!o.sj)auraM(GRC[3]).opacity=.4+.14*Math.sin(clock_t*3.2)}}
 /* 刀光：名鍛偏青白，絕世是金色。連段最後一刀和神兵照原本的顏色 */
 {const t0=trail;trail=function(o,b,c,foe){const lv=lvOf(o),k=o.tc;if(foe||lv<2||o.sj||k)return t0(o,b,c,foe);o.tc=lv>2?'#ffd75a':'#8affea';t0(o,b,c,foe);o.tc=k}}
+/* 測試用：指定 weaponMesh 要做哪一階 */
+XFX.gradeLab=g=>{GRL=g};

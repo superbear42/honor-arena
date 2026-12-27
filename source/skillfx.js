@@ -239,5 +239,7 @@ const OLD=new Set(['#ffe0a0','#ffb04a','#ff6a4a','#c0a0ff','#c0c8e0']),mineNow=(
 const sh1=shock;shock=function(x,y,r,c){if(OLD.has(c)&&mineNow(x,y))return;sh1(x,y,r,c)};
 const sl1=slash;slash=function(x,y,f,R){if(mineNow(x,y)&&p.skid==='line')return;sl1(x,y,f,R)};
 const sm1=smoke;smoke=function(x,y,k){if(k===.5&&mineNow(x,y))return;sm1(x,y,k)};
+/*ARMS2VIEW*/
 XFX.sfxLab={ids:Object.keys(SKP),fx:FXT,tint:TINT,hue:HUE,get n(){return live.length},get b(){return bk.filter(Boolean).length},rigs,inBody,wpnOf};
+/*ARMGRADE*/
 }

@@ -10,11 +10,16 @@ function spr(o,q,to,w,z,dt){const V=o.sv||(o.sv={});let x=o[q]??to,v=V[q]||0;con
 /* 出刀時直接追上目標，並記住速度，收招時才有慣性 */
 const AX=['x','y','z'];
 function sprV(o,q,to,w,z,dt,snap){const V=o.sv||(o.sv={}),v=o[q],b=V[q]||(V[q]=[0,0,0]);for(let i=0;i<3;i++){const c=AX[i],t=i===2?-to[2]:to[i];if(snap){const x=v[c]+(t-v[c])*Math.min(1,dt*snap);if(dt>0)b[i]=clamp((x-v[c])/dt,-9,9)*.45;v[c]=x}else{const n=Math.min(10,Math.ceil(w*dt/.35)||1),h=Math.min(dt,.1)/n;let x=v[c],u=b[i];for(let j=0;j<n;j++){u+=(w*w*(t-x)-2*z*w*u)*h;x+=u*h}v[c]=x;b[i]=u}}}
+/* 裙甲、腰布、下襬：跟著大腿走。前片只被往前抬的腿推起來、後片只被往後踢的腿推起來，腿才不會穿出來。
+   骨頭 2～5＝右前、左前、右後、左後 */
+const sm_=q=>{q=clamp(q,0,1);return q*q*(3-2*q)};
+function skW(x,y,z,I,W_,j){const k=sm_((.92-y)/.26)*(1-sm_((Math.abs(z)-.33)/.06));if(k<.01)return;const r=sm_((x+.1)/.2),f=sm_((.1-z)/.2),w=[r*f,(1-r)*f,r*(1-f),(1-r)*(1-f)],o=[0,1,2,3].sort((a,b)=>w[b]-w[a]).slice(0,3),n=o.reduce((s,i)=>s+w[i],0);I[j]=1;W_[j]=1-k;o.forEach((i,q)=>{I[j+1+q]=2+i;W_[j+1+q]=k*w[i]/n})}
+function skirtPose(o,i,S,E,qi){Bv.subVectors(E,S).applyQuaternion(qi);const f=clamp(Math.atan2(-Bv.z,-Bv.y),-1.3,1.7),l=clamp(Math.atan2(Bv.x,Math.hypot(Bv.y,Bv.z)),-.6,.6)*.7;(o.tp||(o.tp=[0,0]))[i]=f;o.skb[i].rotation.set(Math.max(f,-.04),0,l);o.skb[i+2].rotation.set(Math.min(f,.06),0,l)}
 /* 腰：身體網格下半部跟骨盆、上半部跟胸口，中間平滑過渡 */
 const I4=new T.Matrix4();
-function spine(o){if(o.spG===o.gear)return;o.spG=o.gear;if(!o.pel){o.pel=new T.Bone();const c=new T.Bone();o.up.add(o.pel,c);o.skel=new T.Skeleton([c,o.pel],[I4.clone(),I4.clone()]);for(const g of o.up.children.slice())if(g.isGroup&&g!==o.hd&&g.position.y>.6&&g.position.y<1.05)o.pel.add(g)}
+function spine(o){if(o.spG===o.gear)return;o.spG=o.gear;if(!o.pel){o.pel=new T.Bone();const c=new T.Bone();o.up.add(o.pel,c);o.skb=[0,1,2,3].map(i=>{const b=new T.Bone();b.position.set(i%2?-.105:.105,.86,0);o.pel.add(b);return b});o.skel=new T.Skeleton([c,o.pel,...o.skb],[I4.clone(),I4.clone(),...o.skb.map(b=>new T.Matrix4().makeTranslation(-b.position.x,-.86,0))]);for(const g of o.up.children.slice())if(g.isGroup&&g!==o.hd&&g.position.y>.6&&g.position.y<1.05)o.pel.add(g)}
   for(const G of[o.up,...Object.keys(o.gear).filter(k=>k!=='h').map(k=>o.gear[k])])for(const m of G.children.slice()){if(!m.isMesh||!m.baked)continue;if(m.isSkinnedMesh){m.skeleton=o.skel;continue}const g=m.geometry,P=g.attributes.position,n=P.count;if(!g.boundingBox)g.computeBoundingBox();if(g.boundingBox.min.y>1.24)continue;
-    const I=new Uint8Array(n*4),W_=new Float32Array(n*4);for(let i=0;i<n;i++){const q=clamp((P.getY(i)-.97)/.29,0,1),c=q*q*(3-2*q);I[i*4+1]=1;W_[i*4]=c;W_[i*4+1]=1-c}g.setAttribute('skinIndex',new T.BufferAttribute(I,4));g.setAttribute('skinWeight',new T.BufferAttribute(W_,4));if(!g.boundingSphere)g.computeBoundingSphere();
+    const I=new Uint8Array(n*4),W_=new Float32Array(n*4);for(let i=0;i<n;i++){const q=clamp((P.getY(i)-.97)/.29,0,1),c=q*q*(3-2*q);I[i*4+1]=1;W_[i*4]=c;W_[i*4+1]=1-c;skW(P.getX(i),P.getY(i),P.getZ(i),I,W_,i*4)}g.setAttribute('skinIndex',new T.BufferAttribute(I,4));g.setAttribute('skinWeight',new T.BufferAttribute(W_,4));if(!g.boundingSphere)g.computeBoundingSphere();
     const s=new T.SkinnedMesh(g,m.material);s.bind(o.skel,I4);s.boundingSphere=g.boundingSphere.clone();s.boundingSphere.radius+=.25;s.castShadow=m.castShadow;s.receiveShadow=true;s.baked=1;s.om=m.om;s.gm=m.gm;s.gs=m.gs;s.clone=function(){const q=new T.Mesh(this.geometry,this.material);q.castShadow=this.castShadow;q.receiveShadow=true;return q};G.remove(m);G.add(s)}}
 {const free0=free;free=function(q){if(q.traverse)q.traverse(m=>{if(m.isSkinnedMesh&&m.skeleton&&m.skeleton.boneTexture)m.skeleton.dispose()});free0(q)}}
 const qp=new T.Quaternion(),Bv=new T.Vector3(),Hv=new T.Vector3(),ease=q=>q*q*(3-2*q),wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -24,7 +29,7 @@ function feet(o,a,P,dt,c){const{x,y,f}=a,{mv,st,kf,rn}=c,Z=o.root.scale.x,th=-f-
   for(let i=0;i<2;i++){const s=i?-1:1,q=R[i],u=((o.ph/6.2832+i*.5)%1+1)%1;let p,up;
     if(u<D){p=1-2*u/D;const e=u/D;up=e>.72?(.055+.05*rn)*(e-.72)/.28:0;q.pt=e<.16?.35*(1-e/.16):e>.6?-.75*(e-.6)/.4:0}else{const e=(u-D)/(1-D);p=-1+2*ease(e)-.34*rn*Math.sin(e*Math.PI)*(1-e);up=(.055+.05*rn)*(1-e)+Math.sin(Math.pow(e,.8)*Math.PI)*(.09+.2*rn);q.pt=e<.6?-.75-.35*Math.sin(e/.6*Math.PI):-.75+1.1*(e-.6)/.4}
     // 站姿：左右腳一前一後，隨側身轉動
-    const hx=s*(.13+.04*(1-mv)+g.wd*(1-.6*mv)+.13*o.sit),hf=(i?.12:-.12)*(1-mv)*(1.2-1.2*o.sit)+(i?1:-1)*(o.lg||0)*(1-.5*mv)-(i?0:.35)*kf+.42*o.sit,F=q.F.set(hx+p*Am*dr*mv+(P.step?.05*P.step:0),0,-(hf+p*Am*df*mv));let lift=up*mv+(P.step&&P.step*s>0?.1*Math.abs(P.step):0),yaw=-s*(.16+.1*(1-mv))-c.yw*.5*(1-mv);
+    const hx=s*(.13+.04*(1-mv)+g.wd*(1-.6*mv)+.13*o.sit),hf=(i?.12:-.12)*(1-mv)*(1.2-1.2*o.sit)+(i?1:-1)*(o.lg||0)*(1-.5*mv)-(i?0:.35)*kf+.42*o.sit,F=q.F.set(hx+p*Am*dr*mv+(P.step?.05*P.step:0),0,-(hf+p*Am*df*mv));let lift=up*mv+(P.step&&P.step*s>0?.1*Math.abs(P.step):0),yaw=-s*(.16+.1*(1-mv))+c.yw*.5*(1-mv);
     const wx=x+(F.x*C_+F.z*S_)*Z,wy=y+(-F.x*S_+F.z*C_)*Z;
     if(free_||mv>.3||q.n===undefined){q.n=1;q.x=wx;q.y=wy;q.a=yaw+th;q.t=-1}
     else{const o2=R[1-i],e=Math.hypot(wx-q.x,wy-q.y)/Z,da=Math.abs(wrapA(yaw+th-q.a));if(q.t<0&&(e>.1||da>.5)&&(o2.t<0||e>.3)){q.t=0;q.x0=q.x;q.y0=q.y;q.a0=q.a;q.h=Math.min(.1,.03+e*.2)}
@@ -51,7 +56,7 @@ function animate(o,a,dt){const{x,y,f,st,ad,t,dur}=a;let sp=0,fw=0,rt_=0;spine(o)
   spr(o,'lean',lnT,snap?30:15,rec?.62:.8,dt);spr(o,'tw',twT,snap?42:rec?13:17,rec?.6:.82,dt);spr(o,'cr',P.cr+(calm_?sty.cr*(1-.5*mv):0),13,.9,dt);spr(o,'rol',(P.rl||0)+clamp(o.ar*.01,-.14,.14)*(calm_?1:0),15,.8,dt);
   // 骨盆比胸口早到：出刀時先轉腰，再帶動肩膀和手
   const side_=side(ad)*(a.mir||1),hyT=hold?clamp(side_*.62+(ad==='T'?.4:0),-.7,.7):st==='wind'?o.tw*.42:st==='recover'?P.tw*.6:(st==='ready'||st==='guard'?sty.yw:o.tw*.35)*(1-.7*mv)+.13*sG*loc;spr(o,'hy',st==='roll'||dead||P.spin?0:hyT,hold?34:13,.85,dt);
-  spr(o,'wt',hold?.1:st==='wind'?-.09:st==='recover'?.045:st==='hit'||st==='stag'?-.07:st==='charge'?.05:0,hold?26:12,.8,dt);
+  o.hy=clamp(o.hy,o.tw-TWMAX,o.tw+TWMAX);spr(o,'wt',hold?.1:st==='wind'?-.09:st==='recover'?.045:st==='hit'||st==='stag'?-.07:st==='charge'?.05:0,hold?26:12,.8,dt);
   o.free+=((P.free||0)-o.free)*Math.min(1,dt*12);const ez=(q,v,k)=>o[q]=(o[q]||0)+((v||0)-(o[q]||0))*Math.min(1,dt*k);ez('sit',P.sit,7);ez('sway',(P.sway||0)+sty.sw*idle*Math.sin(clock_t*1.3+seed*0+x*2)-.022*Math.cos(o.ph)*loc*(1-.5*rn),20);spr(o,'hdp',(P.hd||0),16,.6,dt);ez('hrl',P.hr,12);
   o.lg=(o.lg||0)+((P.lg||0)*1.3-(o.lg||0))*Math.min(1,dt*(hold?26:9));{const z=st==='wind'||hold?1.2:1;o.big=(o.big||1)+(z-(o.big||1))*Math.min(1,dt*10);o.wp.scale.setScalar(o.big)}
   // 倒下：膝蓋先軟，再加速倒地，落地小彈一下
@@ -67,24 +72,25 @@ function animate(o,a,dt){const{x,y,f,st,ad,t,dur}=a;let sp=0,fw=0,rt_=0;spine(o)
   const drop=(kneel?.42:0)*o.fall+o.cr+.55*o.sit+.4*(o.lm||0)+o.dp+buck,bob=o.sp>.4?rn*(.1*Math.abs(Math.sin(o.ph+.6))-.02):.007*br*idle;
   o.up.position.set(o.sway,bob-drop,-wt);
   // 以腰為軸前傾、扭轉；骨盆只跟一部分，剩下的由腰彎出來
-  el.set(-lean,-o.tw,o.rol,'YXZ');qa.setFromEuler(el);o.up.quaternion.copy(qa);B.set(0,.95,0);A.copy(B).applyQuaternion(qa);o.up.position.add(B).sub(A);
-  const pk=st==='roll'?1:.38;el.set(-lean*pk,-(st==='roll'?o.tw:o.hy),o.rol*.4+(sG>0?1:-1)*0+.055*Math.cos(o.ph)*loc,'YXZ');qp.setFromEuler(el);Bv.set(o.sway,.95+bob-drop,-wt);
+  el.set(-lean,o.tw,o.rol,'YXZ');qa.setFromEuler(el);o.up.quaternion.copy(qa);B.set(0,.95,0);A.copy(B).applyQuaternion(qa);o.up.position.add(B).sub(A);
+  const pk=st==='roll'?1:.38;el.set(-lean*pk,st==='roll'?o.tw:o.hy,o.rol*.4+(sG>0?1:-1)*0+.055*Math.cos(o.ph)*loc,'YXZ');qp.setFromEuler(el);Bv.set(o.sway,.95+bob-drop,-wt);
   o.pel.quaternion.copy(qa).invert().multiply(qp);o.pel.position.copy(B).sub(A.copy(B).applyQuaternion(o.pel.quaternion));
   // 頭保持看著對手
-  o.hd.rotation.set(lean*.72-o.hdp,o.tw*.82+(a.look||0),o.hrl-o.rol*.5);
+  o.hd.rotation.set(lean*.72-o.hdp,-clamp(o.tw*.82,-1.25,1.25)+(a.look||0),o.hrl-o.rol*.5);
   const sh=(i,v,h)=>{v.set(i?-.25:.25,1.42,0).applyQuaternion(qa).add(o.up.position);if(h){Hv.subVectors(h,v);const l=Hv.length();v.addScaledVector(Hv,Math.min(.05,Math.max(0,l-.36)*.25)/(l||1))}return v};
   const d=N.copy(o.d).normalize(),gp=new T.Vector3(o.g.x+o.sway*.6,o.g.y-drop+bob,o.g.z-wt),h0=gp.clone(),sgp=new T.Vector3(o.sg.x+o.sway*.6,o.sg.y-drop+bob,o.sg.z-wt),h1=o.shield?sgp:gp.clone().addScaledVector(d,o.hold).lerp(sgp,o.free);if(o.off){h1.set(-gp.x-.04,gp.y-.02,gp.z+.03);if(o.free>.3)h1.lerp(sgp,o.free)}if(o.sit>.02){gp.y+=.45*o.sit;h0.y+=.45*o.sit;h1.y+=.45*o.sit}
-  fitBody(o,a,P,d,gp,h0,h1,dt);const S=new T.Vector3(),E=new T.Vector3(),pole=new T.Vector3(),ct=o.cut>0?o.cut:0;if(ct&2&&o.wid!=='non')h1.copy(gp);
-  for(let i=0;i<2;i++){let hi=i?h1:h0;sh(i,S,hi);pole.set(i?-.8:.8,-.7,.35);ik(S,hi,.31,.31,pole,E);elbow(o,S,E,hi,i,dt);if(ct&(i?4:2)){hi.set(S.x+(i?-.1:.1),S.y-.5,S.z-.05);ik(S,hi,.31,.31,pole,E);E.lerp(S,.25);o.cap[i?'r':'l'].position.copy(E)}span(o.ua[i],S,E);span(o.fa[i],E,hi);o.hand[i].position.copy(hi)}if(ct&1)o.cap.h.position.set(0,1.5,0).applyQuaternion(o.up.quaternion).add(o.up.position);
-  o.wp.position.copy(h0);qa.setFromUnitVectors(UP,d);o.wp.quaternion.copy(qa);
+  fitBody(o,a,P,d,gp,h0,h1,dt);(o.wdr||(o.wdr=new T.Vector3())).copy(d);const S=new T.Vector3(),E=new T.Vector3(),pole=new T.Vector3(),ct=o.cut>0?o.cut:0;if(ct&2&&o.wid!=='non')h1.copy(gp);
+  for(let i=0;i<2;i++){let hi=i?h1:h0;sh(i,S,hi);pole.set(i?-.8:.8,-.7,.35);ik(S,hi,.31,.31,pole,E);elbow(o,S,E,hi,i,dt);if(!i)wrist(o,E,hi,d);if(ct&(i?4:2)){hi.set(S.x+(i?-.1:.1),S.y-.5,S.z-.05);ik(S,hi,.31,.31,pole,E);E.lerp(S,.25);o.cap[i?'r':'l'].position.copy(E)}span(o.ua[i],S,E);span(o.fa[i],E,hi);o.hand[i].position.copy(hi)}if(ct&1)o.cap.h.position.set(0,1.5,0).applyQuaternion(o.up.quaternion).add(o.up.position);
+  o.wp.position.copy(h0).addScaledVector(d,slideGrip(o,h0,d,dt));qa.setFromUnitVectors(UP,d);o.wp.quaternion.copy(qa);
   o.wp.visible=!(ct&2)&&!(P.gone);if(o.wid==='ton')o.wp.rotateY(1.57);
   if(o.axe){M.set(P.tw||.01,0,-1).applyQuaternion(qa.clone().invert());o.wp.rotateY(Math.atan2(-(-1),0)-0+(st==='strike'||st==='wind'?(side(ad)*a.mir>=0?Math.PI:0):0))}
   if(o.off){o.off.position.copy(h1);const V_=o.odv||(o.odv=new T.Vector3(0,1,0));if(P.od)lerpV(V_,P.od,k);else V_.set(-d.x,d.y,d.z);M.copy(V_).normalize();if(o.str){el.set(P.up?0:.4,0,P.tilt||.12);o.off.quaternion.setFromEuler(el);for(let i=0;i<2;i++){const z=i?-1:1;S.set(0,z*.72,.17).applyQuaternion(o.off.quaternion).add(h1);o.str[i].visible=!(ct&4);if(P.draw)E.copy(h0);else E.set(0,0,.17).applyQuaternion(o.off.quaternion).add(h1);span(o.str[i],S,E)}}else{qa.setFromUnitVectors(UP,M);o.off.quaternion.copy(qa)}}
   if(o.shield){o.shield.position.copy(h1).add(new T.Vector3(0,0,-.07));o.shield.rotation.set(0,-(h1.x)*.9,0)}
   // 腿：接在會轉動的骨盆上
-  for(let i=0;i<2;i++){const s=i?-1:1,q=FT[i],F=q.F;S.set(s*.105,-.09,0).applyQuaternion(qp).add(Bv);
+  const bx=Bv.x,by=Bv.y,bz=Bv.z,qi=qa.copy(qp).invert();
+  for(let i=0;i<2;i++){const s=i?-1:1,q=FT[i],F=q.F;S.set(s*.105,-.09,0).applyQuaternion(qp);S.x+=bx;S.y+=by;S.z+=bz;
     if(o.tk>.01)F.lerp(L(s*.12,.42,.3),o.tk*.85);if(dead&&!a.knee){F.z+=(i?-.05:.14)*o.fall;F.y+=(i?.02:.2)*o.fall*(fd>0?1:.3)}
-    o.foot[i].rotation.y=q.yaw;footPitch(o,i,q,rn*(calm_?1:0));pole.set(s*(.2+.9*o.sit)-Math.sin(q.yaw)*.4,.5*o.sit,-1);ik(S,F,.43,.42,pole,E);if(ct&(i?16:8)){E.lerp(S,.3);o.cap[i?'tr':'tl'].position.copy(E)}span(o.th[i],S,E);span(o.sh[i],E,F);o.foot[i].position.copy(F).add(new T.Vector3(0,-.04,-.05))}
+    o.foot[i].rotation.y=q.yaw;footPitch(o,i,q,rn*(calm_?1:0));pole.set(s*(.2+.9*o.sit)-Math.sin(q.yaw)*.4,.5*o.sit,-1);ik(S,F,.43,.42,pole,E);if(ct&(i?16:8)){E.lerp(S,.3);o.cap[i?'tr':'tl'].position.copy(E)}span(o.th[i],S,E);skirtPose(o,i,S,E,qi);span(o.sh[i],E,F);o.foot[i].position.copy(F).add(new T.Vector3(0,-.04,-.05))}
   if(a.arm)for(const q in o.gear)o.gear[q].visible=a.arm[q]>0;
   {const ex=a.ex||(dead?'dead':st==='hit'||st==='stag'?'pain':st==='strike'||st==='roar'||st==='charge'||st==='spinning'||st==='skill'?'shout':st==='wind'||st==='block'||a.rage?'angry':st==='fear'||a.tired?'scared':st==='emote'?({taunt:'smug',cheer:'happy',laugh:'laugh',clap:'happy',dance:'happy',point:'shout',sit:'calm',bow:'dead'})[ad]:'calm');setFace(o,ex,dt);
     if(o.slit){const c=ex==='angry'||ex==='shout'?1.5:ex==='pain'||ex==='dead'?.25:ex==='happy'||ex==='laugh'?.6:1;for(const q of o.slit){q.scale.y=o.bl<0?.1:c;q.visible=!dead}}}

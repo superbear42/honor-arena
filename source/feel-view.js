@@ -3,7 +3,7 @@
    判定在 feel.js，這裡只有外觀。方向仍跟著 ad，舉刀時看得出要從哪邊砍。 */
 let FA=null;
 {const an0=animate;animate=function(o,a,dt){const F=FEEL[a.w];FA=F&&!a.cs&&(a.st==='wind'||a.st==='strike'||a.st==='recover')&&a.ad!=='S'&&!(a.ad==='T'&&RNG.has(a.w))?a:null;
-  if(FA){const m=F.s[Math.min(a.fi|0,F.s.length-1)],last=(a.fi|0)===F.s.length-1&&F.s.length>1;o.tl=[.11,.14,.19,.23][F.wt]*(last?1.25:1);o.tc=last&&a.ad!=='T'?'#ffd98a':''}else{o.tl=.14;o.tc=''}
+  if(FA){const last=(a.fi|0)===F.s.length-1&&F.s.length>1||a.fi>7&&!!FEEL2[a.w];o.tl=[.11,.14,.19,.23][F.wt]*(last?1.25:1);o.tc=last&&(a.ad!=='T'||a.fi>7)?'#ffd98a':''}else{o.tl=.14;o.tc=''}
   if(a.st!==o.fst){if(a.st==='strike')o.tr=null;o.fst=a.st}   // 每一刀自己一道刀光，不跟上一刀連在一起
  
   try{an0(o,a,dt)}finally{FA=null}}}
@@ -37,8 +37,16 @@ const FMO={
   upper:{wind:P=>({...P,g:[.36,.78,-.1],d:[0,.2,1],sg:[-.14,1.4,.36],od:[0,.4,1],tw:-1.0,cr:.36,lean:.26,lg:.2}),
     cut:(P,s,v,q)=>({...P,g:path3([[.34,.8,.1],[.12,1.2,.52],[.03,1.92,.4]],q),d:path3([[0,.2,1],[0,.7,.7],[0,1,.1]],q),sg:[-.2,1.3,.3],od:[0,.4,1],tw:-.8+1.5*q,cr:.34-.34*q,lean:.2-.3*q,lg:-.2,hop:.2*q})}};
 FMO.over=FMO.slam;   // 只有姿勢，沒有震地
+// 跳起來往下劈
+FMO.jump={wind:(P,s,v,h)=>({...FMO.slam.wind(P,s,v,h),cr:.3,lean:-.2}),cut:(P,s,v,q)=>({...FMO.slam.cut(P,s,v,q),hop:.5*Math.sin(Math.min(1,q*1.25)*3.14)*(q<.8?1:0)})};
+// 蹲低掃腳
+FMO.low={wind:(P,s)=>({...P,g:[.66*s,.82,-.06],d:[1.1*s,-.12,-.5],tw:-s*1.2,cr:.42,lean:.3,lg:.42}),
+  cut:(P,s,v,q)=>({...P,g:path3([[.62*s,.8,.1],[.2*s,.72,.66],[-.46*s,.8,.36]],q),d:path3([[1.1*s,-.16,-.2],[.25*s,-.3,1],[-1.1*s,-.14,.15]],q),tw:s*(-1.1+2.1*q),cr:.44,lean:.36,lg:-.5})};
+// 邊退邊砍
+FMO.back={wind:(P,s,v)=>({...P,g:[.6*s,1.3+v*.3,.06],d:[.9*s,.5+v*.2,-.35],tw:-s*1.0,cr:.18,lean:.16,lg:-.3}),
+  cut:(P,s,v,q)=>({...P,g:path3([[.56*s,1.34,.16],[.14*s,1.16,.62],[-.46*s,.98,.22]],q),d:path3([[.95*s,.45,-.1],[.2*s,.0,1],[-1*s,-.3,.1]],q),tw:s*(-.9+1.9*q),lean:.12-.26*q,cr:.16,lg:.42})};
 {const p0=pose;pose=function(st,ad,t,dur,mir,sh,W){const a=FA;if(!a||a.st!==st||!FEEL[W])return p0(st,ad,t,dur,mir,sh,W);
-  const F=FEEL[W],i=Math.min(a.fi|0,F.s.length-1),m=ad==='T'?F.t:F.s[i],mo=ad==='T'?'':(m[4]||{}).mo||'',wt=F.wt,heavy=wt>1,hold=heavy?.78:.55,
+  const F=FEEL[W],X2=a.fi>7&&FEEL2[W],i=X2?0:Math.min(a.fi|0,F.s.length-1),m=X2?X2[a.fi-8]:ad==='T'?F.t:F.s[i],mo=ad==='T'&&!(X2||(m[4]||{}).vt)?'':(m[4]||{}).mo||'',wt=F.wt,heavy=wt>1,hold=heavy?.78:.55,
     // 輕的一路快過去，重的先慢後快
     e=x=>heavy?Math.pow(x,1.7):Math.pow(x,.85),q=st==='recover'?1:e(clamp(t/Math.max(.08,(dur||.2)*.86),0,1));
   // 拳套和枴棍左右手輪流

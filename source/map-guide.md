@@ -9,7 +9,8 @@
 | 想改 | 看這裡 |
 | --- | --- |
 | 武器數值、說明、不能擋的清單 | `gear.js`：`WPN`、`UNB` |
-| 武器連段、節奏、頓挫 | `feel.js`：`FEEL` |
+| 武器連段、節奏、頓挫 | `feel.js`：`FEEL`、`FEEL2`（變招、衝刺擊） |
+| 細劍、齊眉棍、鏈錘、蛇腹劍 | `arms2.js`，外觀在 `arms2-view.js` |
 | 職業、天生特長 | `arsenal.js`：`CLS`；斯巴達、蒙古、豹、關刀在 `classes.js` |
 | 架勢、鬥志、武學、絕技 | `duel.js`：`poise`、`ARTS`、`ULTS` |
 | 敵人屬性、AI 難度、每波敵人 | `core.js`：`FOE`、`DIFF`、`WAVES` |

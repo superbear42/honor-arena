@@ -40,15 +40,41 @@ const FEEL={
 for(const k in TIP)WPN[k].tip=TIP[k]}
 const FL={on:0,m:null,F:null};
 const feelLen=m=>m[1]+.07+m[2];
+/* 變招與衝刺擊：每把武器各多兩個動作，數字的寫法和上面一樣。
+   b 變招：左鍵連段打到一半按右鍵，換成另一種收尾；r 衝刺擊：跑起來後的第一刀。
+   多的選項：T 用刺的、mv 起手時的走速、bk 打完往後退。傳給別人看的 fi：8＝變招、9＝衝刺擊。 */
+const FEEL2={
+  kat:[[.4,.09,.3,1.2,{mo:'back',bk:9,r:.2,n:'引斬'}],[.42,.09,.3,1.2,{mo:'wide',st:1.8,r:.15,mv:3.6}]],
+  sns:[[.4,.08,.3,1.2,{mo:'lunge',T:1,st:1.6,r:.2,n:'盾上刺'}],[.44,.1,.34,.9,{mo:'bash',gb:2.4,p:.9,st:2,mv:3.6}]],
+  axe:[[.62,.16,.56,1.35,{mo:'low',a:1.4,stag:.7,n:'斷足斬'}],[.66,.17,.62,1.45,{mo:'jump',st:2,p:.5,mv:3}]],
+  spr:[[.5,.12,.4,1.2,{mo:'over',a:3,p:.5,n:'劈槍'}],[.42,.08,.34,1.25,{mo:'lunge',r:.4,st:2,mv:3.4}]],
+  dul:[[.36,.08,.32,1.05,{mo:'spin',a:9,p:.3,n:'旋刃'}],[.34,.07,.24,1.1,{mo:'cross',st:2,mv:4}]],
+  ham:[[.8,.18,.66,1.45,{mo:'rise',p:1.3,n:'撩天鎚'}],[.78,.19,.76,1.5,{mo:'jump',a:1.4,st:2,mv:2.6}]],
+  fst:[[.4,.07,.34,1.6,{mo:'lunge',T:1,st:1.8,p:1,stag:.4,n:'貫心拳'}],[.36,.07,.24,1.5,{mo:'upper',st:2.2,mv:4}]],
+  ton:[[.4,.08,.34,1.15,{mo:'cross',gb:2.2,p:.4,n:'雙棍合擊'}],[.36,.08,.26,1.1,{mo:'spin',a:9,st:2,mv:4}]],
+  scy:[[.56,.17,.5,1.25,{mo:'low',a:1.2,p:-.6,stag:.5,n:'刈足'}],[.58,.17,.48,1.25,{mo:'wide',st:1.9,mv:3}]],
+  odc:[[.58,.15,.52,1.3,{mo:'rise',r:.1,n:'逆斬'}],[.6,.15,.54,1.35,{mo:'wide',st:2,a:1.3,mv:3.2}]],
+  nag:[[.42,.12,.36,1.05,{mo:'low',a:1.4,stag:.5,n:'拂地'}],[.46,.14,.36,1.1,{mo:'spin',a:9,st:1.8,mv:3.6}]],
+  kus:[[.38,.08,.3,1.15,{mo:'over',p:-.3,n:'斷首鐮'}],[.34,.07,.24,1.05,{mo:'rise',st:2,mv:4}]],
+  trd:[[.54,.14,.44,1.2,{mo:'wide',a:4,p:.9,n:'甩叉'}],[.5,.09,.4,1.3,{mo:'lunge',r:.35,st:2,mv:3.2}]],
+  dor:[[.46,.1,.36,1,{mo:'bash',a:2.4,gb:2.4,p:.8,n:'盾崩'}],[.44,.09,.34,1.2,{mo:'lunge',r:.2,st:2.1,mv:3.6}]],
+  sab:[[.36,.08,.28,1.1,{mo:'back',bk:10,r:.2,n:'回鞍斬'}],[.34,.09,.22,1.1,{mo:'wide',a:1.5,st:2,mv:4.7}]],
+  mac:[[.46,.12,.36,1.2,{mo:'over',gb:1.6,n:'碎牙'}],[.46,.13,.36,1.2,{mo:'jump',st:2.1,mv:3.8}]],
+  gdo:[[.58,.16,.56,1.4,{mo:'rise',p:.7,n:'撩月'}],[.66,.17,.54,1.4,{mo:'wide',a:1.3,st:2,mv:3}]]};
 /* 起手：決定這是連段的第幾下，回傳起手秒數 */
 function feelGo(type){const F=FEEL[wp.id],R=p.shot;p.fm=null;p.fin=false;p.hT=undefined;if(!F||type==='bash'||R){p.fi=0;return .26+.17*wp.wind}
-  const L=F.s.length;if(type==='thrust'){p.fm=F.t}else{const go=p.fw===wp.id&&clock<(p.fW||0)&&p.fN<L;p.fi=go?p.fN:0;if(!p.fi)p.cmb=0;p.fm=F.s[p.fi];p.fin=p.fi===L-1&&p.cmb>=L-1}
-  const w=p.fm[0];return p.fast?clamp(w*.52,.18,.36):p.rolled?Math.max(.28,w*.72):w}
+  const L=F.s.length,X2=FEEL2[wp.id],in_=p.fw===wp.id&&clock<(p.fW||0)&&p.fN<L;if(X2&&type==='thrust'&&in_&&p.fN>0&&!wp.rng){const m=p.fm=X2[0];p.fi=8;p.fin=p.cmb>=p.fN;if(!m[4].T){p.type='swing';p.adir=p.dir}}
+  else if(X2&&type==='swing'&&(p.rnT||0)>.35&&!wp.rng){const m=p.fm=X2[1];p.fi=9;p.cmb=0;p.rnT=0}
+  else if(type==='thrust'){p.fi=0;p.fm=F.t}else{const go=in_;p.fi=go?p.fN:0;if(!p.fi)p.cmb=0;p.fm=F.s[p.fi];p.fin=p.fi===L-1&&p.cmb>=L-1}
+  const w=p.fm[0]*feelW();return p.fast?clamp(w*.52,.18,.36):p.rolled?Math.max(.28,w*.72):w}
 /* 出刀：回傳這一刀總共多久 */
-function feelCut(){const m=p.fm;if(!m)return .17;p.hT=m[1];p.fw=wp.id;p.fN=p.type==='thrust'?p.fi||0:(p.fi||0)+1;p.fW=clock+feelLen(m)*1.5+.65;return m[1]+(wp.dual?.12:.08)}
+function feelCut(){const m=p.fm;if(!m)return .17;p.hT=m[1];p.fw=wp.id;p.fN=p.fi===8?99:p.fi===9?1:p.type==='thrust'?0:(p.fi||0)+1;p.fW=clock+feelLen(m)*1.5+.65;return m[1]+(wp.dual?.12:.08)}
 const feelRec=()=>{const m=p.fm;if(!m)return(p.whiff?.36:p.landed?.2:.3)*wp.rec;return p.whiff?m[2]*1.65+.06:p.landed?m[2]:m[2]*1.3+.04};
 const feelO=()=>p.fm&&p.fm[4]||{},feelF=()=>FEEL[wp.id]||{};
-const feelStep=()=>feelO().st||1,feelMv=(d)=>p.shot?feelF().shot||1.5:feelF().mv||d;
+const feelStep=()=>feelO().st||1,feelMv=(d)=>p.shot?feelF().shot||1.5:feelO().mv||feelF().mv||d;
+/* 起手快慢的加成（arms2.js 的齊眉棍、鏈錘會用到） */
+let feelW=()=>1;
+{const s0=stepP;stepP=function(dt){s0(dt);if(p.run)p.rnT=(p.rnT||0)+dt;else if(p.state==='ready'||p.state==='roll'||p.state==='hit')p.rnT=0}}
 /* 命中時的傷害倍率，只算普通攻擊；技能、投射物不受影響 */
 function feelD(f){if(!FL.on||p.shotHit||!p.fm)return 1;const F=FL.F,D=dist(f,p);let k=p.fm[3];if(F.near&&D<F.near[0])k*=F.near[1];else if(F.far&&D>F.far[0])k*=F.far[1];
   if(F.read&&f.state==='wind')k*=F.read;if(F.back&&off(f,p)>BACK)k*=F.back;if(F.ride&&Math.hypot(p.vx,p.vy)>2.4)k*=F.ride;if(wp.id==='kus'&&clock<(p.hkT||0)&&p.adir!=='T')k*=1.25;return k}
@@ -62,7 +88,7 @@ const feelAim=(R)=>FEEL[wp.id].perf&&R.dr&&p.t>=R.dr&&p.t<R.dr+FEEL[wp.id].perf?
 
 {const s0=startAtk;startAtk=function(t){p.fhN=(p.fhN||0)+1;s0(t)}}
 {const s0=swing;swing=function(n2){FL.on=1;FL.F=feelF();const m=p.fm,o=feelO(),was=p.x;try{s0(n2)}finally{FL.on=0}
-  if(!m||n2)return;if(o.mo==='slam'){const x=p.x+1.2*Math.cos(p.f),y=p.y+1.2*Math.sin(p.f);V3.shock(x,y,1.7,'#ffe0a0');V3.dust(x,y,16,1.6);sfx.quake();shake=Math.max(shake,7)}
+  if(!m||n2)return;if(o.bk){p.vx-=Math.cos(p.f)*o.bk;p.vy-=Math.sin(p.f)*o.bk}if(o.mo==='slam'||o.mo==='jump'){const x=p.x+1.2*Math.cos(p.f),y=p.y+1.2*Math.sin(p.f);V3.shock(x,y,1.7,'#ffe0a0');V3.dust(x,y,16,1.6);sfx.quake();shake=Math.max(shake,7)}
   else if(p.whiff&&FL.F.wt>2&&!o.mo){V3.dust(p.x+1.3*Math.cos(p.f),p.y+1.3*Math.sin(p.f),7,1);shake=Math.max(shake,2.5)}}}
 /* 打中的回饋：輕武器脆、重武器頓。只在出手的這台電腦上 */
 function feelHit(r,f){const F=FL.F;if(!r||p.shotHit||!F||!F.sp||p.brk>0)return;const k=(p.fin?1.35:1)*(wp.dual?.8:1);if(stop_<.09)stop_=F.sp*k;if(shake<7)shake=F.sh*k;if(F.wt>1){const a=ang(p,f);V3.dust(f.x-.2*Math.cos(a),f.y-.2*Math.sin(a),F.wt*3,1)}}

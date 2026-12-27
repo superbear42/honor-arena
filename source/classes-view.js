@@ -96,7 +96,7 @@ for(const k of['kick','phal','tmop','laso','gall','hawk','bann'])NOTR.add(k);
   if(o.cape){const v=Math.min(1,o.sp/4.5),w=.1+.95*v+.05*Math.sin(clock_t*(3+7*v)+a.x)-o.lean*.7;o.cp=(o.cp??w)+(w-(o.cp??w))*Math.min(1,dt*9);o.cape.rotation.x=clamp(o.cp,.02,1.35)}
   if(o.fan)o.fan.rotation.z=.04*Math.sin(clock_t*2.7+a.y)-.05*Math.sin(o.ph||0)*Math.min(1,o.sp/3);
   if(o.egl){o.egl.visible=!(a.id==='me'&&hawkT>0);o.egl.rotation.y=.3*Math.sin(clock_t*.9)}
-  const kick=a.st==='skill'&&a.ad==='kick';o.kk=(o.kk||0)+((kick&&a.t>.1&&a.t<.44?1:0)-(o.kk||0))*Math.min(1,dt*26);
+  const kick=a.st==='skill'&&(a.ad==='kick'||a.ad==='volt'),kt=a.ad==='volt'?a.t-.24:a.t;o.kk=(o.kk||0)+((kick&&kt>.1&&kt<.44?1:0)-(o.kk||0))*Math.min(1,dt*26);
   if(o.kk>.03){A_.set(.11,.86-o.cr,0);K_.copy(o.foot[0].position).add(L(0,.04,-.05));K_.lerp(L(.02,1.06,.84),o.kk);ik(A_,K_,.43,.42,L(.1,1,.4),E_);span(o.th[0],A_,E_);span(o.sh[0],E_,K_);o.foot[0].position.copy(K_).add(L(0,.03*o.kk,.05));o.foot[0].rotation.x=1.25*o.kk}else if(o.foot[0].rotation.x)o.foot[0].rotation.x=0;
   const g=a.st==='skill'&&a.ad==='gall';if(g&&!o.gb){o.gb=weaponMesh('bow').off;bake(o.gb);o.root.add(o.gb)}if(o.gb){o.gb.visible=g;if(g){o.gb.position.copy(o.hand[1].position);o.gb.rotation.set(0,0,.2)}}}}
 

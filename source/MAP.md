@@ -13,7 +13,8 @@
 | 想改 | 看這裡 |
 | --- | --- |
 | 武器數值、說明、不能擋的清單 | `gear.js`：`WPN`、`UNB` |
-| 武器連段、節奏、頓挫 | `feel.js`：`FEEL` |
+| 武器連段、節奏、頓挫 | `feel.js`：`FEEL`、`FEEL2`（變招、衝刺擊） |
+| 細劍、齊眉棍、鏈錘、蛇腹劍 | `arms2.js`，外觀在 `arms2-view.js` |
 | 職業、天生特長 | `arsenal.js`：`CLS`；斯巴達、蒙古、豹、關刀在 `classes.js` |
 | 架勢、鬥志、武學、絕技 | `duel.js`：`poise`、`ARTS`、`ULTS` |
 | 敵人屬性、AI 難度、每波敵人 | `core.js`：`FOE`、`DIFF`、`WAVES` |
@@ -32,16 +33,16 @@
 
 名稱後面是行號，只列其他檔案最常用到的幾個；完整清單用 `python3 map.py 檔名.js`。
 
-- **audio.js**（50KB）亂世擂台 聲音模組：sfx 304
+- **audio.js**（50KB）亂世擂台 聲音模組：SND 243、sfx 304
 - **glue.js**（5KB）把聲音接到遊戲：out 4、tone 8、hiss 9、matE 12、foeSwing 13、hot 28
-- **view3.js**（67KB）立體畫面：box 24、free 178、side 191、spark 337、dust 340、shock 341、render 350、add 370
+- **view3.js**（67KB）立體畫面：box 24、bake 175、free 178、side 191、spark 337、dust 340、shock 341、add 370
 - **classes-view.js**（22KB）四個新職業的外觀：fold 13、XFX 105
 - **duel-view.js**（2KB）武學的姿勢、丟出去的兵器
-- **gear.js**（19KB）武器、技能、護甲、地上物品：WPN 4、wield 54、pool 62、GOLD_ 70、once 78、strikeOn 96、dir 103、back 103
+- **gear.js**（19KB）武器、技能、護甲、地上物品：WPN 4、WID 22、pool 62、GOLD_ 70、once 78、strikeOn 96、dir 103、back 103
 - **maps.js**（25KB）新地圖：竹林、雪嶺、羅馬競技場：MAP 8、ALL 17、solve 27、next 44、rng 56、crowd 72、fire 75、build 151
 - **arsenal.js**（15KB）職業、遠程武器、新武器的技能：CLS 3、CKEY 12、cls 12、power 15、landed 17、from 37、leg 44、near 68
-- **classes.js**（15KB）四個新職業：斯巴達戰士、蒙古戰士、豹戰士、關刀武將：bleed 30
-- **duel.js**（13KB）攻防克制：架勢、拼刀、鬥志、起手、配招：poise 9、execDm 17、gain 19、free_ 20、clash 27、clashPl 34、kit 45、skOf 46
+- **classes.js**（15KB）四個新職業：斯巴達戰士、蒙古戰士、豹戰士、關刀武將：bleed 30、XSK 80
+- **duel.js**（13KB）攻防克制：架勢、拼刀、鬥志、起手、配招：poise 9、execDm 17、gain 19、free_ 20、clash 27、kit 45、skOf 46、CAST 48
 - **core.js**（75KB）戰鬥核心（第三人稱、自由走動）：boss 71、ang 101、off 104、coop 106、set 114、alive 118、arm 124、push 316
 - **beast.js**（13KB）野獸與陣營：pnm 6、near6 7、pickT 13、stay 14、foeDmg 22、hitO 23、aoeAll 30、stepA 40
 - **hud.js**（28KB）鏡頭與戰鬥介面：INK 2、PAPER 2、GOLD 2、STEEL 2、blade 40、open 70、hud 89、draw 144
@@ -61,23 +62,25 @@
 - **tower-coin.js**（5KB）爬塔的銀兩花在哪：again 11
 - **tower-ui.js**（8KB）爬塔的畫面：選卡、商店、神兵、右上角、我的搭配：TUI 5、art 11
 - **tryout.js**（4KB）練習場與大廳：隨時換職業、武器、招式：trying 6
-- **streak.js**（10KB）連戰奪刃：一對一，贏了拿走對手的武器，對手一場比一場聰明：STK 6、FEEL 12、begin 26
-- **feel.js**（10KB）武器手感：每把武器自己的連段、節奏、距離、頓挫：feelD 53、feelGb 55、feelHold 60
-- **ui.js**（26KB）選單介面（網頁元素）：esc 3、flag 41、sub_ 66、tell 71、lobby 73、name 88、code 88
-- **motion.js**（16KB）角色動作：骨盆、脊椎、腳步、慣性：spr 9、ease 20、animate 35、lame 63
-- **motion2.js**（16KB）動作第二批：野獸的脊椎與撲擊、十二種絕技的專屬姿勢：bear 12
-- **motion3.js**（9KB）身體不穿模：手、手肘、武器避開軀幹和頭：reach 18、fitBody 20、fast 20
-- **feel-view.js**（6KB）普通攻擊的姿勢：依武器和連段第幾下換動作
-- **skillfx.js**（41KB）武器技能（E、C）的動作和特效：flat 18、spike 54、fist 74
-- **art-core.js**（27KB）三渲二美術：材質、描邊、造型工具：LOOK 6、DRAB 9、pth 68、deco 83、lathe 89、loft 93、deca 107、disc 108
+- **streak.js**（11KB）連戰奪刃：一對一，贏了拿走對手的武器，對手一場比一場聰明：STK 6、FEEL 12、begin 26
+- **feel.js**（13KB）武器手感：每把武器自己的連段、節奏、距離、頓挫：FEEL2 46、feelO 73、feelF 73、feelD 79、feelGb 81、feelHold 86
+- **arms2.js**（12KB）第二批武器：細劍、齊眉棍、鏈錘、蛇腹劍
+- **ui.js**（26KB）選單介面（網頁元素）：esc 3、seg 11、flag 41、sub_ 66、tell 71、lobby 73、name 88、code 88
+- **motion.js**（18KB）角色動作：骨盆、脊椎、腳步、慣性：spr 9、ease 25、wrapA 25、animate 40、lame 68
+- **motion2.js**（16KB）動作第二批：野獸的脊椎與撲擊、十二種絕技的專屬姿勢：bear 12、ULT 79
+- **motion3.js**（13KB）身體不穿模：手、手肘、武器避開軀幹和頭：inBody 9、reach 18、fitBody 20、fast 20
+- **feel-view.js**（7KB）普通攻擊的姿勢：依武器和連段第幾下換動作
+- **skillfx.js**（41KB）武器技能（E、C）的動作和特效：flat 18、spike 54、fist 74、slam 176
+- **arms2-view.js**（19KB）細劍、齊眉棍、鏈錘、蛇腹劍：模型、姿勢、技能
+- **arm-grade.js**（17KB）武器升級的外觀
+- **art-core.js**（27KB）三渲二美術：材質、描邊、造型工具：LOOK 6、RIG 9、pth 68、deco 83、lathe 89、loft 93、deca 107、disc 108
 - **art-people.js**（44KB）三渲二美術：人物：limb 3、flesh 5、boot 12、swingers 21、fur 23、lock 38、belt 55、stack 58
-- **art-things.js**（18KB）三渲二美術：武器與野獸：ext 7、eye 47
+- **art-things.js**（18KB）三渲二美術：武器與野獸：wrapG 2、ext 7、eye 47
 - **art-scene.js**（22KB）三渲二美術：場景：rndS 2、cvs 3、SW_ 8、PAINT 9、SKY 18
 - **scene-night.js**（32KB）燈火夜祭：六張地圖的夜景、小裝飾、粒子
 - **scene-pixel.js**（29KB）場景的像素貼圖與光影
-- **detail.js**（27KB）十二職業的細節：cloth 35、horn 51
+- **detail.js**（28KB）十二職業的細節：cloth 35、horn 53
 - **arm-look.js**（18KB）十把神兵的專屬模型：glow 7、rock 15
-- **arm-grade.js**（16KB）武器升級的外觀
 - **foe-look.js**（15KB）敵我一眼分清：tag 56
 - **pixel.js**（3KB）像素風：角色標記、兵器碰撞的火星
 
@@ -85,45 +88,47 @@
 
 改這些函式前要知道：右邊的檔案會依序再包一層。只列被包兩次以上的。
 
-- hud：classes、sandbox、tower-run、tower-path、tower-arms、tower-scene、tower-boss、tower-orn、tower-ui、tryout、streak
+- hud：classes、sandbox、tower-run、tower-path、tower-arms、tower-scene、tower-boss、tower-orn、tower-ui、tryout、streak、arms2
 - V3.render：env、brk、sandbox、lockon、tower-run、tower-arms、tower-scene、tower-boss、tryout、streak
 - stepCoop：env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-boss、tower-orn、tryout、streak
+- animate：motion2、feel-view、skillfx、arms2-view、arm-grade、art-people、detail、arm-look、foe-look
+- coopEvent：classes、env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-boss、arms2
+- hitFoe：classes、env、tower-run、tower-arms、tower-scene、tower-orn、tower-coin、feel、arms2
 - phase：env、brk、sandbox、tower-run、tower-path、tower-meta、tower-arms、tower-scene、tower-orn
 - Net.set：env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-orn、tower-coin
-- animate：motion2、feel-view、skillfx、art-people、detail、arm-look、arm-grade、foe-look
-- coopEvent：classes、env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-boss
-- hitFoe：classes、env、tower-run、tower-arms、tower-scene、tower-orn、tower-coin、feel
 - readCoop：env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-orn、tower-coin
 - foeDown：lockon、tower-run、tower-arms、tower-scene、tower-boss、tower-coin、streak
-- hitP：classes、env、tower-run、tower-arms、tower-orn、tower-coin
+- hitP：classes、env、tower-run、tower-arms、tower-orn、tower-coin、arms2
+- take：classes、tower-arms、tower-scene、tower-orn、feel、arms2
+- mkFoe：sandbox、tower-path、tower-scene、tower-boss、arms2
 - startCoop：env、brk、sandbox、tower-run、streak
-- take：classes、tower-arms、tower-scene、tower-orn、feel
+- swing：env、tower-arms、streak、feel、arms2
+- weaponMesh：classes-view、arms2-view、arm-grade、art-things、arm-look
 - H.begin：tower-meta、tower-arms、tower-scene、tower-orn
 - evaded：tower-arms、tower-scene、tower-orn、tower-coin
 - execDm：tower-run、tower-arms、tower-scene、tower-orn
-- mkFoe：sandbox、tower-path、tower-scene、tower-boss
+- hitPl：classes、env、feel、arms2
 - partE：sandbox、tower-run、tower-arms、tower-boss
+- pose：motion2、motion3、feel-view、arms2-view
 - power：classes、tower-run、tower-arms、tower-scene
-- swing：env、tower-arms、streak、feel
-- weaponMesh：classes-view、art-things、arm-look、arm-grade
+- setWeapon：arms2-view、arm-grade、arm-look、foe-look
+- startAtk：tower-arms、tower-orn、feel、arms2
+- stepP：classes、env、lockon、feel
 - H.next：tower-arms、tower-orn、tower-coin
 - downMe：sandbox、tower-orn、streak
-- hitPl：classes、env、feel
+- gotHit：classes、env、arms2
+- newPose：classes-view、motion3、arms2-view
 - newSkillPose：classes-view、duel-view、motion2
-- pose：motion2、motion3、feel-view
 - rig：classes-view、art-people、foe-look
 - setTheme：art-scene、scene-night、scene-pixel
-- setWeapon：arm-look、arm-grade、foe-look
 - spend：tower-run、tower-arms、tower-orn
-- startAtk：tower-arms、tower-orn、feel
 - stepFx：skillfx、scene-night、pixel
-- stepP：classes、env、lockon
+- trail：skillfx、arms2-view、arm-grade
+- arrowMe：classes、arms2
 - clash：tower-arms、tower-orn
 - dodgeBtn：tower-arms、tower-orn
 - draw：sandbox、tower-meta
-- gotHit：classes、env
 - init：art-core、scene-night
-- newPose：classes-view、motion3
 - newSkill：classes、env
 - overhead：sandbox、tower-run
 - pickT：sandbox、tower-scene
@@ -131,4 +136,3 @@
 - rollGo：tower-run、tower-orn
 - set：tower-arms、tower-orn
 - spawn：tower-path、tower-scene
-- trail：skillfx、arm-grade

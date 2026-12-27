@@ -20,7 +20,7 @@ const chip=(a,t,on,tip,dis)=>`<button data-a="${a}" aria-pressed="${!!on}" data-
 const pips=(t,n)=>`<span class="pip">${t}<i>${[1,2,3,4,5].map(i=>`<b${i<=n?' class="on"':''}></b>`).join('')}</i></span>`;
 function tryInfo(s,id){const C=CLS[id],w=s===1?WPN[id]:null,k=s>1?trySk(s,id):'',R=w&&w.rng,five=v=>clamp(Math.round(v),1,5);
   const m=s===0?`<span>${WPN[C.w].nm}</span>`:w?pips('傷害',five(R?R.dm/8:w.dmg*(w.dual?2:1)*3))+pips('速度',five(5.6-2.6*w.wind))+pips('距離',R?5:five(2.4+3.2*w.reach)):`<span>鬥志 ${s===3?3:1} 格</span><span>冷卻 ${Math.round(cdOf(k,s-1)*10)/10} 秒</span>${SK[k].ub?'<span class="ub">不能擋</span>':''}`;
-  return`<h3>${tryNm(s,id)}</h3><div class="meta">${m}</div><p>${esc(tryTip(s,id).replace('（不能擋）',''))}</p>`}
+  return`<h3>${tryNm(s,id)}</h3><div class="meta">${m}</div><p>${esc(tryTip(s,id).replace('（不能擋）',''))}</p>${s===1&&FEEL2[id]?`<p>連段中按右鍵接「${FEEL2[id][0][4].n}」，跑起來砍是衝刺擊</p>`:''}`}
 function pnKit(){const s=TRY.s,cur=tryCur(s),own=p.w===CLS[Net.state.char].w;
   return`<aside class="pn kit" aria-label="配裝"><header><h2>配裝</h2><button class="btn x" data-a="pn" aria-label="關閉配裝">關閉${key('B')}</button></header>
   <div class="slots">${[0,1,2,3].map(i=>`<button data-a="sl:${i}" aria-pressed="${i===s}" aria-label="${TRYN[i]}：${tryNm(i,tryCur(i))}">${key(i+1)}<small>${['','','C','V'][i]}</small><b>${tryNm(i,tryCur(i))}</b></button>`).join('')}</div>
