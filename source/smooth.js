@@ -10,7 +10,7 @@
 
 /* ---- 1. 著色器 ---- */
 let pinned=0;const pin=()=>{const P=R.info.programs;for(;pinned<P.length;pinned++)P[pinned].usedTimes++};
-const warmG=()=>{const G=new T.Group(),tx=TX.wood,geo=(n)=>{const g=new T.PlaneGeometry(.001,.001),c=g.attributes.position.count;if(n)g.setAttribute('color',new T.BufferAttribute(new Float32Array(c*n).fill(1),n));g.setAttribute('aK',new T.BufferAttribute(new Float32Array(c*2),2));return g},g0=geo(0),g3=geo(3),g4=geo(4),bare=g=>{g=g.clone();g.deleteAttribute('normal');return g},n0_=bare(g0),n4=bare(g4),skg=n=>{const g=geo(n),c=g.attributes.position.count;g.setAttribute('skinIndex',new T.BufferAttribute(new Uint16Array(c*4),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Float32Array(c*4),4));return g},k3=skg(3),sb=new T.Skeleton([new T.Bone()]);
+const warmG=()=>{const G=new T.Group(),tx=TX.wood,geo=(n)=>{const g=new T.PlaneGeometry(.001,.001),c=g.attributes.position.count;if(n)g.setAttribute('color',new T.BufferAttribute(new Float32Array(c*n).fill(1),n));g.setAttribute('aK',new T.BufferAttribute(new Float32Array(c*2),2));return g},g0=geo(0),g3=geo(3),g4=geo(4),bare=g=>{g=g.clone();g.deleteAttribute('normal');return g},n0_=bare(g0),n4=bare(g4),VM=XFX.sfxLab.VM,skg=n=>{const g=geo(n),c=g.attributes.position.count;g.setAttribute('skinIndex',new T.BufferAttribute(new Uint16Array(c*4),4));g.setAttribute('skinWeight',new T.BufferAttribute(new Float32Array(c*4),4));return g},k3=skg(3),sb=new T.Skeleton([new T.Bone()]);
   const put_=(m,g=g0,inst)=>{const o=inst?new T.InstancedMesh(g,m,1):new T.Mesh(g,m);if(inst){o.setMatrixAt(0,new T.Matrix4());if(inst>1)o.setColorAt(0,C('#fff'))}o.frustumCulled=false;o.castShadow=o.receiveShadow=true;G.add(o)};
   const cel=p=>{const m=new Cel(p);m.userData={k:0,id:0};return m},B=p=>new T.MeshBasicMaterial(p),D=T.DoubleSide,K=T.BackSide;
   // 人物、武器、場景：單色或頂點色，有沒有貼圖，隱身時半透明；雙面的布
@@ -25,16 +25,18 @@ const warmG=()=>{const G=new T.Group(),tx=TX.wood,geo=(n)=>{const g=new T.PlaneG
   for(const fog of[false,true])for(const side of[T.FrontSide,D])for(const transparent of[false,true])put_(B({fog,side,transparent}));
   const F=p=>B({fog:false,...p}),tr={transparent:true};
   put_(F({map:tx,...tr}));put_(F({map:tx,side:K}));put_(F({map:tx,side:K,...tr}));put_(F({map:tx,side:K,alphaTest:.5}));put_(F({side:K,...tr}));
-  put_(F({vertexColors:true}),g3);put_(F({vertexColors:true,side:D,...tr}),g3);put_(F({vertexColors:true,side:D,...tr}),n4);put_(F({side:D,...tr}),n0_);
+  put_(F({vertexColors:true}),g3);put_(F({vertexColors:true,side:D,...tr}),g3);put_(F({vertexColors:true,side:D,...tr}),n4);put_(F({side:D,...tr}),n0_);put_(VM,n4);
   {const s=new T.Sprite(new T.SpriteMaterial({map:tx,fog:false,transparent:true}));s.scale.setScalar(.001);s.frustumCulled=false;G.add(s)}
   return G};
+/* 準備失敗也不能擋住遊戲：頂多跟以前一樣，用到時才準備 */
+const warm=()=>warm_().catch(e=>console.warn('smooth',e));
 /* 載入畫面時呼叫：先擺好選單的場景，請瀏覽器在背景準備著色器，同時畫牆；最後真的畫一次。最多等 4 秒，超過就先開選單 */
-async function warm(){if(!init())return;theme_();pin();const G=warmG();scene3.add(G);const sh=proxyWarm(G);G.position.set(0,.5,0);cam.position.set(0,1,3);cam.lookAt(0,.5,0);scene3.updateMatrixWorld();cam.updateMatrixWorld();
+async function warm_(){if(!init())return;theme_();pin();const G=warmG();scene3.add(G);const sh=proxyWarm(G);G.position.set(0,.5,0);cam.position.set(0,1,3);cam.lookAt(0,.5,0);scene3.updateMatrixWorld();cam.updateMatrixWorld();
   try{R.setRenderTarget(rt);const a=R.compileAsync(scene3,cam);R.setRenderTarget(clean?rt2:null);const b=R.compileAsync(post.sc,post.cam);R.setRenderTarget(null);const c=clean&&R.compileAsync(fx2.sc,post.cam);
     await new Promise(r=>setTimeout(r));for(const k of['k','v','j','n'])once(k+'w',PIX[k].wall);
     const done=await Promise.race([Promise.all([a,b,c]).then(()=>1),new Promise(r=>setTimeout(r,4000))]);
     if(done){R.setRenderTarget(rt);R.render(scene3,cam);present()}}catch(e){console.warn('smooth',e)}
-  pin();sh();scene3.remove(G);G.traverse(m=>{if(m.geometry&&!m.isSprite)m.geometry.dispose();if(m.material)m.material.dispose()})}
+  pin();sh();scene3.remove(G);G.traverse(m=>{if(m.geometry&&!m.isSprite)m.geometry.dispose();if(m.material&&m.material!==XFX.sfxLab.VM)m.material.dispose()})}
 const theme_=()=>{if(theme!==bgk){setTheme(bgk);sun.position.multiplyScalar(GS);weather()}};
 
 /* ---- 2. 地板和牆先畫好：選單每格最多 5 毫秒，打鬥中只用 1.5 毫秒，已經在掉格就先不做 ---- */

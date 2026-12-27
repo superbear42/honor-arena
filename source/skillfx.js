@@ -12,6 +12,8 @@ const hue=id=>HUE[TINT[id]||'steel'];
 
 /* ---------- 工具 ---------- */
 const VM=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,depthWrite:false,fog:false}),DK=new T.MeshBasicMaterial({color:'#170e14',side:T.DoubleSide,transparent:true,opacity:.72,depthWrite:false,fog:false}),live=[];
+/* 飄到鏡頭前的刀光淡掉，不蓋住畫面 */
+VM.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('void main() {','varying float nZ;void main() {').replace('#include <project_vertex>','#include <project_vertex>\nnZ=-mvPosition.z;');s.fragmentShader=s.fragmentShader.replace('void main() {','varying float nZ;void main() {').replace('#include <alphatest_fragment>','diffuseColor.a*=smoothstep(1.4,3.4,nZ);\n#include <alphatest_fragment>')};
 function put_(m,l,fn){m.frustumCulled=false;scene3.add(m);live.push({m,l,t:0,fn});while(live.length>46)drop_(live.shift());return m}
 function drop_(q){scene3.remove(q.m);if(!q.keep&&q.m.geometry)q.m.geometry.dispose()}
 /* 平面色塊網格：L=[[四個點], 顏色, 透明度]，每塊各自一個顏色，不漸層 */
@@ -240,6 +242,6 @@ const sh1=shock;shock=function(x,y,r,c){if(OLD.has(c)&&mineNow(x,y))return;sh1(x
 const sl1=slash;slash=function(x,y,f,R){if(mineNow(x,y)&&p.skid==='line')return;sl1(x,y,f,R)};
 const sm1=smoke;smoke=function(x,y,k){if(k===.5&&mineNow(x,y))return;sm1(x,y,k)};
 /*ARMS2VIEW*/
-XFX.sfxLab={ids:Object.keys(SKP),fx:FXT,tint:TINT,hue:HUE,get n(){return live.length},get b(){return bk.filter(Boolean).length},rigs,inBody,wpnOf};
+XFX.sfxLab={ids:Object.keys(SKP),fx:FXT,tint:TINT,hue:HUE,get n(){return live.length},get b(){return bk.filter(Boolean).length},rigs,inBody,wpnOf,VM};
 /*ARMGRADE*/
 }

@@ -43,3 +43,6 @@ button.ver{padding:0;background:none}button.ver:hover,button.ver:focus-visible{c
 /* 主選單有四顆大按鈕：壓低一點，標題才不會被頂出畫面 */
 .nav.big button{padding-top:calc(var(--p)*4);padding-bottom:calc(var(--p)*4)}
 @media (max-height:580px){.col h1{zoom:.8}.col .mini{margin-top:calc(var(--p)*2)}.nav.big button{padding-top:calc(var(--p)*3);padding-bottom:calc(var(--p)*3)}}
+/* 更新紀錄：右邊的小箭頭表示可以點開 */
+.book .rel small::after{content:"";display:inline-block;margin-left:calc(var(--p)*7);border:calc(var(--p)*4) solid transparent;border-left-color:currentColor;border-right-width:0;vertical-align:0}
+.book .rel button[aria-expanded=true] small::after{border:calc(var(--p)*4) solid transparent;border-top-color:currentColor;border-bottom-width:0;margin-left:calc(var(--p)*5)}

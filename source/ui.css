@@ -55,7 +55,7 @@ output{display:inline-block;min-width:calc(var(--p)*34);text-align:right;color:v
 .res .stamp{float:left;width:calc(var(--p)*58);height:calc(var(--p)*58);margin-right:calc(var(--p)*12);font:normal calc(var(--p)*48)/calc(var(--p)*56) Cubic,"Microsoft JhengHei","Noto Sans TC",sans-serif;text-align:center;color:var(--steel);background:var(--rh);box-shadow:inset 0 0 0 calc(var(--p)*2) var(--steel);animation:stamp .28s steps(5) both}
 .res.win .stamp{color:var(--paper);background:#cf3f2c;box-shadow:inset 0 0 0 calc(var(--p)*2) var(--gold)}
 @keyframes stamp{from{transform:scale(2.2);opacity:0}}
-.res h2{padding-top:calc(var(--p)*4)}.res h2:not(.ttl){color:var(--steel)}.res .ttl{padding:0;margin-top:calc(var(--p)*4);display:inline-block}
+.res h2{padding-top:calc(var(--p)*4);display:flow-root;max-width:calc(var(--p)*172)}.res h2:not(.ttl){color:var(--steel)}.res .ttl{padding:0;margin-top:calc(var(--p)*4);display:inline-block}
 .res p{color:var(--paper)}
 .res table{clear:both;border-collapse:collapse;width:100%;margin:0 0 calc(var(--p)*12)}
 .res p+table{border-top:calc(var(--p)*10) solid transparent}

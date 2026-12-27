@@ -9,20 +9,24 @@ function camera(dt){const c=coop,L=L_(),k=Math.min(1,dt*5.5);
   const em=p.state==='emote',near=upFoes().filter(f=>dist(f,p)<4.2).length;c.cd+=((em?2.7:near>1?4.15:3.55)+(p.run?.35:0)-c.cd)*Math.min(1,dt*3);
   // 做動作時鏡頭繞到側前方，看得到臉
   c.eo=(c.eo||0)+((em&&!near?2.8:0)-(c.eo||0))*Math.min(1,dt*3.2);const cy=c.cy+c.eo;
-  const fx=Math.cos(cy),fy=Math.sin(cy),s=c.sh=(c.sh||.8)+((L?1.4:.8)*(1-Math.min(1,c.eo/2))-(c.sh||.8))*Math.min(1,dt*4),q=1-.35*Math.abs(c.cp);let x=p.x-fx*c.cd*q-fy*s,y=p.y-fy*c.cd*q+fx*s,h=(L?2.5:2.15)-c.eo*.3+c.cp*2.2;
+  // 貼近對手時鏡頭往旁邊讓、抬高一點，自己的背才不會把他的起手動作擋住
+  const T_=L||softT(),nr=T_&&!em?clamp((4.6-dist(T_,p))/2.2,0,1):0;c.nr=(c.nr||0)+(nr-(c.nr||0))*Math.min(1,dt*3.5);
+  const fx=Math.cos(cy),fy=Math.sin(cy),s0=L?1.4:.8,s=c.sh=(c.sh||.8)+((s0+(2.3-s0)*c.nr)*(1-Math.min(1,c.eo/2))-(c.sh||.8))*Math.min(1,dt*4),q=1-.35*Math.abs(c.cp);let x=p.x-fx*c.cd*q-fy*s,y=p.y-fy*c.cd*q+fx*s,h=(L?2.5:2.15+.35*c.nr)-c.eo*.3+c.cp*2.2;
   const R=Math.hypot(x,y);const B=FIELD+.5;if(R>B){x*=B/R;y*=B/R;h+=Math.min(1.3,(R-B)*.55)}
-  const w=L?.35:.8,e=1-c.eo/2.8,tx=p.x+(fx*2.4-fy*s*w)*e,ty=p.y+(fy*2.4+fx*s*w)*e,z=Math.min(1,dt*(c.eo>.05?9:16)),o=c.cam;if(!o)c.cam={x,y,h,tx,ty};else{o.x+=(x-o.x)*z;o.y+=(y-o.y)*z;o.h+=(h-o.h)*z;o.tx+=(tx-o.tx)*z;o.ty+=(ty-o.ty)*z}
+  const w=(L?.35:.8)*(1-.6*c.nr),e=1-c.eo/2.8,tx=p.x+(fx*2.4-fy*s*w)*e,ty=p.y+(fy*2.4+fx*s*w)*e,z=Math.min(1,dt*(c.eo>.05?9:16)),o=c.cam;if(!o)c.cam={x,y,h,tx,ty};else{o.x+=(x-o.x)*z;o.y+=(y-o.y)*z;o.h+=(h-o.h)*z;o.tx+=(tx-o.tx)*z;o.ty+=(ty-o.ty)*z}
   Object.assign(cam3,c.cam,{th:1.12-c.cp*.6,fov:p.run?64:58})}
+/* 敵人站在鏡頭和自己中間：畫成半透明，看得到自己 */
+function inWay(f){if(f.state==='dead'||!alive())return false;const dx=p.x-cam3.x,dy=p.y-cam3.y,D=Math.hypot(dx,dy)||1,ex=f.x-cam3.x,ey=f.y-cam3.y,t=(ex*dx+ey*dy)/D;return t>0&&t<D-.55&&Math.abs(ex*dy-ey*dx)/D<(f.K==='g'||f.boss?.95:.65)}
 const NOINJ={h:0,l:0,r:0,tl:0,tr:0,b:0};
 const emN=i=>EMO[i]?EMO[i][0]:'cheer';
 function world(dt){const c=coop,A=[],st=s=>s==='dodge'?'hop':s==='cast'?'wind':s;camera(dt);
-  A.push({id:'me',cs:p.state==='cast'?p.skid:'',K:Net.state.char,x:p.x,y:p.y,f:p.f,st:p.state==='recover'&&p.rip>0?'ready':st(p.state),w:p.w,suit:p.ak,arm:apArm(p.ap/p.apm),cut:p.cut,rage:p.rage>0,ad:p.state==='cast'?'UR':p.state==='skill'?p.skid:p.state==='emote'?emN(p.em):p.state==='ready'||p.state==='block'||(p.state==='recover'&&p.rip>0)?p.dir:p.adir,fi:p.fi|0,t:p.t,dur:p.dur,mir:1,knee:1,flash:p.flash,tired:p.st<15,gh:p.hid>0});if(p.hid>0&&Math.random()<dt*3)V3.smoke(p.x,p.y,.3);if(p.eye>0&&Math.random()<dt*8)V3.dust(p.x,p.y,1,.8);
+  A.push({id:'me',cs:p.state==='cast'?p.skid:'',K:Net.state.char,x:p.x,y:p.y,f:p.f,st:p.state==='recover'&&p.rip>0?'ready':st(p.state),w:p.w,suit:p.ak,arm:apArm(p.ap/p.apm),cut:p.cut,rage:p.rage>0,ad:p.state==='cast'?'UR':p.state==='skill'?p.skid:p.state==='emote'?emN(p.em):p.state==='ready'||p.state==='block'||(p.state==='recover'&&p.rip>0)?p.dir:p.adir,fi:p.fi|0,t:p.t,dur:p.dur,mir:1,knee:1,flash:alive()||p.t<.12?p.flash:0,tired:p.st<15,gh:p.hid>0});if(p.hid>0&&Math.random()<dt*3)V3.smoke(p.x,p.y,.3);if(p.eye>0&&Math.random()<dt*8)V3.dust(p.x,p.y,1,.8);
   for(const m of mates()){let v=c.mp.get(m.id);if(!v)c.mp.set(m.id,v={x:m.x,y:m.y,f:m.f,s:m.st,t:0});if(v.s!==m.st||(m.st==='emote'&&m.t+.4<v.lt)){v.s=m.st;v.t=0;if(m.st==='dodge'&&!m.hd)V3.dust(m.x,m.y,6);if(m.st==='cast'&&!m.hd){V3.star3({x:v.x,u:1.75,y:v.y},1,.25);if(c.pvp&&near6(v))sfx.warn()}}v.po=m.po;v.brk=m.po<0?1:0;if(!!v.hd!==!!m.hd){v.hd=m.hd;V3.smoke(m.x,m.y,m.hd?1:.6)}v.lt=m.t;v.t+=dt;const k=Math.min(1,dt*11);v.x+=(m.x-v.x)*k;v.y+=(m.y-v.y)*k;v.f=wrap(v.f+wrap(m.f-v.f)*k);v.m=m;
     {const ar=apArm(m.ap);if(v.ar&&v.ak===m.ak)for(const q in ar)if(v.ar[q]&&!ar[q])V3.dropGear(m.id,q);v.ar=ar;v.ak=m.ak;Object.assign(v,{id:m.id,pl:1,state:m.st,adir:m.ad,hp:m.hp,max:100,vis:(v.vis||100)+(m.hp-(v.vis||100))*Math.min(1,dt*4),st:100,nm:m.name,K:m.char,inj:NOINJ,arm:null})}
     if(m.ct&&!v.ct&&CUTS.some(k=>m.ct===CB[k]))V3.sever(m.id,CUTS.find(k=>m.ct===CB[k]));v.ct=m.ct;
     if(!m.hd)A.push({id:m.id,cs:m.st==='cast'?SKID[m.em]:'',cut:m.ct,K:m.char,x:v.x,y:v.y,f:v.f,st:st(m.st),hv:isUnb(v),ad:m.st==='cast'?'UR':m.st==='skill'?SKID[m.em]||'step':m.st==='emote'?emN(m.em):m.ad,w:m.w,suit:m.ak,arm:v.ar,fi:m.fi,rage:m.rg,t:v.t,dur:m.st==='roll'?.58:.3,mir:1,knee:1,hide:Math.hypot(v.x-cam3.x,v.y-cam3.y)<1})}
   for(const id of c.mp.keys())if(!Net.peers.has(id))c.mp.delete(id);
-  for(const f of c.ents.values()){const e=f.state==='emote',stt=f.state==='ready'&&(f.gw||f.K==='k'&&f.owner!==Net.me&&dist(f,p)<5)&&f.w==='sns'?'guard':f.state;A.push({id:f.id,sk:f.state==='dead'?clamp((f.t-2.3)/.85,0,1):0,K:f.K,va:f.va,ally:f.ally,look:f.look||f.sp_,w:f.w,boss:f.boss,x:f.x,y:f.y,f:f.f,st:stt,ad:e?emN(f.em):f.state==='ready'||f.state==='block'?f.guard:f.adir,t:f.t,dur:f.dur,mir:-1,arm:f.arm,cut:f.cut,noSh:f.noSh,lf:f.lf,flash:f.flash,foe:1,hv:isUnb(f),rage:f.rage,tired:f.st<20,hide:Math.hypot(f.x-cam3.x,f.y-cam3.y)<(f.K==='g'?2:f.boss?1.5:1.15)})}
+  for(const f of c.ents.values()){const e=f.state==='emote',stt=f.state==='ready'&&(f.gw||f.K==='k'&&f.owner!==Net.me&&dist(f,p)<5)&&f.w==='sns'?'guard':f.state;A.push({id:f.id,sk:f.state==='dead'?clamp((f.t-2.3)/.85,0,1):0,K:f.K,va:f.va,ally:f.ally,look:f.look||f.sp_,w:f.w,boss:f.boss,x:f.x,y:f.y,f:f.f,st:stt,ad:e?emN(f.em):f.state==='ready'||f.state==='block'?f.guard:f.adir,t:f.t,dur:f.dur,mir:-1,arm:f.arm,cut:f.cut,noSh:f.noSh,lf:f.lf,flash:f.flash,foe:1,hv:isUnb(f),rage:f.rage,tired:f.st<20,gh:inWay(f),hide:Math.hypot(f.x-cam3.x,f.y-cam3.y)<(f.K==='g'?2:f.boss?1.5:1.15)})}
   // 不能擋的招：出招瞬間提醒一次。看不到的方向用文字講明，隊友被瞄準的不吵
   {const S0=c.ubS||(c.ubS=new Map()),now=[...upFoes(),...(c.pvp?[...c.mp.values()].filter(v=>v.m&&!v.m.hd&&v.m.st!=='dead'):[])].filter(o=>isUnb(o)&&dist(o,p)<7);for(const o of now)if(!S0.has(o)){if(alive()&&!c.over&&!o.vs){const r=wrap(ang(p,o)-c.cy);if(o.pl||!o.hv)sfx.warn();if(Math.abs(r)>.95&&(o.pl||o.owner===Net.me||dist(o,p)<4))say((Math.abs(r)>2.3?'背後':r<0?'左邊':'右邊')+'有擋不住的招，快閃','#d89aff',0,132)}S0.set(o,1)}for(const o of S0.keys())if(!now.includes(o))S0.delete(o)}
   const R=cam3.rings=[],L=L_();if(!c.over){for(const o of c.ubS.keys())R.push(['ub'+(o.id||o.m.id),o.x,o.y,(o.boss?1.1:.78)+.08*Math.sin(clock*22),PURP]);for(const z of c.fields)R.push(['fd'+z.x,z.x,z.y,z.r,'#ffd75a']);if(p.shU>clock&&!c.over)R.push(['sh',p.x,p.y,.72,'#a8f0ff']);if(p.holy>0)R.push(['ho',p.x,p.y,.62,GOLD]);if(p.eye>0)R.push(['ey',p.x,p.y,.7,'#a8d0ff']);if(p.hid>0)R.push(['hi',p.x,p.y,.66,'#8d8aa4']);if(p.du){const d=c.ents.get(p.du.id);if(d&&d.state!=='dead')R.push(['du',d.x,d.y,1,'#ff7a3a',1])}for(const f of c.ents.values())if(f.ally&&f.state!=='dead')R.push(['al'+f.id,f.x,f.y,.5,JADE]);if(p.state==='roll'&&ghost())R.push(['inv',p.x,p.y,.6,'#a8f0ff']);if(L)R.push(['lock',L.x,L.y,L.boss?.8:.6,GOLD,1]);for(const v of c.mp.values())if(v.m&&!v.m.hd)R.push(['m'+v.m.id,v.x,v.y,.5,v.m.st==='dead'?'#ff8a5a':c.pvp?RED:JADE]);if(c.pvp){const z=zoneR();if(z<ZR-.05){R.push(['zone',0,0,z,'#ff5a2a']);R.push(['zone2',0,0,z*1.035,'#ffb04a'])}}for(const f of c.ents.values())if(f.hv&&f.state==='spin')R.push(['z'+f.id,f.x,f.y,(f.an?3.2:3.1)*Math.min(1,.3+f.t/f.dur*.7),PURP]);else if(f.state==='leap'&&f.owner===Net.me)R.push(['z'+f.id,f.gx,f.gy,f.K==='g'?2:1.3,PURP]);else if(f.state==='scrape')for(let i=1;i<6;i++)R.push(['z'+f.id+i,f.x+Math.cos(f.f)*i*1.1,f.y+Math.sin(f.f)*i*1.1,.32,PURP])}
@@ -54,15 +58,18 @@ function poBar(x,y,w,f,h=2){if(f.brk>0){if(h===3||h===5){if((clock*9|0)%2)rect(x
 function ubTag(x,y){x|=0;y=Math.max(20,y|0);const on=(clock*12|0)%2&&!calm,w=44;poly([[x-w/2-6,y-10],[x-w/2,y-20],[x+w/2,y-20],[x+w/2+6,y-10],[x+w/2,y],[x+6,y],[x,y+7],[x-6,y],[x-w/2,y]],on?'#fff':INK);poly([[x-w/2-3,y-10],[x-w/2+1,y-18],[x+w/2-1,y-18],[x+w/2+3,y-10],[x+w/2-1,y-2],[x+4,y-2],[x,y+3],[x-4,y-2],[x-w/2+1,y-2]],'#7a2fc0');text('不能擋',x,y-17,'#fff',1,1)}
 /* ---------- 頭上標示 ---------- */
 function overhead(){const c=coop,L=L_(),cl=(clock*12|0)%2&&!calm;if(c.over)return;
+  const top=!L&&c.md===4?upFoes().find(f=>f.boss):null;
   for(const f of c.ents.values()){if(f.state==='dead')continue;const q=at(f,f.hg);if(q.x<6||q.x>W-6||q.y<-40)continue;const y=clamp(q.y,40,H-60),D=dist(f,p),me=f.owner===Net.me;
-    if(f!==L&&D<9){const w=f.boss?60:30;const fc=f.ally?JADE:c.br?FAC[fac(f)][1]:'';hbar(q.x-w/2|0,y|0,w,3,f.hp/f.max,f.vis/f.max,fc||(me?RED:'#c98a4a'),fc||(me?'#ff9a7a':'#e8b87a'));if(c.br&&!f.ally&&!f.vs&&me){rect(q.x-w/2-8,y-2,7,7,INK);rect(q.x-w/2-7,y-1,5,5,(clock*6|0)%2?RED:'#fff')}}
+    if(f!==L&&f!==top&&D<9){const w=f.boss?60:30;const fc=f.ally?JADE:c.br?FAC[fac(f)][1]:'';hbar(q.x-w/2|0,y|0,w,3,f.hp/f.max,f.vis/f.max,fc||(me?RED:'#c98a4a'),fc||(me?'#ff9a7a':'#e8b87a'));if(c.br&&!f.ally&&!f.vs&&me){rect(q.x-w/2-8,y-2,7,7,INK);rect(q.x-w/2-7,y-1,5,5,(clock*6|0)%2?RED:'#fff')}}
     if(!f.ally)poBar(q.x|0,y+(f===L?0:5)|0,f.boss?60:30,f);
     let up=y-6;
     if(c.mark&&c.mark.id===f.id){bubble(q.x,up,'mark');up-=22}else if(f.icT>0||(!me&&f.ic)){bubble(q.x,up,f.ic);up-=22}
     if(me&&!f.vs&&!f.ally&&['wind','charge','spin','scrape','rush','crouch','leap'].includes(f.state)){const o=f===c.threat;if(isUnb(f)){ubTag(q.x,up)}else if(f.type==='shot')text('箭',q.x,up-14,cl?'#ff9a7a':RED,1,1);else mark(q.x,up-(o?9:6),f.adir,cl?'#ffd0c0':RED,o?1.45:1)}
     if(f.dizzy>4||f.state==='stag')for(let i=0;i<4;i++){const t=clock*6+i*1.57;star(q.x+16*Math.cos(t),y+12+4*Math.sin(t),4,4,GOLD,0,.3)}}
   for(const v of c.mp.values()){const m=v.m;if(!m||m.hd)continue;const q=at(v,m.st==='dead'?1.5:2.2);if(q.x<0||q.x>W)continue;const y=clamp(q.y-14,4,H-60);if(m.st==='dead'){if(c.pvp)continue;text('按住 R 救援',q.x,y-14,'#ff9a5a',1,1)}else if(c.pvp&&v!==L)hbar(q.x-17|0,y+16|0,34,3,m.hp/(c.md===4?p.max:100),0,RED,'#ff9a7a');text(m.name,q.x,y,c.pvp?'#ff9a7a':JADE,1,1);if(c.pvp&&v!==L)poBar(q.x|0,y+21|0,34,v);if(c.pvp&&(m.st==='cast'||m.st==='skill')&&SK[SKID[m.em]])text(SK[SKID[m.em]].nm,q.x,y-14,isUnb(v)?cl?'#fff':PURP:'#ffe27a',1,1);if(c.pvp&&isUnb(v))ubTag(q.x,y-14);if(c.pvp&&(m.st==='wind'||m.st==='strike'&&m.t<.1)&&dist(v,p)<7)mark(q.x,y-(v===L?24:12),FLIP[m.ad]||'U',cl?'#ffd0c0':RED,1.3);if(m.rg)text('戰吼',q.x,y-14,'#ff9a5a',1,1)}
-  const I=c.nearI;if(I&&alive()){const q=at(I,1.35),[n,t]=itemInfo(I);seal(q.x-8|0,clamp(q.y-18,28,H-122)|0,16,'G',HU.lac2);const s=I.k==='w'?SK[WPN[I.v].sk[0]].nm+'、'+SK[WPN[I.v].sk[1]].nm:'',l=n,w=Math.max(tw(l),tw(t),s?tw(s):0)+20,y=H-(s?126:112);panel(W/2-w/2,y,w,s?50:36,.85);rect(W/2-w/2,y+2,3,s?46:32,I.k==='w'?GOLD:'#8ab8ff');text(l,W/2,y+4,GOLD,1,1);text(t,W/2,y+19,PAPER,1,1);if(s)text(s,W/2,y+34,STEEL,1,1)}}
+  const I=c.nearI;if(I&&alive()){const q=at(I,1.35),[n,t]=itemInfo(I);seal(q.x-8|0,clamp(q.y-18,28,H-122)|0,16,'G',HU.lac2);const s=I.k==='w'?SK[WPN[I.v].sk[0]].nm+'、'+SK[WPN[I.v].sk[1]].nm:'',l=n,hot=upFoes().some(f=>dist(f,p)<5);
+    // 打鬥中只寫名字；安全時才攤開說明，放在小地圖上面
+    if(hot)text(n,q.x+13,clamp(q.y-17,29,H-121),GOLD);else{const w=Math.max(tw(l),tw(t),s?tw(s):0)+20,h=s?50:36,x=W-8-w,y=H-66-h;panel(x,y,w,h,.85);rect(x,y+2,3,h-4,I.k==='w'?GOLD:'#8ab8ff');text(l,x+w/2,y+4,GOLD,1,1);text(t,x+w/2,y+19,PAPER,1,1);if(s)text(s,x+w/2,y+34,STEEL,1,1)}}}
 /* 混戰對手舉刀時，也標出來刀方向 */
 const rivalAim=()=>{if(!coop.pvp)return null;const v=rivals().filter(v=>!v.hd&&(v.state==='wind'||v.state==='strike')&&dist(v,p)<4&&off(v,p)<.7).sort((a,b)=>dist(a,p)-dist(b,p))[0];return v?{...v,adir:WPN[v.m.w].stab&&v.adir==='T'?'UR':FLIP[v.adir],riv:1}:null};
 /* ---------- 準心 ---------- */
@@ -98,7 +105,7 @@ function hud(){const c=coop,L=L_()||VS.foe,left=upFoes().length,more=Net.state.h
   // 右上：波數
   if(c.prac&&LES.on()){text(LES.title(),W-10,8,GOLD,1,2);text('Enter 跳過這步',W-10,24,STEEL,1,2)}else if(c.prac)text('練習場',W-10,8,GOLD,1,2);else if(c.pvp){text(c.wave?'混戰 第 '+c.wave+' 回合':'混戰',W-10,8,GOLD,1,2);text(c.ph==='rest'?Math.max(1,Math.ceil(c.t))+' 秒後開始':zoneR()<ZR-.05?'火圈縮小中':'火圈 '+Math.max(0,Math.ceil(45+c.t))+' 秒後縮小',W-10,24,zoneR()<ZR-.05?'#ff9a5a':PAPER,1,2);for(let j=0;j<(c.wins[Net.me]||0);j++)star(100+j*14,H-52,7,5,GOLD,-.3,.45);
     c.feed=c.feed.filter(q=>(q.l-=1/60)>0).slice(-4);c.feed.forEach((q,i)=>text(q.t,W-10,44+i*15,'#ff9a7a',1,2))}else if(c.md===4){const d0=towerTier(c.wave)*10;cord(10,11);for(let i=0;i<10;i++){const X=W-14-(9-i)*11,n=d0+i+1;lantern(X,8,n<=c.wave?1:0,n===c.wave?RED:'#c98a3a',n===c.wave?'#fff':'#ffd98a');if(i===9&&n>c.wave)rect(X-1,12,3,3,RED)}
-    text(c.wave?c.wave+' / '+TTOP+' 層':'爬塔',W-8,24,GOLD,1,2);text(c.ph==='rest'?'下一層 '+Math.max(1,Math.ceil(c.t))+' 秒':left+more?'剩 '+(left+more)+' 個':'',W-8,39,PAPER,1,2)}else{const NW=NWV();cord(NW,14);for(let i=0;i<NW;i++){const cur=i===c.wave-1;lantern(W-14-(NW-1-i)*14,8,i<c.wave?1:0,cur?RED:'#c98a3a',cur?'#fff':'#ffd98a')}
+    text(c.wave?c.wave+' / '+TTOP+' 層':'爬塔',W-8,24,GOLD,1,2);text(c.ph==='rest'?'下一層 '+Math.max(1,Math.ceil(c.t))+' 秒':left+more?'剩 '+(left+more)+' 個':'',W-8,39,PAPER,1,2)}else{const NW=NWV(),dn=NW>8?10:14;cord(NW,dn);for(let i=0;i<NW;i++){const cur=i===c.wave-1;lantern(W-14-(NW-1-i)*dn,8,i<c.wave?1:0,cur?RED:'#c98a3a',cur?'#fff':'#ffd98a')}
     text(c.ph==='rest'&&c.wave<NW?(c.md===5?'下一場 ':'下一波 ')+Math.max(1,Math.ceil(c.t))+' 秒':c.br||c.md===5?'':left+more?'剩 '+(left+more)+' 個':'',W-8,24,PAPER,1,2)}
   if(c.br&&!c.prac&&c.ph==='fight'){let y=c.pvp?106:24;for(const k in FAC){const n=upFoes().filter(f=>fac(f)===k).length;if(n){text(FAC[k][0]+' '+n,W-10,y,FAC[k][1],1,2);y+=14}}}
   // 左下：自己
@@ -115,14 +122,19 @@ function hud(){const c=coop,L=L_()||VS.foe,left=upFoes().length,more=Net.state.h
     if(wp.chg&&p.state==='wind'){const q=clamp((p.t-p.minW)/.9,0,1);hbar(W/2-24,H/2+44,48,4,q,0,q<1?PAPER:GOLD,'#fff')}}
   radar();
   // 打鬥提示
-  let hi=0,lo=0;for(let i=msgs.length;i--;){const m=msgs[i];g.globalAlpha=Math.min(1,m.l*3);if(m.lo)text(m.t,W/2,H-(c.nearI?130:96)-lo++*15,m.c,1,1);else{const k=m.l>.9?1:0;text(m.t,c.rx||W/2,(c.ry||H*.45)-56-k-hi++*15,m.c,1,1)}g.globalAlpha=1}
+  // 說明放上方襯底，不蓋住人；打鬥的短字放在對手右邊，不蓋住他的血條
+  sayAll(ban?104:LES.on()?96:46);
   if(fight&&alive()){edges();if(c.near){text('按住 R 救 '+c.near.name,W/2,H-94,JADE,1,1);hbar(W/2-40,H-77,80,5,c.rev/1.6,0,'#46a864','#9df0a8')}
-    else if(!c.prac&&!c.wave&&clock<26&&!wheel&&!msgs.some(m=>m.lo))text('T 做動作',W/2,H-66,STEEL,1,1)}
+    else if(!c.prac&&!c.wave&&clock<26&&!wheel&&!msgs.some(m=>m.lo))text('T 做動作',W-10,H-76,STEEL,1,2)}
   if(!alive()&&!c.over){band(H*.3-8,68);text('你倒下了',W/2,H*.3,RED,2,1);if(mates().some(m=>m.st!=='dead'))text(c.pvp?'下一回合再來':'撐住，隊友會來救你',W/2,H*.3+34,PAPER,1,1)}
-  if(c.prac&&!LES.on()&&fight&&clock<8)text('想練多久都行，按 Esc 離開',W/2,52,STEEL,1,1)
+  if(c.prac&&!LES.on()&&fight&&clock<8)text('Esc 離開',W-10,24,STEEL,1,2)
   if(!c.wave&&!c.prac&&fight){const t=c.pvp?'玩家混戰：先贏兩回合，敵人也會互打':c.md===4?'爬塔：五十層，每十層有一個 BOSS':c.md===5?'連戰奪刃：贏了拿走對手的武器，對手會越來越聰明':c.md===2?'大混戰：不同顏色的陣營會互相攻擊，活到最後':wp.nm+'：'+wp.tip.split('；')[0],w=tw(t)+28;panel(W/2-w/2,H*.3,w,22);text(t,W/2,H*.3+5,GOLD,1,1)}
-  if(ban){const t=ban.l,a=Math.min(1,t*6,(1.9-t)*3),h=ban.s?54:38;g.globalAlpha=a;band(44,h,Math.min(1,t*5),ban.c);ban.c===GOLD||ban.c==='#ffd75a'?title(ban.t,W/2,50,2,1):text(ban.t,W/2,50,ban.c,2,1);if(ban.s)text(ban.s,W/2,79,PAPER,1,1);g.globalAlpha=1}
+  if(ban&&!(c.md===4&&towerRun.R.Q.length)){const t=ban.l,a=Math.min(1,t*6,(1.9-t)*3),h=ban.s?54:38;g.globalAlpha=a;band(44,h,Math.min(1,t*5),ban.c);ban.c===GOLD||ban.c==='#ffd75a'?title(ban.t,W/2,50,2,1):text(ban.t,W/2,50,ban.c,2,1);if(ban.s)text(ban.s,W/2,79,PAPER,1,1);g.globalAlpha=1}
   if(wheel)drawWheel()}
+function sayAll(y0){const c=coop,seen=new Set();let hi=0,lo=0;for(let i=msgs.length;i--;){const m=msgs[i];if(seen.has(m.t))continue;seen.add(m.t);g.globalAlpha=Math.min(1,m.l*3);
+    if(m.lo){if(lo<2){const w=tw(m.t)+16,y=y0+lo++*17,a=g.globalAlpha;g.globalAlpha=a*.6;rect(W/2-w/2,y-2,w,16,INK);g.globalAlpha=a;text(m.t,W/2,y,m.c,1,1)}}
+    else if(hi<3){const rx=c.rx||W/2,x=rx+46,k=m.l>.9?1:0,y=(c.ry||H*.45)-10-k-hi++*15;if(x+tw(m.t)<W-8)text(m.t,x,y,m.c);else text(m.t,rx-46,y,m.c,1,2)}
+    g.globalAlpha=1}}
 /* 一筆刷過去的墨痕，兩端散開；c 是上下兩條細線的顏色 */
 function band(y,h,k=1,c=HU.brass){const a0=g.globalAlpha,w=Math.min(W*.46,250)*k,e=j=>18*Math.abs(Math.sin(j*2.3))+10*Math.abs(Math.sin(j*.9+1));y|=0;for(let j=0;j<h;j+=2){const l=w-e(j),r=w-e(j+7);g.globalAlpha=a0*.84;rect(W/2-l,y+j,l+r,2,INK);g.globalAlpha=a0*.4;rect(W/2-l-14,y+j,10,2,INK);rect(W/2+r+4,y+j,12,2,INK)}g.globalAlpha=a0;rect(W/2-w*.62,y+1,w*1.24,1,c);rect(W/2-w*.62,y+h-2,w*1.24,1,c)}
 /* 看不到的敵人出手：圍著畫面中心指方向；受傷也標方向 */

@@ -83,5 +83,5 @@ function panel_(){if(!on()||scene!=='fight'||paused||endT||wheel||!resting())ret
   let Y=H-112-R.length*18;text('滾輪或數字鍵選武器，Enter 直接開打',W/2,Y-17,STEEL,1,1);for(const r of R){let X=W/2-r.reduce((s,q)=>s+q[2],0)/2|0;for(const[id,t,k]of r){const o=id===p.w&&!S.pend;panel(X,Y,k-3,16,.85);if(o)rect(X+1,Y+1,k-5,14,GOLD);text(t,X+5,Y,o?INK:PAPER,1,0,o?'':undefined);X+=k}Y+=18}}
 {const h0=hud;hud=function(){h0();panel_()}}
 /* 結算文字 */
-const title=()=>coop.over==='win'?'百兵之主':'倒在第 '+coop.wave+' 場',note=()=>(coop.over==='win'?'連影子都贏不了你':(S.by?'敗給'+S.by+'。':'')+'連勝 '+(S.won|0)+' 場，奪下 '+(S.got.length-1)+' 把武器')+'　最佳 '+(SET.stk|0)+' 場';
+const title=()=>coop.over==='win'?'百兵之主':'倒在第 '+coop.wave+' 場',note=()=>(coop.over==='win'?'連影子都贏不了你':(S.by?'敗給'+S.by+'。':'')+(S.won?'連勝 '+S.won+' 場，奪下 '+(S.got.length-1)+' 把武器':'先看懂他的連段，再找空檔'))+(SET.stk?'　最佳 '+SET.stk+' 場':'');
 return{N,df,spawn,intro,rest,wheel:wheel_,key,title,note,plan,get S(){return S},get H(){return Y_}}})();

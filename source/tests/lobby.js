@@ -27,7 +27,7 @@ await E(B,()=>duel.act('ready'));await E(c,()=>duel.act('ready'));await W(a,()=>
 for(const p of P)await W(p,()=>duel.coop&&!duel.coop.box,9000);await a.waitForTimeout(800);
 for(const p of P){const r=await E(p,()=>({k:[...duel.coop.ents.keys()].filter(k=>/^(dm|sp)/.test(k)),w:duel.s.p.w,cw:duel.CLS[duel.net.state.char].w,hp:duel.s.p.hp,sp:duel.s.p.sp,d:duel.s.stat.dmg,pv:!!duel.coop.pvp,m:duel.coop.mp.size,sd:Object.keys(duel.s.p.cd).length}));ok('乾淨進場',!r.k.length&&r.w===r.cw&&r.hp>=100&&r.sp<2&&r.d===0&&r.pv===(MODE===1)&&r.m===2,JSON.stringify(r))}
 await W(a,()=>duel.coop.wave===1&&duel.coop.ph==='fight',20000);await c.waitForTimeout(500);ok('比賽照常開打',await E(c,()=>duel.coop.wave===1&&duel.coop.ph==='fight'));await a.screenshot({path:TMP+'/n_fight.png'});
-// 有人先回大廳，不會被拉回比賽；房主回去後大家都回沙盒
+// 有人先回大廳，不會被拉回比賽；房主回去後大家都換職業
 await E(c,()=>duel.act('lobby'));await c.waitForTimeout(1200);ok('先回大廳的人留在沙盒',await E(c,()=>duel.coop&&duel.coop.box===1&&!duel.lobby.goT));
 await E(a,()=>duel.act('lobby'));await W(B,box,6000);await a.waitForTimeout(800);ok('大家回到沙盒',(await Promise.all(P.map(p=>E(p,()=>!!duel.coop.box&&duel.coop.mp.size===2&&[...duel.coop.ents.keys()].every(k=>/^(dm|sp)/.test(k)))))).every(Boolean),JSON.stringify(await Promise.all(P.map(p=>E(p,()=>[duel.coop.mp.size,[...duel.coop.ents.keys()].join()])))));
 await E(B,()=>duel.act('quit'));await a.waitForTimeout(700);ok('有人離開，其他人繼續',await E(a,()=>duel.net.peers.size===2&&!!duel.coop.box));
