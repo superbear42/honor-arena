@@ -4,6 +4,11 @@
 
 三個人要用同一個版本才能連線，更新後請都重新整理網頁。
 
+## v1.22.1（2026-12-27）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/e870182c245b27cacc0d9c5958eb660b5b86e8fb)
+
+- 爬塔戰鬥中，右上角只留銀兩、飾品和神兵的能量，最多兩行。卡片改到按 Esc 的「我的搭配」看。
+
 ## v1.22.0（2026-12-27）
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/dc4bc5114af75c736bf19a143c041a8254b00ae9)
 
