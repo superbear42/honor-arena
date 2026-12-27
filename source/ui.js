@@ -1,5 +1,5 @@
 /* ================= 選單介面（網頁元素） ================= */
-const MODES=[0,3,2,1,4],SAY=['來戰！','等我一下','手下留情','再來一場'];
+const MODES=[0,3,2,1,4,5],SAY=['來戰！','等我一下','手下留情','再來一場'];
 const esc=t=>String(t).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function setKit(k,v){const K=Net.state.char||SET.char,L={...(SET.lo||{})};L[K]={...kit(K),[k]:v};SET.lo=L;save();sfx.ui()}
 let netMsg='',busy=false,back='title',toastT=0;
@@ -9,7 +9,7 @@ const seg=(a,L,v,dis)=>`<div class="seg">`+L.map((t,i)=>`<button data-a="${a}:${
 const floorSeg=(v,lk)=>`<div class="seg">`+TSTART.map(n=>`<button data-a="tfl:${n}" aria-pressed="${n===v}"${lk||n>(SET.tower|0)+1?' disabled':''}>${n}</button>`).join('')+'</div>';
 const MAPN=['輪流',...MAP.ALL.map(k=>MAP.NM[k])];
 /* 玩法：名稱與一句說明，順序跟 MODES 一樣 */
-const MNM=['闖關','猛獸場','大混戰','玩家混戰','爬塔'],MTIP=['人和野獸輪番上場，共七波','全是野獸，最後是獸王巨熊','各陣營互相攻擊，坐收漁利','玩家互打，先贏兩回合獲勝','五十層，每十層一個 BOSS'];
+const MNM=['闖關','猛獸場','大混戰','玩家混戰','爬塔','連戰奪刃'],MTIP=['人和野獸輪番上場，共七波','全是野獸，最後是獸王巨熊','各陣營互相攻擊，坐收漁利','玩家互打，先贏兩回合獲勝','五十層，每十層一個 BOSS','一對一，贏了就拿走對手的武器'];
 const hasPn=()=>boxed()&&!!BOX.pn,key=k=>`<kbd>${k}</kbd>`;
 /* 可以點的小方塊；data-t 是滑過去時在面板底下顯示的一句說明 */
 const chip=(a,t,on,tip,dis)=>`<button data-a="${a}" aria-pressed="${!!on}" data-t="${esc(tip||'')}"${dis?' disabled':''}>${t}</button>`;
@@ -31,7 +31,7 @@ for(const t of['mouseover','focusin'])ui.addEventListener(t,e=>{const q=ui.query
 /* 右側面板：規則 */
 function pnRule(){const h=lobby.host(),lk=!Net.state.host||!!lobby.goT,on=Net.on;
   return`<aside class="pn" aria-label="規則"><header><h2>規則</h2><button class="btn x" data-a="pn" aria-label="關閉">Esc</button></header>${lk&&on?'<p class="pas">由房主決定</p>':''}
-  <div class="modes">${MODES.map((m,i)=>m===1&&!on?'':`<button data-a="mode:${i}" aria-pressed="${h.mode===m}"${lk?' disabled':''}><b>${MNM[i]}</b>${h.mode===m?`<small>${MTIP[i]}</small>`:''}</button>`).join('')}</div>
+  <div class="modes">${MODES.map((m,i)=>m===1&&!on||m===5&&on?'':`<button data-a="mode:${i}" aria-pressed="${h.mode===m}"${lk?' disabled':''}><b>${MNM[i]}</b>${h.mode===m?`<small>${MTIP[i]}</small>`:''}</button>`).join('')}</div>
   ${h.mode===4?`<div class="ln"><span>起點</span>${floorSeg(h.tf||1,lk)}</div><p class="tip">${SET.tower?'最高第 '+SET.tower+' 層。':''}打倒 BOSS 會解鎖新起點</p>`:`<div class="ln"><span>難度</span><div class="chips">${DIFF.map((d,i)=>chip('rdf:'+i,d.nm,h.df===i,d.tip,lk)).join('')}</div></div>
   <div class="ln"><span>地圖</span><div class="chips">${MAPN.map((t,i)=>chip('rmap:'+i,t,(h.map|0)===i,'',lk)).join('')}</div></div>
   ${on&&h.mode!==1?`<div class="ln"><span>誤傷</span><div class="chips">${chip('ff:0','關',!h.ff,'砍不到隊友',lk)}${chip('ff:1','開',h.ff,'砍到隊友會受傷',lk)}</div></div>`:''}<p class="tip" role="status">${esc(BOX.tip||DIFF[h.df].tip)}</p>`}</aside>`}
@@ -49,7 +49,7 @@ const PAGES={
   pause:()=>`<div class="sheet slim"><h2>${Net.on?'選單':'暫停'}</h2>${nav([['resume','繼續'],['set','設定'],['help','操作說明'],['quit',Net.on?'離開房間':'離開']])}</div>`,
   menu:()=>`<div class="sheet slim"><h2>選單</h2>${nav([['back','繼續'],['set','設定'],['help','操作說明'],['quit',Net.on?'離開房間':'回主選單']])}</div>`,
   end:()=>{const pv=coop.pvp,w=pv||coop.over==='win',me=Net.peers.get(Net.me),P=[{n:(me?me.name:'你'),s:[stat.kills,Math.round(stat.dmg),stat.perfect,stat.rev]},...mates().map(m=>({n:m.name,s:m.s}))],best=i=>P.length>1?P.reduce((a,b)=>b.s[i]>a.s[i]?b:a):null,T=pv?[['首席打手',1]]:[['救命恩人',3],['格擋大師',2],['首席打手',1]],tt=new Map();for(const[t,i]of T){const b=best(i);if(b&&b.s[i])tt.set(b,t)}
-    return`<div class="res${P.length>3?' many':''}"><h2 style="font-size:calc(var(--p)*${pv?24:36});color:${w?'var(--gold)':'#ff7a5a'}">${pv?esc(nameOf(coop.champ))+' 稱霸擂台':w?(coop.md===4?'登上塔頂':'擂台是你們的'):'倒在第 '+coop.wave+(coop.md===4?' 層':' 波')}</h2><p>${pv?'打了 '+coop.wave+' 個回合':w?(coop.md===4?'五十層全部打通':DIFF[coop.df].nm+'難度，全部打完'):P.length>1?'記得互相救援，別被包圍':'被包圍時先跑開，再一個一個打'}</p><table><tr><th>名字</th><th>擊倒</th><th>傷害</th><th>彈刀</th>${P.length>1&&!pv?'<th>救援</th>':''}</tr>${P.map(q=>`<tr><td>${esc(q.n)}${tt.get(q)?`<small>${tt.get(q)}</small>`:''}</td>${q.s.slice(0,P.length>1&&!pv?4:3).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table><div class="row">${Net.on?'<button class="btn main" data-a="lobby">回到大廳</button>':'<button class="btn main" data-a="again">再打一次</button><button class="btn" data-a="lobby">回沙盒</button>'}</div></div>`.replace('擂台是你們的',P.length>1?'擂台是你們的':'擂台是你的')},
+    return`<div class="res${P.length>3?' many':''}"><h2 style="font-size:calc(var(--p)*${pv?24:36});color:${w?'var(--gold)':'#ff7a5a'}">${coop.md===5?STK.title():pv?esc(nameOf(coop.champ))+' 稱霸擂台':w?(coop.md===4?'登上塔頂':'擂台是你們的'):'倒在第 '+coop.wave+(coop.md===4?' 層':' 波')}</h2><p>${coop.md===5?esc(STK.note()):pv?'打了 '+coop.wave+' 個回合':w?(coop.md===4?'五十層全部打通':DIFF[coop.df].nm+'難度，全部打完'):P.length>1?'記得互相救援，別被包圍':'被包圍時先跑開，再一個一個打'}</p><table><tr><th>名字</th><th>擊倒</th><th>傷害</th><th>彈刀</th>${P.length>1&&!pv?'<th>救援</th>':''}</tr>${P.map(q=>`<tr><td>${esc(q.n)}${tt.get(q)?`<small>${tt.get(q)}</small>`:''}</td>${q.s.slice(0,P.length>1&&!pv?4:3).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table><div class="row">${Net.on?'<button class="btn main" data-a="lobby">回到大廳</button>':'<button class="btn main" data-a="again">再打一次</button><button class="btn" data-a="lobby">回沙盒</button>'}</div></div>`.replace('擂台是你們的',P.length>1?'擂台是你們的':'擂台是你的')},
   tkit:()=>pnKit(),
   /* 開打前的沙盒：四個角落各一件事，其他收進面板 */
   box:()=>{const S=lobby.seats(),me=Net.state,h=lobby.host(),on=Net.on,mi=MODES.indexOf(h.mode),need=lobby.why();
@@ -96,7 +96,7 @@ function act(a){audio();const[k,v]=a.split(':');
     ch(){trying()?boxChar(v):(SET.char=v,save());BOX.tip=''},limb(){SET.limb=+v;save()},auto(){SET.auto=+v;ql=0;V3.shadow(1024);save();fit()},go(){startSolo(SET.char)},again(){const c=SET.char;endCoop();startSolo(c)},
     pix(){SET.pix=+v;save();fit()},inv(){SET.inv=+v;save()},lk(){SET.lk=+v;LK.id=null;save()},blood(){SET.blood=+v;save()},
     host(){enter(true)},join(){enter(false)},copy(){(navigator.clipboard?navigator.clipboard.writeText(Net.code):Promise.reject()).then(()=>tell('房號已複製'),()=>tell('請直接把房號唸給朋友'))},
-    leave(){Net.close();lobby.goT=0;scene='net';netMsg=''},rdf(){BOX.tip='';rule({df:+v})},mode(){const m=MODES[+v];BOX.tip='';if(!Net.on)SET.crs=Math.max(0,[0,3,2,4].indexOf(m));if(Net.on)rule({mode:m});else{save();Net.set({mode:m});sfx.ui()}},tfl(){SET.tfl=+v;rule({tf:+v})},rmap(){rule({map:+v})},ff(){rule({ff:+v})},sw(){swap(+v)},em(){emote(+v)},
+    leave(){Net.close();lobby.goT=0;scene='net';netMsg=''},rdf(){BOX.tip='';rule({df:+v})},mode(){const m=MODES[+v];BOX.tip='';if(!Net.on)SET.crs=Math.max(0,[0,3,2,4,5].indexOf(m));if(Net.on)rule({mode:m});else{save();Net.set({mode:m});sfx.ui()}},tfl(){SET.tfl=+v;rule({tf:+v})},rmap(){rule({map:+v})},ff(){rule({ff:+v})},sw(){swap(+v)},em(){emote(+v)},
     say(){if(!SAY[+v])return;Net.send({k:'say',n:+v});lobby.bub.set(Net.me,{t:SAY[+v],l:2.5});sfx.ui()},ready(){if(!lobby.goT){Net.set({ready:!Net.state.ready});sfx.drum(.7)}},start(){if(Net.state.host&&lobby.can()&&!lobby.goT){Net.set({phase:'play',ready:true});lobby.go()}},
     resume(){paused=false;if(coop&&coop.prac&&!coop.box)coop.ctl=1;lock()},quit(){paused=false;sub_='';lobby.goT=0;const on=Net.on;endCoop();Net.close();scene=on?'net':'title';netMsg=''},lobby(){toLobby()}};
   if(F[k]){F[k]();render()}}
@@ -114,7 +114,7 @@ addEventListener('mousemove',e=>{if(!playing())return;const x=clamp(e.movementX,
   if(freeLook()){const s=SET.sens/100;coop.cy=wrap(coop.cy+x*.0032*s);coop.cp=clamp(coop.cp+y*.0022*s*(SET.inv?-1:1),-.35,.75)}});
 cv.addEventListener('mousedown',e=>{audio();if(!playing())return;e.preventDefault();cv.focus();if(coop.prac&&!coop.ctl){BOX.ct=clock;boxCtl(1);return}if(document.pointerLockElement!==cv)lock();if(wheel||endT||!alive())return;if(e.button===0)atkBtn('swing');if(e.button===2)atkBtn('thrust')});
 addEventListener('mouseup',e=>{if(e.button===0||e.button===2)inp.held=null});
-addEventListener('wheel',e=>{if(playing()&&!tryWheel(e.deltaY>0?1:-1)&&clock-(coop.lockT||0)>.2)pickLock(e.deltaY>0?1:-1)},{passive:true});
+addEventListener('wheel',e=>{if(playing()&&!STK.wheel(e.deltaY>0?1:-1)&&!tryWheel(e.deltaY>0?1:-1)&&clock-(coop.lockT||0)>.2)pickLock(e.deltaY>0?1:-1)},{passive:true});
 addEventListener('contextmenu',e=>e.preventDefault());
 const KEY={KeyW:'w',KeyA:'a',KeyS:'s',KeyD:'d',ShiftLeft:'sh',ShiftRight:'sh',KeyR:'r',ArrowUp:'w',ArrowLeft:'a',ArrowDown:'s',ArrowRight:'d'};
 addEventListener('keydown',e=>{const c=e.code,inText=e.target.tagName==='INPUT'&&e.target.type==='text';
@@ -127,7 +127,7 @@ addEventListener('keydown',e=>{const c=e.code,inText=e.target.tagName==='INPUT'&
     if((c==='Escape'||c==='KeyP')&&(BOX.pn||boxed())){if(BOX.pn==='kit'){TRY.was=0;act('pn')}else BOX.pn?act('pn'):coop.ctl?boxCtl(0):act('menu');return}
     if(BOX.pn&&/^Arrow/.test(c)){e.preventDefault();const B=[...ui.querySelectorAll('.pn button:not(:disabled)')],i=B.indexOf(b),d=c==='ArrowDown'||c==='ArrowRight'?1:-1;if(B.length)B[i<0?0:(i+d+B.length)%B.length].focus();return}
     if(on&&(c==='Space'||c==='Enter'))return}
-  if(playing()){if(['Space','ArrowUp','ArrowDown','Tab'].includes(c))e.preventDefault();if(e.repeat)return;if(KEY[c])inp[KEY[c]]=1;
+  if(playing()){if(['Space','ArrowUp','ArrowDown','Tab'].includes(c))e.preventDefault();if(e.repeat)return;if(STK.key(c))return;if(KEY[c])inp[KEY[c]]=1;
     if(!endT&&alive()){if(c==='KeyQ'){inp.q=1;blockBtn()}if(c==='Space')dodgeBtn();if(c==='KeyF')atkBtn('thrust');if(c==='KeyE')skillBtn(0);if(c==='KeyC')skillBtn(1);if(c==='KeyV')skillBtn(2);if(c==='KeyG')grab();if(c==='KeyX')ENV.use();if(c==='Tab')toggleLock();if(c==='KeyT')wheel={x:0,y:0,i:-1};if(c==='KeyY'&&coop.box)wheel={x:0,y:0,i:-1,say:1};if(/^Digit[1-8]$/.test(c))emote(+c[5]-1)}
     if(c==='Escape'||c==='KeyP')pause();return}
   if(c==='Escape'){if(sub_)act('back');else if(paused)act('resume');else if(scene==='net')act('title');return}

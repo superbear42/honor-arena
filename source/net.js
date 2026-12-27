@@ -4,7 +4,7 @@
 const CHARS=CKEY,MAXP=5;   // 一個房間最多幾個人
 const ABC='ABCDEFGHJKMNPQRSTUVWXYZ23456789',newCode=()=>Array.from({length:4},()=>pick([...ABC])).join('');
 const clean=t=>[...String(t??'').replace(/[\p{C}]/gu,'')].slice(0,8).join('').trim();
-function okState(s,id){const raw=s&&s.g;s=s&&typeof s==='object'?s:{};return{name:clean(s.name)||'無名',char:CHARS.includes(s.char)?s.char:'s',ready:!!s.ready,host:!!s.host,df:clamp(+s.df|0,0,4),mode:clamp(+s.mode|0,0,4),tf:TSTART.includes(+s.tf)?+s.tf:1,map:clamp(+s.map|0,0,6),ff:s.ff?1:0,em:Array.isArray(s.em)?[clamp(+s.em[0]|0,0,7),+s.em[1]||0]:null,t:+s.t||0,
+function okState(s,id){const raw=s&&s.g;s=s&&typeof s==='object'?s:{};return{name:clean(s.name)||'無名',char:CHARS.includes(s.char)?s.char:'s',ready:!!s.ready,host:!!s.host,df:clamp(+s.df|0,0,4),mode:clamp(+s.mode|0,0,5),tf:TSTART.includes(+s.tf)?+s.tf:1,map:clamp(+s.map|0,0,6),ff:s.ff?1:0,em:Array.isArray(s.em)?[clamp(+s.em[0]|0,0,7),+s.em[1]||0]:null,t:+s.t||0,
   seats:Array.isArray(s.seats)?s.seats.filter(x=>typeof x==='string').slice(0,MAXP):null,phase:s.phase==='play'?'play':'lobby',g:id===Net.me?null:readCoop(id,raw,s)}}
 const Net={on:false,me:'',code:'',peers:new Map(),state:{},tr:null,gen:0,
   async open(host,code,st){this.close();const gen=++this.gen;this.state={...st,host,t:Date.now()};

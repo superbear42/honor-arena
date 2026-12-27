@@ -15,7 +15,7 @@ const solo=q=>q.evaluate(()=>{duel.manual(true);duel.SET.crs=3;duel.SET.tower=0;
   window.slash=(f,d='U',k=1)=>{const p=duel.s.p;p.state='strike';p.type='swing';p.adir=d;return towerRun.t.hitFoe(f,d,k)};
   window.run=s=>{for(let i=0;i<s*60;i++){duel.coop.inv=9;duel.stepCoop(1/60)}}});
 const setO=q=>q.evaluate(()=>{duel.MAP.obs=()=>[];duel.MAP.ray=()=>null;window.O=towerOrn;window.P=()=>duel.s.p;window.on1=(id,o={})=>{const L=setup({},o);O.A.on={n:'',h:'',w:''};O.put(id);O.A.z=-9;O.A.mg=0;return L};window.st=(s,inv=1)=>{for(let i=0;i<s*60;i++){duel.coop.inv=inv?9:0;duel.stepCoop(1/60)}};
-  window.hit=(f,ty='swing',hv=0)=>{const p=P();p.f=0;f.x=p.x+1.5;f.y=p.y;f.f=Math.PI;f.state='strike';f.type=ty;f.adir='U';f.done=false;f.hv=hv;duel.coop.inv=0;O.t.hitP(f)};window.keys=o=>Object.assign(duel.s.inp,{w:0,a:0,s:0,d:0,sh:0},o)});
+  window.hit=(f,ty='swing',hv=0)=>{const p=P();p.shU=0;p.f=0;f.x=p.x+1.5;f.y=p.y;f.f=Math.PI;f.state='strike';f.type=ty;f.adir='U';f.done=false;f.hv=hv;duel.coop.inv=0;O.t.hitP(f)};window.keys=o=>Object.assign(duel.s.inp,{w:0,a:0,s:0,d:0,sh:0},o)});
 if(M==='unit'){const q=await mk('單人');await solo(q);await setO(q);const T=async(n,f)=>{const v=await q.evaluate(f).catch(e=>String(e.stack||e).slice(0,400));ok(n,v===true||v&&v.ok,v)};
 await T('介面約定：字數、圖示、mine、of',()=>{const b=[];for(const id of O.OID){const o=O.ORN[id];if([...o.n].length<2||[...o.n].length>4||[...o.d].length>20||[...o.w].length>14||[...o.g].length!==1||!O.SLOT[o.s]||O.icon(id).width!==16)b.push(id)}on1('jing');const m=O.mine();return{ok:!b.length&&O.OID.length===12&&m.length===3&&m[0].id==='jing'&&m[1]===null&&O.of({}).length===3,b,m}});
 await T('同一格換新的會丟掉舊的',()=>{on1('jing');O.put('ni');O.put('hu');return O.A.on.n==='ni'&&O.A.on.h==='hu'});

@@ -66,6 +66,7 @@ npm test
 | `npm run test:env` | 三人連線的場景互動 |
 | `node tests/lobby.js 1` | 大廳、沙盒、鎖定方式（`0` 測闖關） |
 | `node tests/tryout.js` | 練習場和大廳換職業、武器、招式 |
+| `node tests/streak.js` | 連戰奪刃的規則；加 `sim` 用機器人看難度曲線 |
 | `node tests/env-rules.js` | 場景互動逐項規則，印出數值，自己看 |
 | `node tests/break-rules.js`、`node tests/break-net.js` | 場景破壞：逐項規則、三人同步（後面加 `pvp` 測混戰），自己看輸出 |
 | `node tests/tower.js solo`、`boss`、`net` | 爬塔：單人五十層、BOSS 階段、三人連線 |
@@ -124,6 +125,7 @@ git push -u origin my-feature
 | `pixel.js` | 角色的像素標記和兵器碰撞的火星（只管外觀，接在 `detail.js` 後面） |
 | `lockon.js` | 沒鎖定時的三種面向方式 |
 | `tryout.js` | 練習場和大廳隨時換裝 |
+| `streak.js` | 單人玩法「連戰奪刃」 |
 | `motion.js` | 人形角色的動作和骨骼（只管外觀，由 `build.py` 插進 `view3.js`） |
 | `motion2.js` | 野獸的動作和十二種絕技的姿勢（只管外觀，要在 `motion.js` 後面） |
 | `motion3.js` | 跑步拿武器的姿勢，手、手肘、武器避開身體（只管外觀，要在 `motion2.js` 後面） |
