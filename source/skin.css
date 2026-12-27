@@ -1,0 +1,16 @@
+/* 共用外觀：漆木牌、黃銅、和紙。框的圖由 skin.js 產生，和 canvas 同一張 */
+:root{--ink:#0e0a10;--lac:#1d1418;--lac2:#33222a;--wood:#6b4128;--brass:#b98a45;--brass-l:#f0cf86;--brass-d:#6e4c2a;--gold:#ffcf5a;--paper:#f4e6c8;--red:#cf3f2c;--jade:#7fdc92;--steel:#b3b0b8;--dim:#8a7f86;--purp:#c77dff;--night:#1d1418}
+/* 用法：加 class，或在自己的規則寫 border-image:var(--f-card) 10 fill / calc(var(--p)*10) */
+.fr-hud,.fr-card,.fr-card1,.fr-card2,.fr-cardc,.fr-paper,.fr-slot{border:0 solid transparent;background:none;image-rendering:pixelated}
+.fr-hud{border-image:var(--f-hud) 10 fill/calc(var(--p)*10)}.fr-card{border-image:var(--f-card) 10 fill/calc(var(--p)*10)}
+.fr-card1{border-image:var(--f-card1) 10 fill/calc(var(--p)*10)}.fr-card2{border-image:var(--f-card2) 10 fill/calc(var(--p)*10)}.fr-cardc{border-image:var(--f-cardc) 10 fill/calc(var(--p)*10)}
+.fr-paper{border-image:var(--f-paper) 10 fill/calc(var(--p)*10);color:var(--ink);text-shadow:none}
+.fr-slot{border-image:var(--f-slot) 4 fill/calc(var(--p)*4)}
+/* 大標題：上亮下暗 */
+.ttl{font-weight:400;font-size:calc(var(--p)*24);line-height:1.15;color:transparent;background:linear-gradient(#fff0b8 0 46%,#f0a83a 46%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(var(--p) 0 0 var(--ink)) drop-shadow(calc(var(--p)*-1) 0 0 var(--ink)) drop-shadow(0 calc(var(--p)*2) 0 var(--ink)) drop-shadow(0 calc(var(--p)*-1) 0 var(--ink))}
+/* 按鈕 */
+.btn{border:0;background:none;border-image:var(--f-btn) 6 fill/calc(var(--p)*6);image-rendering:pixelated;box-shadow:none}
+.btn.main{border-image-source:var(--f-red);background:none}
+.btn:hover:not(:disabled),.btn:focus-visible{border-image-source:var(--f-gold);background:none;color:var(--ink);text-shadow:none}
+.btn:disabled{border-image-source:var(--f-slot);border-image-slice:4 fill;background:none;color:var(--dim)}
+kbd{background:var(--paper);color:var(--ink);box-shadow:inset 0 calc(var(--p)*-2) 0 #b8955e,0 0 0 var(--p) var(--ink)}

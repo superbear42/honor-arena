@@ -1,5 +1,5 @@
 /* ================= 鏡頭與戰鬥介面 ================= */
-const INK='#0d0a18',PAPER='#f6ead0',GOLD='#ffd75a',RED='#ff4a32',JADE='#7fdc92',STEEL='#9fb0cc',PURP='#c77dff';
+const INK='#0e0a10',PAPER='#f4e6c8',GOLD='#ffcf5a',RED='#ff4a32',JADE='#7fdc92',STEEL='#b3b0b8',PURP='#c77dff';
 let cam3={x:0,y:0,h:2,tx:1,ty:0,th:1,fov:58};
 function camera(dt){const c=coop,L=L_(),k=Math.min(1,dt*5.5);
   if(c.over){c.oa=(c.oa??c.cy+Math.PI)+dt*.22;const a=c.oa,o=c.cam||{};Object.assign(o,{x:o.x+(p.x+3.3*Math.cos(a)-o.x)*k*.4,y:o.y+(p.y+3.3*Math.sin(a)-o.y)*k*.4,h:o.h+(1.5-o.h)*k*.4,tx:o.tx+(p.x-.9*Math.sin(a)-o.tx)*k*.4,ty:o.ty+(p.y+.9*Math.cos(a)-o.ty)*k*.4});Object.assign(cam3,o,{th:1,fov:50});return}
