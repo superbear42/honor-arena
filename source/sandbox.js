@@ -95,8 +95,8 @@ function balloon(t,x,y){const w=tw(t)+16;x|=0;y|=0;rect(x-w/2-2,y-20,w+4,20,INK)
   if(!(calm_&&W<700)){const X=W/2-60;hbar(X,y-25,120,3,p.hp/p.max,p.vis/p.max,'#46a864','#9df0a8');hbar(X,y-19,120,2,p.st/PMX(),0,p.st<20?'#e2603a':'#d09a30','#ffe27a');if(p.po>8||p.brk>0)poBar(W/2|0,H/2+58|0,110,p,4);skillRow(0,y,1);
     if(wp.rng&&!wp.rng.ld){const n=ammo();for(let i=0;i<wp.rng.am;i++){rect(X+124+i*5,y-27,4,9,INK);rect(X+125+i*5,y-26,2,7,i<n?GOLD:HU.off)}}
     if(p.state==='wind'&&(wp.chg||p.shot&&wp.rng.dr)){const q=wp.chg?clamp((p.t-p.minW)/.9,0,1):Math.min(1,p.t/wp.rng.dr);hbar(W/2-24,H/2+44,48,4,q,0,q<1?PAPER:GOLD,'#fff')}}
-  let hi=0,lo=0;for(let i=msgs.length;i--;){const m=msgs[i];g.globalAlpha=Math.min(1,m.l*3);if(m.lo)text(m.t,W/2,H-80-lo++*15,m.c,1,1);else text(m.t,c.rx||W/2,(c.ry||H*.45)-56-hi++*15,m.c,1,1);g.globalAlpha=1}
+  sayAll(46);
   if(alive()&&!calm_)edges();
-  if(!calm_&&!wheel&&!lobby.goT&&!msgs.some(m=>m.lo)){const t=c.ctl?clock-(BOX.ct||0)<6?'T 做動作　Y 喊話　Esc 放開滑鼠':'':'點一下場地，開始操作';if(t)text(t,W/2,H-80,c.ctl?STEEL:GOLD,1,1)}
+  if(!calm_&&!wheel&&!lobby.goT&&!msgs.some(m=>m.lo)){const t=c.ctl?clock-(BOX.ct||0)<6?'T 做動作　Y 喊話　Esc 放開滑鼠':'':'點一下場地，開始操作';if(t){const w=tw(t)+20;g.globalAlpha=.7;rect(W/2-w/2,46,w,18,INK);g.globalAlpha=1;text(t,W/2,49,c.ctl?STEEL:GOLD,1,1)}}
   if(wheel)drawWheel()}}
 {const d0=draw;draw=function(dt){if(boxed())lobby.tick(dt);d0(dt)}}
