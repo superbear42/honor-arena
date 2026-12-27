@@ -25,7 +25,6 @@
 
 ## v1.28.0（2026-12-28）
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/a8084abad2bb6f424ce9d14759c4c89a9f4447ae)
-[這一版的檔案](https://github.com/superbear42/honor-arena/commit/a8084abad2bb6f424ce9d14759c4c89a9f4447ae)
 
 - 新增教學關：十三課，從走位、連段、格擋教到彈刀處決、騙招、破防、截擊、識破、招式絕技、場地、以一打三和單挑。做到了才進下一步，可以跳過，也可以挑一課重練。
 - 練習場改成純自由練習。
@@ -33,7 +32,6 @@
 給開發者：新增 `lesson.js`（全域名稱 `LES`）和 `tests/lesson.js`。
 
 ## v1.27.0（2026-12-28）
-[這一版的檔案](https://github.com/superbear42/honor-arena/commit/136d94a2b70ab1edd3bd51bacd97fc2de149079a)
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/136d94a2b70ab1edd3bd51bacd97fc2de149079a)
 
 - 「操作說明」改成「說明書」，重寫成八頁：介紹、按鍵、攻防、職業、武器、玩法、爬塔、場地。
