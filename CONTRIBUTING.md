@@ -118,7 +118,9 @@ git push -u origin my-feature
 | `sandbox.js` | 大廳的自由沙盒、木人、陪練 |
 | `brk.js` | 場景破壞：障礙物耐久、碎裂、倒下 |
 | `scene-night.js` | 六張地圖的夜景、裝飾、粒子（只管外觀，接在 `art-scene.js` 後面） |
-| `pixel.js` | 角色的像素標記和兵器碰撞的火星（只管外觀，接在 `scene-night.js` 後面） |
+| `scene-pixel.js` | 六張地圖的像素地面、圍牆、天空和光束（只管外觀，接在 `scene-night.js` 後面） |
+| `detail.js` | 十二職業的特色配件和會擺動的披風（只管外觀，接在 `scene-pixel.js` 後面） |
+| `pixel.js` | 角色的像素標記和兵器碰撞的火星（只管外觀，接在 `detail.js` 後面） |
 | `lockon.js` | 沒鎖定時的三種面向方式 |
 | `tryout.js` | 練習場和大廳隨時換裝 |
 | `motion.js` | 人形角色的動作和骨骼（只管外觀，由 `build.py` 插進 `view3.js`） |

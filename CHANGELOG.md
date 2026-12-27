@@ -4,6 +4,14 @@
 
 三個人要用同一個版本才能連線，更新後請都重新整理網頁。
 
+## v1.19.0（2026-12-27）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/44f0f543d2f3eb01886c3992f6f1d98b4325c145)
+
+- 十二個職業都有自己的特色裝備，例如披風、頭飾、面具、刀鞘，披風會隨動作擺動。
+- 六張地圖的地面、圍牆、天空和光影重畫成精緻像素風。
+
+給開發者：新增 `scene-pixel.js`（場景像素貼圖和光束）和 `detail.js`（職業配件和布料），依序接在 `scene-night.js` 後面、`pixel.js` 前面，只管外觀。`lobby.js` 和 `party.js` 測試各放寬一處等待時間。
+
 ## v1.18.0（2026-12-27）
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/1fbeb918821cbaf720ee13e34df98c70b5225af9)
 
