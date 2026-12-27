@@ -199,7 +199,7 @@ function reset(){E.props=[];E.zones=[];E.toss=[];E.lat=[];E.rocks=[];E.bam=[];E.
     case'dr':drumDo(n);break;case'fb':bowlDo(n);break;case'bf':bamDo(n,a);break;case'sp':spikeDo(n);break;case'ro':rockDo(x,y);break}}}
 
 /* ---------- 聲音 ---------- */
-Object.assign(sfx,{boom(){tone(95,28,.7,1,'sine');tone(160,35,.35,.7,'sawtooth');hiss(900,80,.7,1,.5);hiss(3000,300,.18,.6,.6)},wood(){tone(230,90,.1,.4,'square');hiss(1400,400,.13,.5,.9);hiss(800,300,.12,.3,1,'bandpass',.07)},pot(){hiss(4200,1800,.14,.45,1.4);tone(1500,700,.1,.14,'triangle')},fire(){hiss(400,1300,.55,.4,.5)},crack(){for(let i=0;i<4;i++)hiss(2600,900,.05,.4,1.4,'bandpass',i*.13);tone(300,80,.5,.2,'sawtooth',.1)}});
+// 爆炸、木頭、陶罐、火、裂開的聲音都在 audio.js
 
 /* ---------- 畫面 ---------- */
 if(V3&&V3.raw){let S=null,T,pool,pm=new Map(),zm=new Map(),fm=[],deb=[],sp=null,bm=new Map(),rm=new Map(),geo;

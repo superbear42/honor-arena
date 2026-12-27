@@ -123,6 +123,7 @@ git push -u origin my-feature
 | `art-core.js`、`art-people.js`、`art-things.js`、`art-scene.js` | 三渲二美術：共用工具、人物、武器與野獸、場景 |
 | `hud.js`、`ui.js`、`ui.css` | 鏡頭、戰鬥介面、選單、大廳 |
 | `audio.js`、`glue.js` | 音樂音效、接到遊戲事件 |
+| `soundbank.json`、`SOUND-CREDITS.md` | 真實錄音的音效和樂器音色（建置時嵌進網頁）、素材來源與授權 |
 | `sandbox.js` | 大廳的自由沙盒、木人、陪練 |
 | `brk.js` | 場景破壞：障礙物耐久、碎裂、倒下 |
 | `scene-night.js` | 六張地圖的夜景、裝飾、粒子（只管外觀，接在 `art-scene.js` 後面） |

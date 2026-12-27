@@ -9,7 +9,7 @@
 </style></head><body>
 <canvas id="v" aria-hidden="true"></canvas>
 <canvas id="h" tabindex="0" role="application" aria-label="榮耀戰魂：第三人稱擂台對戰。WASD 走動，滑鼠轉視角與選方向，左鍵揮砍，右鍵突刺，Q 格擋，空白鍵閃避，Tab 鎖定，按住 T 做動作。"></canvas>
-<main id="ui"></main><div id="toast" role="status"></div>
+<main id="ui"><div id="boot" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#0d0a18;color:#f6ead0;font:16px 'Microsoft JhengHei','Noto Sans TC','PingFang TC',sans-serif;letter-spacing:.2em"><b style="font-size:34px;color:#ffd75a">榮耀戰魂</b><span role="status">載入中，第一次會久一點</span></div></main><div id="toast" role="status"></div>
 <script>/*PEERJS*/</script>
 <script>/*THREE*/</script>
 <script>
@@ -24,7 +24,7 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 版本號：每次更新都要往上加。連線時每個人的版本必須一樣 */
 /* 場地比第一版大幾倍；所有位置都乘這個數，改這裡就全部跟著變 */
 const GS=1.3;
-const VER='1.24.0',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
+const VER='1.25.0',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
 const SET={sens:100,vol:50,mus:80,shake:100,pix:1,inv:0,lk:0,blood:1,limb:1,auto:1,name:'',char:'s',df:1,mode:0,crs:0,map:0,ff:1,trained:0,lo:{},tower:0,tfl:1,stk:0};
 try{const o=JSON.parse(localStorage.getItem('honor-set')||'{}');for(const k in SET)if(typeof o[k]===typeof SET[k])SET[k]=o[k]}catch(e){}
 function save(){try{localStorage.setItem('honor-set',JSON.stringify(SET))}catch(e){}}

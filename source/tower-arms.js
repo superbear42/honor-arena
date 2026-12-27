@@ -46,7 +46,7 @@ function bolt(x,y,x2,y2,c,up){const S=V3&&V3.raw&&V3.raw.scene;if(!S||bolts.leng
   const g_=new THREE.BufferGeometry();g_.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const G=new THREE.Group();for(const[o,q]of[[0,'#ffffff'],[.03,c],[-.03,c],[.06,c]]){const m=new THREE.LineSegments(g_,new THREE.LineBasicMaterial({color:q,transparent:true,fog:false}));m.position.set(o,o,-o);G.add(m)}S.add(G);bolts.push({G,g:g_,t:.2,S})}
 function fxDo(t,x,y,a,b,c){if(t==='s')V3.shock(x,y,a,c);else if(t==='b'){bolt(x,y,a,b,c);V3.star3({x:a,u:1.2,y:b},.9,.14)}else if(t==='l'){bolt(a,b,a,b,c,1);V3.star3({x:a,u:1.1,y:b},1.3,.18);V3.shock(a,b,1.1,c)}else if(t==='c')V3.slash(x,y,a,b)}
 function fx(t,x,y,a=0,b=0,c='#ffffff'){fxDo(t,x,y,a,b,c);Net.send({k:'ta',t,x:R2(x),y:R2(y),a:R2(a),b:R2(b),c})}
-const zapSnd=()=>{tone(1800,140,.16,.28,'sawtooth');hiss(5200,900,.2,.4,.8)};
+const zapSnd=()=>sfx.zap();
 {const e0=coopEvent;coopEvent=function(id,q){if(!q||q.k!=='ta')return e0(id,q);if(!on())return;const c=/^#[0-9a-f]{6}$/i.test(q.c)?q.c:'#ffffff';fxDo(String(q.t),num(q.x,-15,15),num(q.y,-15,15),num(q.a,-15,15),num(q.b,-15,15),c)}}
 
 /* ---------- 拿到、覺醒、淬鍊 ---------- */

@@ -33,14 +33,14 @@
 
 名稱後面是行號，只列其他檔案最常用到的幾個；完整清單用 `python3 map.py 檔名.js`。
 
-- **audio.js**（50KB）亂世擂台 聲音模組：SND 243、sfx 304
-- **glue.js**（5KB）把聲音接到遊戲：out 4、tone 8、hiss 9、matE 12、foeSwing 13、hot 28
+- **audio.js**（43KB）亂世擂台 聲音模組 第二版：SND 75、snk 159、sfx 160
+- **glue.js**（5KB）把聲音接到遊戲：out 4、matE 12、foeSwing 13、hot 28
 - **view3.js**（67KB）立體畫面：box 24、bake 175、free 178、side 191、spark 337、dust 340、shock 341、add 370
 - **classes-view.js**（22KB）四個新職業的外觀：fold 13、XFX 105
 - **duel-view.js**（2KB）武學的姿勢、丟出去的兵器
 - **gear.js**（19KB）武器、技能、護甲、地上物品：WPN 4、WID 22、pool 62、GOLD_ 70、once 78、strikeOn 96、dir 103、back 103
 - **maps.js**（25KB）新地圖：竹林、雪嶺、羅馬競技場：MAP 8、ALL 17、solve 27、next 44、rng 56、crowd 72、fire 75、build 151
-- **arsenal.js**（15KB）職業、遠程武器、新武器的技能：CLS 3、CKEY 12、cls 12、power 15、landed 17、from 37、leg 44、near 68
+- **arsenal.js**（15KB）職業、遠程武器、新武器的技能：CLS 3、CKEY 12、cls 12、power 15、landed 17、from 37、leg 44、newSkill 81
 - **classes.js**（15KB）四個新職業：斯巴達戰士、蒙古戰士、豹戰士、關刀武將：bleed 30、XSK 80
 - **duel.js**（13KB）攻防克制：架勢、拼刀、鬥志、起手、配招：poise 9、execDm 17、gain 19、free_ 20、clash 27、kit 45、skOf 46、CAST 48
 - **core.js**（75KB）戰鬥核心（第三人稱、自由走動）：boss 71、ang 101、off 104、coop 106、set 114、alive 118、arm 124、push 316
@@ -59,7 +59,7 @@
 - **tower-scene.js**（20KB）爬塔的場面、人物、身法和同伴：host 7、roll 16、join 27
 - **tower-boss.js**（9KB）爬塔 BOSS 的場地機制：split 29、rocks 34
 - **tower-orn.js**（21KB）爬塔的飾品：calm 36、state 65、mine_ 66、tagOf 73、dlg 77
-- **tower-coin.js**（5KB）爬塔的銀兩花在哪：again 11
+- **tower-coin.js**（5KB）爬塔的銀兩花在哪：again 11、level 17
 - **tower-ui.js**（8KB）爬塔的畫面：選卡、商店、神兵、右上角、我的搭配：TUI 5、art 11
 - **tryout.js**（4KB）練習場與大廳：隨時換職業、武器、招式：trying 6
 - **streak.js**（11KB）連戰奪刃：一對一，贏了拿走對手的武器，對手一場比一場聰明：STK 6、FEEL 12、begin 26
