@@ -12,7 +12,7 @@ const Q=P.slice(0,N),a=P[0],W=(p,f,x,t=60000)=>p.waitForFunction(f,x,{timeout:t,
 await a.fill('#nick',NM[0]);await a.click('[data-a=host]');await W(a,()=>!!(duel.coop&&duel.coop.box));const code=await E(a,()=>duel.net.code);
 for(let i=1;i<P.length;i++){await P[i].fill('#nick',NM[i]);await P[i].fill('#code',code);await P[i].press('#code','Enter');if(i<N)await W(P[i],()=>!!(duel.coop&&duel.coop.box))}
 if(extra){await W(P[5],()=>/滿/.test(document.querySelector('#nmsg')?.textContent||''));ok('第六個人被擋下',1,await E(P[5],()=>document.querySelector('#nmsg').textContent));await P[5].close()}
-await a.waitForTimeout(800);const seats=await Promise.all(Q.map(p=>E(p,()=>duel.lobby.seats().join())));ok('座位每台一致',new Set(seats).size===1&&seats[0].split(',').length===N,seats[0].split(',').length);
+await Promise.all(Q.map(p=>W(p,n=>duel.lobby.seats().length===n,N,15000).catch(()=>{})));await a.waitForTimeout(300);const seats=await Promise.all(Q.map(p=>E(p,()=>duel.lobby.seats().join())));ok('座位每台一致',new Set(seats).size===1&&seats[0].split(',').length===N,seats[0].split(',').length);
 await E(a,m=>duel.act('mode:'+m),{coop:0,beast:1,brawl:2,pvp:3,tower:4}[MD]);await a.waitForTimeout(400);await S(a,'room');
 for(const p of Q.slice(1))await E(p,()=>duel.act('ready'));await a.waitForSelector('[data-a=start]:not(:disabled)');await a.click('[data-a=start]');
 await Promise.all(Q.map(p=>W(p,()=>duel.coop&&!duel.coop.box&&duel.coop.ph==='fight',null,90000)));

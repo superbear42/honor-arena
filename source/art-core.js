@@ -2,23 +2,25 @@
    插在 view3.js 的 V3 裡面、return 之前（所有外觀附加檔之後）。
    材質種類 k：0 布、1 金屬、2 皮膚、3 頭髮、4 自己發光、5 地面。
    id：零件編號，寫進畫面的透明度欄位，後製用它畫零件之間的墨線；0＝不畫線（花紋、眼睛）。 */
-const CU={uPx:{value:0},uLit:{value:C('#fff')},uShade:{value:C('#667')},uRim:{value:C('#fff')}};
+const CU={uPx:{value:0},uLit:{value:C('#fff')},uShade:{value:C('#667')},uRim:{value:C('#fff')},uScn:{value:new T.Vector4(1,1,1,0)}};
 const LOOK={s:[[1.24,1.06,.88],[.47,.32,.50],[1.3,.62,.3]],k:[[1.04,1.10,1.18],[.36,.42,.62],[.55,.8,1.2]],v:[[1.0,1.04,1.18],[.27,.36,.64],[.2,1.15,.8]],j:[[1.18,1.18,.92],[.36,.52,.42],[.9,1.1,.45]],n:[[1.12,1.06,1.02],[.46,.54,.86],[1.1,.85,.8]],r:[[1.24,1.12,.94],[.52,.39,.44],[1.2,.9,.5]]};
 const METAL=new Set('#9cabbd #aeb9c8 #d6e2e6 #dfe2e2 #8a93a8 #66738f #f0c14b #c8963a #dcae52 #a8782c #b8863a #e0a840 #c07a24 #e8d8a0 #ffffff #474660 #e8eef2 #b9c6d6 #f4f8ff #e0e9f5 #e4ecf6 #8c9cb2 #9fb0c4 #8a6024 #f0d890'.split(' ')),SKIN=new Set('#e6a878 #c98858 #d8a070 #a8683c #d8906a #f0b68a'.split(' '));
 const kindOf=c=>METAL.has(c)?1:SKIN.has(c)?2:0;
 let idn=0;let RIG=0;const nid=()=>.06+.88*((idn=(idn+.618034)%1)),bid=i=>i?RIG?.53+.41*i:.05+.41*i:0;
 function celPatch(s){const u=this.userData;Object.assign(s.uniforms,CU);s.uniforms.uK={value:new T.Vector2(u.k||0,u.id||0)};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aK;varying vec2 vK;varying vec3 vO;uniform vec2 uK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aK+uK;vO=position*vec3(length(modelMatrix[0].xyz),length(modelMatrix[1].xyz),length(modelMatrix[2].xyz));');
-  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vK;varying vec3 vO;uniform float uPx;uniform vec3 uLit,uShade,uRim;float gN=0.,gS=1.;vec3 gL=vec3(0.,1.,0.);')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vK;varying vec3 vO;uniform float uPx;uniform vec4 uScn;uniform vec3 uLit,uShade,uRim;float gN=0.,gS=1.;vec3 gL=vec3(0.,1.,0.);')
   .replace('#include <gradientmap_pars_fragment>','').replace('#include <lights_toon_pars_fragment>',`varying vec3 vViewPosition;struct ToonMaterial{vec3 diffuseColor;};
 void RE_Direct_Toon(const in IncidentLight l,const in vec3 p,const in vec3 n,const in vec3 v,const in vec3 c,const in ToonMaterial m,inout ReflectedLight r){gL=l.direction;gN=dot(n,l.direction);gS=l.color.g/max(directionalLights[0].color.g,.001);}
 void RE_IndirectDiffuse_Toon(const in vec3 i,const in vec3 p,const in vec3 n,const in vec3 v,const in vec3 c,const in ToonMaterial m,inout ReflectedLight r){}
 #define RE_Direct RE_Direct_Toon
 #define RE_IndirectDiffuse RE_IndirectDiffuse_Toon`)
   .replace(/vec3 outgoingLight = [^;]*;/,`vec3 b=diffuseColor.rgb,N=normal,V=normalize(vViewPosition);float kd=floor(vK.x+.5),w=.015+fwidth(gN)*.6;
-if(uPx>.5&&kd!=4.&&kd!=5.&&vK.y>.01){vec3 q=vO*42.,e=fwidth(q);float a=(1.-smoothstep(.45,1.1,max(e.x,max(e.y,e.z)))),h=fract(sin(dot(floor(q),vec3(12.99,78.23,37.72)))*43758.5);gN+=(h-.5)*.16*a;b*=1.+(h>.82?.08:h<.18?-.09:0.)*a;}
+if(uPx>.5&&kd!=4.&&kd!=5.&&vK.y>.01){vec3 q=vO*42.,e=fwidth(q),c=floor(q);float a=(1.-smoothstep(.45,1.1,max(e.x,max(e.y,e.z)))),h=fract(sin(dot(c,vec3(12.99,78.23,37.72)))*43758.5),g=fract(sin(dot(floor(c/4.),vec3(39.35,11.14,83.16)))*24634.6);gN+=(h-.5)*.16*a;
+b*=1.+(h>.82?.08:h<.18?-.09:0.)*a;if(vK.y>.5&&kd!=2.){float m=g*.62+h*.38;b*=1.-(kd==1.?.11:.17)*step(m,.3)*a+(kd==1.?.16:.07)*step(.76,m)*a;}}
+if(uScn.w>0.&&kd!=4.&&kd!=5.&&vK.y<.5){b*=uScn.rgb;if(uPx>.5){vec3 q=vO*28.,e=fwidth(q),c=floor(q+.01);float a=1.-smoothstep(.6,1.6,max(e.x,max(e.y,e.z))),h=fract(sin(dot(c,vec3(12.99,78.23,37.72)))*43758.5),g=fract(sin(dot(floor(c/5.),vec3(39.35,11.14,83.16)))*24634.6),m=g*.6+h*.4;b*=1.-(.26*step(m,.34)+.12*step(h,.2)-.16*step(.8,m))*a*uScn.w;gN+=(h-.5)*.2*a;}}
 float lit=min(smoothstep(.04-w,.04+w,gN),smoothstep(.38,.62,gS)),deep=1.-smoothstep(-.6-w,-.6+w,gN);
-vec3 sh=mix(b,b*b*1.3,.4)*uShade;if(kd==2.)sh=b*uShade*vec3(1.28,1.04,1.02);
+vec3 sh=mix(b,b*b*1.3,.4)*uShade;if(kd==2.)sh=b*uShade*vec3(1.5,1.08,.92);
 float ndv=max(dot(N,V),0.),ndh=max(dot(N,normalize(gL+V)),0.);
 vec3 outgoingLight=mix(sh,b*uLit,lit)*mix(1.,.8,deep);
 if(kd==1.){float ry=reflect(-V,N).y,f=fwidth(ry)+.03;outgoingLight*=mix(1.,.62,smoothstep(-.02+f,-.02-f,ry)*smoothstep(-.62-f,-.62+f,ry));outgoingLight+=(b*.5+.16)*uLit*smoothstep(.42-f,.42+f,ry)*smoothstep(.78+f,.78-f,ry)*mix(.22,.7,lit);outgoingLight+=uLit*.75*smoothstep(.955,.965,ndh)*lit;}
@@ -28,7 +30,7 @@ if(kd==4.)outgoingLight=b*1.25;else if(kd!=5.)outgoingLight+=uRim*(b*.6+.1)*smoo
 #ifdef OPAQUE
 gl_FragColor.a=kd==5.?1.:clamp(vK.y,0.,.95);
 #endif`)}
-class Cel extends T.MeshToonMaterial{constructor(p){super(p);this.onBeforeCompile=celPatch;this.customProgramCacheKey=()=>'cel2'}}
+class Cel extends T.MeshToonMaterial{constructor(p){super(p);this.onBeforeCompile=celPatch;this.customProgramCacheKey=()=>'cel4'}}
 mat=function(c,tex,k){const key=(RIG?'!':'')+c+(tex||'')+'|'+(k??'');let m=mats.get(key);if(!m){m=new Cel({color:C(c),map:tex?TX[tex]:null});m.userData={k:k??kindOf(c),id:bid(tex?.31:nid())};mats.set(key,m)}return m};
 vmat=function(tx){let m=vmats.get(tx);if(!m){m=new Cel({vertexColors:true,map:tx||null});m.userData={k:0,id:0};vmats.set(tx,m)}return m};
 /* ---- 精簡模型 ----
