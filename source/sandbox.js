@@ -97,6 +97,6 @@ function balloon(t,x,y){const w=tw(t)+16;x|=0;y|=0;rect(x-w/2-2,y-20,w+4,20,INK)
     if(p.state==='wind'&&(wp.chg||p.shot&&wp.rng.dr)){const q=wp.chg?clamp((p.t-p.minW)/.9,0,1):Math.min(1,p.t/wp.rng.dr);hbar(W/2-24,H/2+44,48,4,q,0,q<1?PAPER:GOLD,'#fff')}}
   sayAll(46);
   if(alive()&&!calm_)edges();
-  if(!calm_&&!wheel&&!lobby.goT&&!msgs.some(m=>m.lo)){const t=c.ctl?clock-(BOX.ct||0)<6?'T 做動作　Y 喊話　Esc 放開滑鼠':'':'點一下場地，開始操作';if(t)text(t,W/2,H-80,c.ctl?STEEL:GOLD,1,1)}
+  if(!calm_&&!wheel&&!lobby.goT&&!msgs.some(m=>m.lo)){const t=c.ctl?clock-(BOX.ct||0)<6?'T 做動作　Y 喊話　Esc 放開滑鼠':'':'點一下場地，開始操作';if(t){const w=tw(t)+20;g.globalAlpha=.7;rect(W/2-w/2,46,w,18,INK);g.globalAlpha=1;text(t,W/2,49,c.ctl?STEEL:GOLD,1,1)}}
   if(wheel)drawWheel()}}
 {const d0=draw;draw=function(dt){if(boxed())lobby.tick(dt);d0(dt)}}

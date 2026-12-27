@@ -48,13 +48,13 @@
 - **duel.js**（13KB）攻防克制：架勢、拼刀、鬥志、起手、配招：poise 9、execDm 17、gain 19、free_ 20、clash 27、kit 45、skOf 46、CAST 48
 - **core.js**（73KB）戰鬥核心（第三人稱、自由走動）：boss 71、ang 101、dist 101、off 104、coop 106、set 114、alive 118、push 316
 - **beast.js**（13KB）野獸與陣營：near6 7、pickT 13、see 14、stay 14、mad 14、foeDmg 22、hitO 23、aoeAll 30
-- **hud.js**（29KB）鏡頭與戰鬥介面：INK 2、PAPER 2、GOLD 2、STEEL 2、blade 42、open 74、hud 93、draw 153
+- **hud.js**（30KB）鏡頭與戰鬥介面：INK 2、PAPER 2、GOLD 2、STEEL 2、blade 44、open 77、hud 96、draw 156
 - **skin.js**（14KB）共用外觀：漆木牌、黃銅、和紙：BRASS 8、DIM 8、title 31、key 31、keycap 36、mixC 61、icoU 98、wicoU 98
 - **net.js**（9KB）連線：MAXP 4、clean 6、raw 7、Net 9
 - **env.js**（37KB）場景互動：ENV 9、harm 26、ignite 33、burst 73、hurl 80、cool 90、use 119、told 250
 - **brk.js**（12KB）場景破壞：restore 20、hit 25
 - **sandbox.js**（14KB）自由沙盒：還沒開打前的場地：BOX 6、GLY 8、boxChar 18、boxWpn 19、boxCtl 22、solid 31
-- **lockon.js**（4KB）鎖定方式
+- **lockon.js**（4KB）鎖定方式：softT 10
 - **tower-run.js**（23KB）爬塔的獎勵：節奏、三選一、多人同步：RUN 6、CARD 12、count 53、scale 54、hooks 59、close 90、one 126、wrapT 203
 - **tower-path.js**（9KB）爬塔的路線：普通、精英、休息、商店、事件：PATH 4、WAY 6、quiet 7、gold 10、heal 11、cost 12、event 61
 - **tower-meta.js**（9KB）爬塔的局外成長和結算：META 5、LOCK 8、has 18、unlock 21、opt 33、style 63、page 64、show 70

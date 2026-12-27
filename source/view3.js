@@ -349,7 +349,7 @@ function weather(){const a=WT.geometry.attributes.color,c={s:['#ffc8d0','#f090a0
 /* 腳下光圈：鎖定目標黃色、隊友綠色、重擊範圍紫色 */
 function ringAt(id,x,y,rad,c,dash){let m=rings.get(id);if(!m){m=new T.Mesh(dash?new T.RingGeometry(.86,1,4,1,0,5.5):new T.RingGeometry(.88,1,24),new T.MeshBasicMaterial({transparent:true,opacity:.85,side:T.DoubleSide,depthWrite:false,fog:false}));m.rotation.x=-Math.PI/2;scene3.add(m);rings.set(id,m)}m.material.color.set(c);m.position.set(x,.022,y);m.scale.setScalar(rad);if(dash)m.rotation.z=clock_t*1.6;m.keep=1}
 /* list: [{id,K,boss,x,y,f,st,ad,t,dur,mir,arm,knee,foe}] */
-function render(list,cm,dt){if(!init())return false;if(theme!==bgk){setTheme(bgk);sun.position.multiplyScalar(GS);weather()}MAP.fade(props,cm,coop?[p,L_()]:[],dt);const keep=new Set();
+function render(list,cm,dt){if(!init())return false;if(theme!==bgk){setTheme(bgk);sun.position.multiplyScalar(GS);weather()}MAP.fade(props,cm,coop?[p,L_()||softT()]:[],dt);const keep=new Set();
   for(const a of list){keep.add(a.id);let o=rigs.get(a.id);if(o&&o.K!==a.K){free(o.root);scene3.remove(o.root);rigs.delete(a.id);o=null}if(!o){o=rig(a.K,a.boss,a.va||0,a);rigs.set(a.id,o)}
     if(!o.beast){if(a.w)setWeapon(o,a.w,a.art??artOf(a),a.gr??gradeOf(a));if(a.suit)setSuit(o,a.suit)}{const ct=SET.limb?a.cut|0:0;if(o.cut!==ct)setCut(o,ct);if(a.noSh&&o.shield&&!ct)o.shield.visible=false}(o.beast?animateB:animate)(o,a,dt);if(a.sk>0)o.root.position.y-=a.sk*a.sk*(o.beast?1.5:a.boss?.85:.7);jets(o,dt);
     const fl=a.flash>0&&!calm;if(fl)ghostly(o,false);if(fl!==!!o.fl){o.fl=fl;o.root.traverse(m=>{if(m.isMesh){if(fl){m.om=m.material;m.material=white}else if(m.om)m.material=m.om}})}ghostly(o,!!a.gh&&!fl);o.root.visible=!a.hide}

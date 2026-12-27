@@ -15,6 +15,8 @@ function camera(dt){const c=coop,L=L_(),k=Math.min(1,dt*5.5);
   const R=Math.hypot(x,y);const B=FIELD+.5;if(R>B){x*=B/R;y*=B/R;h+=Math.min(1.3,(R-B)*.55)}
   const w=(L?.35:.8)*(1-.6*c.nr),e=1-c.eo/2.8,tx=p.x+(fx*2.4-fy*s*w)*e,ty=p.y+(fy*2.4+fx*s*w)*e,z=Math.min(1,dt*(c.eo>.05?9:16)),o=c.cam;if(!o)c.cam={x,y,h,tx,ty};else{o.x+=(x-o.x)*z;o.y+=(y-o.y)*z;o.h+=(h-o.h)*z;o.tx+=(tx-o.tx)*z;o.ty+=(ty-o.ty)*z}
   Object.assign(cam3,c.cam,{th:1.12-c.cp*.6,fov:p.run?64:58})}
+/* 敵人站在鏡頭和自己中間：畫成半透明，看得到自己 */
+function inWay(f){if(f.state==='dead'||!alive())return false;const dx=p.x-cam3.x,dy=p.y-cam3.y,D=Math.hypot(dx,dy)||1,ex=f.x-cam3.x,ey=f.y-cam3.y,t=(ex*dx+ey*dy)/D;return t>0&&t<D-.55&&Math.abs(ex*dy-ey*dx)/D<(f.K==='g'||f.boss?.95:.65)}
 const NOINJ={h:0,l:0,r:0,tl:0,tr:0,b:0};
 const emN=i=>EMO[i]?EMO[i][0]:'cheer';
 function world(dt){const c=coop,A=[],st=s=>s==='dodge'?'hop':s==='cast'?'wind':s;camera(dt);
@@ -24,7 +26,7 @@ function world(dt){const c=coop,A=[],st=s=>s==='dodge'?'hop':s==='cast'?'wind':s
     if(m.ct&&!v.ct&&CUTS.some(k=>m.ct===CB[k]))V3.sever(m.id,CUTS.find(k=>m.ct===CB[k]));v.ct=m.ct;
     if(!m.hd)A.push({id:m.id,cs:m.st==='cast'?SKID[m.em]:'',cut:m.ct,K:m.char,x:v.x,y:v.y,f:v.f,st:st(m.st),hv:isUnb(v),ad:m.st==='cast'?'UR':m.st==='skill'?SKID[m.em]||'step':m.st==='emote'?emN(m.em):m.ad,w:m.w,suit:m.ak,arm:v.ar,fi:m.fi,rage:m.rg,t:v.t,dur:m.st==='roll'?.58:.3,mir:1,knee:1,hide:Math.hypot(v.x-cam3.x,v.y-cam3.y)<1})}
   for(const id of c.mp.keys())if(!Net.peers.has(id))c.mp.delete(id);
-  for(const f of c.ents.values()){const e=f.state==='emote',stt=f.state==='ready'&&(f.gw||f.K==='k'&&f.owner!==Net.me&&dist(f,p)<5)&&f.w==='sns'?'guard':f.state;A.push({id:f.id,sk:f.state==='dead'?clamp((f.t-2.3)/.85,0,1):0,K:f.K,va:f.va,ally:f.ally,look:f.look||f.sp_,w:f.w,boss:f.boss,x:f.x,y:f.y,f:f.f,st:stt,ad:e?emN(f.em):f.state==='ready'||f.state==='block'?f.guard:f.adir,t:f.t,dur:f.dur,mir:-1,arm:f.arm,cut:f.cut,noSh:f.noSh,lf:f.lf,flash:f.flash,foe:1,hv:isUnb(f),rage:f.rage,tired:f.st<20,hide:Math.hypot(f.x-cam3.x,f.y-cam3.y)<(f.K==='g'?2:f.boss?1.5:1.15)})}
+  for(const f of c.ents.values()){const e=f.state==='emote',stt=f.state==='ready'&&(f.gw||f.K==='k'&&f.owner!==Net.me&&dist(f,p)<5)&&f.w==='sns'?'guard':f.state;A.push({id:f.id,sk:f.state==='dead'?clamp((f.t-2.3)/.85,0,1):0,K:f.K,va:f.va,ally:f.ally,look:f.look||f.sp_,w:f.w,boss:f.boss,x:f.x,y:f.y,f:f.f,st:stt,ad:e?emN(f.em):f.state==='ready'||f.state==='block'?f.guard:f.adir,t:f.t,dur:f.dur,mir:-1,arm:f.arm,cut:f.cut,noSh:f.noSh,lf:f.lf,flash:f.flash,foe:1,hv:isUnb(f),rage:f.rage,tired:f.st<20,gh:inWay(f),hide:Math.hypot(f.x-cam3.x,f.y-cam3.y)<(f.K==='g'?2:f.boss?1.5:1.15)})}
   // 不能擋的招：出招瞬間提醒一次。看不到的方向用文字講明，隊友被瞄準的不吵
   {const S0=c.ubS||(c.ubS=new Map()),now=[...upFoes(),...(c.pvp?[...c.mp.values()].filter(v=>v.m&&!v.m.hd&&v.m.st!=='dead'):[])].filter(o=>isUnb(o)&&dist(o,p)<7);for(const o of now)if(!S0.has(o)){if(alive()&&!c.over&&!o.vs){const r=wrap(ang(p,o)-c.cy);if(o.pl||!o.hv)sfx.warn();if(Math.abs(r)>.95&&(o.pl||o.owner===Net.me||dist(o,p)<4))say((Math.abs(r)>2.3?'背後':r<0?'左邊':'右邊')+'有擋不住的招，快閃','#d89aff',0,132)}S0.set(o,1)}for(const o of S0.keys())if(!now.includes(o))S0.delete(o)}
   const R=cam3.rings=[],L=L_();if(!c.over){for(const o of c.ubS.keys())R.push(['ub'+(o.id||o.m.id),o.x,o.y,(o.boss?1.1:.78)+.08*Math.sin(clock*22),PURP]);for(const z of c.fields)R.push(['fd'+z.x,z.x,z.y,z.r,'#ffd75a']);if(p.shU>clock&&!c.over)R.push(['sh',p.x,p.y,.72,'#a8f0ff']);if(p.holy>0)R.push(['ho',p.x,p.y,.62,GOLD]);if(p.eye>0)R.push(['ey',p.x,p.y,.7,'#a8d0ff']);if(p.hid>0)R.push(['hi',p.x,p.y,.66,'#8d8aa4']);if(p.du){const d=c.ents.get(p.du.id);if(d&&d.state!=='dead')R.push(['du',d.x,d.y,1,'#ff7a3a',1])}for(const f of c.ents.values())if(f.ally&&f.state!=='dead')R.push(['al'+f.id,f.x,f.y,.5,JADE]);if(p.state==='roll'&&ghost())R.push(['inv',p.x,p.y,.6,'#a8f0ff']);if(L)R.push(['lock',L.x,L.y,L.boss?.8:.6,GOLD,1]);for(const v of c.mp.values())if(v.m&&!v.m.hd)R.push(['m'+v.m.id,v.x,v.y,.5,v.m.st==='dead'?'#ff8a5a':c.pvp?RED:JADE]);if(c.pvp){const z=zoneR();if(z<ZR-.05){R.push(['zone',0,0,z,'#ff5a2a']);R.push(['zone2',0,0,z*1.035,'#ffb04a'])}}for(const f of c.ents.values())if(f.hv&&f.state==='spin')R.push(['z'+f.id,f.x,f.y,(f.an?3.2:3.1)*Math.min(1,.3+f.t/f.dur*.7),PURP]);else if(f.state==='leap'&&f.owner===Net.me)R.push(['z'+f.id,f.gx,f.gy,f.K==='g'?2:1.3,PURP]);else if(f.state==='scrape')for(let i=1;i<6;i++)R.push(['z'+f.id+i,f.x+Math.cos(f.f)*i*1.1,f.y+Math.sin(f.f)*i*1.1,.32,PURP])}
@@ -56,8 +58,9 @@ function poBar(x,y,w,f,h=2){if(f.brk>0){if(h===3||h===5){if((clock*9|0)%2)rect(x
 function ubTag(x,y){x|=0;y=Math.max(20,y|0);const on=(clock*12|0)%2&&!calm,w=44;poly([[x-w/2-6,y-10],[x-w/2,y-20],[x+w/2,y-20],[x+w/2+6,y-10],[x+w/2,y],[x+6,y],[x,y+7],[x-6,y],[x-w/2,y]],on?'#fff':INK);poly([[x-w/2-3,y-10],[x-w/2+1,y-18],[x+w/2-1,y-18],[x+w/2+3,y-10],[x+w/2-1,y-2],[x+4,y-2],[x,y+3],[x-4,y-2],[x-w/2+1,y-2]],'#7a2fc0');text('不能擋',x,y-17,'#fff',1,1)}
 /* ---------- 頭上標示 ---------- */
 function overhead(){const c=coop,L=L_(),cl=(clock*12|0)%2&&!calm;if(c.over)return;
+  const top=!L&&c.md===4?upFoes().find(f=>f.boss):null;
   for(const f of c.ents.values()){if(f.state==='dead')continue;const q=at(f,f.hg);if(q.x<6||q.x>W-6||q.y<-40)continue;const y=clamp(q.y,40,H-60),D=dist(f,p),me=f.owner===Net.me;
-    if(f!==L&&D<9){const w=f.boss?60:30;const fc=f.ally?JADE:c.br?FAC[fac(f)][1]:'';hbar(q.x-w/2|0,y|0,w,3,f.hp/f.max,f.vis/f.max,fc||(me?RED:'#c98a4a'),fc||(me?'#ff9a7a':'#e8b87a'));if(c.br&&!f.ally&&!f.vs&&me){rect(q.x-w/2-8,y-2,7,7,INK);rect(q.x-w/2-7,y-1,5,5,(clock*6|0)%2?RED:'#fff')}}
+    if(f!==L&&f!==top&&D<9){const w=f.boss?60:30;const fc=f.ally?JADE:c.br?FAC[fac(f)][1]:'';hbar(q.x-w/2|0,y|0,w,3,f.hp/f.max,f.vis/f.max,fc||(me?RED:'#c98a4a'),fc||(me?'#ff9a7a':'#e8b87a'));if(c.br&&!f.ally&&!f.vs&&me){rect(q.x-w/2-8,y-2,7,7,INK);rect(q.x-w/2-7,y-1,5,5,(clock*6|0)%2?RED:'#fff')}}
     if(!f.ally)poBar(q.x|0,y+(f===L?0:5)|0,f.boss?60:30,f);
     let up=y-6;
     if(c.mark&&c.mark.id===f.id){bubble(q.x,up,'mark');up-=22}else if(f.icT>0||(!me&&f.ic)){bubble(q.x,up,f.ic);up-=22}
@@ -120,11 +123,11 @@ function hud(){const c=coop,L=L_()||VS.foe,left=upFoes().length,more=Net.state.h
   radar();
   // 打鬥提示
   // 說明放上方襯底，不蓋住人；打鬥的短字放在對手右邊，不蓋住他的血條
-  sayAll(ban?104:46);
+  sayAll(ban?104:LES.on()?96:46);
   if(fight&&alive()){edges();if(c.near){text('按住 R 救 '+c.near.name,W/2,H-94,JADE,1,1);hbar(W/2-40,H-77,80,5,c.rev/1.6,0,'#46a864','#9df0a8')}
     else if(!c.prac&&!c.wave&&clock<26&&!wheel&&!msgs.some(m=>m.lo))text('T 做動作',W-10,H-76,STEEL,1,2)}
   if(!alive()&&!c.over){band(H*.3-8,68);text('你倒下了',W/2,H*.3,RED,2,1);if(mates().some(m=>m.st!=='dead'))text(c.pvp?'下一回合再來':'撐住，隊友會來救你',W/2,H*.3+34,PAPER,1,1)}
-  if(c.prac&&!LES.on()&&fight&&clock<8)text('想練多久都行，按 Esc 離開',W/2,52,STEEL,1,1)
+  if(c.prac&&!LES.on()&&fight&&clock<8)text('Esc 離開',W-10,24,STEEL,1,2)
   if(!c.wave&&!c.prac&&fight){const t=c.pvp?'玩家混戰：先贏兩回合，敵人也會互打':c.md===4?'爬塔：五十層，每十層有一個 BOSS':c.md===5?'連戰奪刃：贏了拿走對手的武器，對手會越來越聰明':c.md===2?'大混戰：不同顏色的陣營會互相攻擊，活到最後':wp.nm+'：'+wp.tip.split('；')[0],w=tw(t)+28;panel(W/2-w/2,H*.3,w,22);text(t,W/2,H*.3+5,GOLD,1,1)}
   if(ban&&!(c.md===4&&towerRun.R.Q.length)){const t=ban.l,a=Math.min(1,t*6,(1.9-t)*3),h=ban.s?54:38;g.globalAlpha=a;band(44,h,Math.min(1,t*5),ban.c);ban.c===GOLD||ban.c==='#ffd75a'?title(ban.t,W/2,50,2,1):text(ban.t,W/2,50,ban.c,2,1);if(ban.s)text(ban.s,W/2,79,PAPER,1,1);g.globalAlpha=1}
   if(wheel)drawWheel()}
