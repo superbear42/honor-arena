@@ -157,7 +157,7 @@ function parry_(f){if(!act_())return;if(A.id==='lei'){if(A.n>=3&&wk('B')){A.n=0;
 if(V3&&V3.raw){const r0=V3.render;V3.render=function(L,cm,dt){for(const b of bolts){b.t-=dt;const v=Math.max(0,b.t*5);for(const m of b.G.children)m.material.opacity=v;if(b.t<=0){b.S.remove(b.G);b.g.dispose();for(const m of b.G.children)m.material.dispose()}}for(let i=bolts.length;i--;)if(bolts[i].t<=0)bolts.splice(i,1);
   if(on()&&cm&&cm.rings){for(const k of A.ck)cm.rings.push(['ck'+k.i,k.x,k.y,.55,ARM.duan.c]);if(act_()&&alive())cm.rings.push(['arm',p.x,p.y,.5+(cap()&&A.n>=cap()?.06*Math.sin(clock*12):0),cur().c]);for(const m of mates())if(m.ar&&m.ar.on&&m.st!=='dead'){const v=coop.mp.get(m.id);if(v)cm.rings.push(['arm'+m.id,v.x,v.y,.5,ARM[m.ar.id].c])}}
   return r0(L,cm,dt)}}
-return{parried:parry_,ARM,AID,TMP,TID,LOCK,setArm,wake,addT,newDlg,wakeDlg,temperDlg,cap,blast,zap,fx,silver,active:act_,get A(){return A},
+return{parried:parry_,push:shov_,ARM,AID,TMP,TID,LOCK,setArm,wake,addT,newDlg,wakeDlg,temperDlg,cap,blast,zap,fx,silver,active:act_,get A(){return A},
   /* 給測試用 */
   t:{swing:()=>swing(),evaded:()=>evaded(),take:(...a)=>take(...a),clash:f=>clash(f),startAtk:t=>startAtk(t),set:(f,s,d)=>set(f,s,d),readCoop:(...a)=>readCoop(...a)}}})();
 window.towerArms=ARMS;

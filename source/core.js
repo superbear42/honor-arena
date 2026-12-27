@@ -221,7 +221,7 @@ function buf(k){if(['strike','recover','hit','skill','roll','dodge'].includes(p.
 function playBuf(){if(!p.bk||clock-p.bt>.25){p.bk='';return}if(!(p.state==='ready'||p.state==='recover'&&p.t>p.dur*.45))return;const k=p.bk;p.bk='';k==='dg'?dodgeBtn():skillBtn(+k[2])}
 /* 遠程用：以鏡頭方向為主挑目標 */
 function aimFar(R){const look=coop.cy;let b=L_(),bs=9;if(!b||dist(b,p)>R)b=null;if(!b)for(const f of lockable()){const D=dist(f,p),w=Math.abs(wrap(ang(p,f)-look)),s=D*.12+3*w;if(D<R&&w<.6&&s<bs){bs=s;b=f}}p.tg=b?b.id:null;p.tgo=b;p.face=b?ang(p,b):look}
-const ghost=()=>p.state==='dodge'&&p.t<.24-.03*legLv(p)||p.state==='roll'&&p.t<rlOf()[1]||p.state==='skill'&&(p.skid==='step'||p.skid==='shad'||p.skid==='phan'&&p.t<.34||p.skid==='back'&&p.t<.3||p.skid==='moon'&&p.t<.22);
+const ghost=()=>p.state==='dodge'&&p.t<.24-.03*legLv(p)||p.state==='roll'&&p.t<rlOf()[1]&&!p.kick||p.state==='skill'&&(p.skid==='step'||p.skid==='shad'||p.skid==='phan'&&p.t<.34||p.skid==='back'&&p.t<.3||p.skid==='moon'&&p.t<.22);
 function evaded(){say('閃過！','#a8f0ff',0,132);p.st=Math.min(maxSt(p),p.st+6);if(p.state==='roll'&&!p.evd){p.evd=1;p.dgb=1.1;gain(.35);V3.shock(p.x,p.y,1.4,'#a8f0ff');slow=Math.max(slow,.12)}}
 function rollGo(dx,dy){spend(p,COST.roll*(cls('n')?.4:1));coop.hd=Math.min(3,coop.hd*.85+.25);p.dx=dx;p.dy=dy;p.f=Math.atan2(dy,dx);p.evd=0;inp.atk=null;inp.held=null;set(p,'roll',rlOf()[0]);sfx.roll();V3.dust(p.x,p.y,9,1.2);sendCoop();if(coop.prac)coop.prac.rl=1}
 /* 掙脫：被打到硬直時按空白鍵，花體力把周圍的人推開。有冷卻，推完自己也有破綻，推空了會被抓 */
