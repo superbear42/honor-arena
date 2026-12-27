@@ -65,6 +65,7 @@ npm test
 | `node tests/party.js 5 coop` | 2 到 5 人從開房間打到結算。人數後面可以接 `coop`、`beast`、`brawl`、`pvp`、`tower` |
 | `npm run test:env` | 三人連線的場景互動 |
 | `node tests/lobby.js 1` | 大廳、沙盒、鎖定方式（`0` 測闖關） |
+| `node tests/tryout.js` | 練習場和大廳換職業、武器、招式 |
 | `node tests/env-rules.js` | 場景互動逐項規則，印出數值，自己看 |
 | `node tests/break-rules.js`、`node tests/break-net.js` | 場景破壞：逐項規則、三人同步（後面加 `pvp` 測混戰），自己看輸出 |
 | `node tests/tower.js solo`、`boss`、`net` | 爬塔：單人五十層、BOSS 階段、三人連線 |
@@ -118,6 +119,7 @@ git push -u origin my-feature
 | `brk.js` | 場景破壞：障礙物耐久、碎裂、倒下 |
 | `scene-night.js` | 六張地圖的夜景、裝飾、粒子（只管外觀，接在 `art-scene.js` 後面） |
 | `lockon.js` | 沒鎖定時的三種面向方式 |
+| `tryout.js` | 練習場和大廳隨時換裝 |
 | `motion.js` | 人形角色的動作和骨骼（只管外觀，由 `build.py` 插進 `view3.js`） |
 | `motion2.js` | 野獸的動作和十二種絕技的姿勢（只管外觀，要在 `motion.js` 後面） |
 | `tower-run.js`、`tower-path.js`、`tower-meta.js`、`tower-arms.js`、`tower-scene.js`、`tower-boss.js` | 爬塔的獎勵、路線、局外成長、神兵、樓層場面、BOSS 招式（設計見 `tower-design.md`） |

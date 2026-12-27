@@ -4,6 +4,15 @@
 
 三個人要用同一個版本才能連線，更新後請都重新整理網頁。
 
+## v1.17.0（2026-12-27）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/c33475ac0140cdedd64044e5ed227d7d7785bedf)
+
+- 練習場和大廳可以隨時換職業、武器、C 招式、V 絕技：按 1 到 4 直接換，再用滾輪前後選。
+- 按 B 打開新的配裝面板，鏡頭會轉到角色側前方，選招式會馬上示範。
+- 正式比賽按 1 到 8 做動作照舊。
+
+給開發者：新增 `tryout.js`（全域名稱 `TRY` 和 `try` 開頭的函式），載入順序在 `tower-boss.js` 之後、`ui.js` 之前。
+
 ## v1.16.0（2026-12-27）
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/523392b0ab1dc088dcc7d7651b6b2ac99fb9f959)
 
