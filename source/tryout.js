@@ -17,7 +17,7 @@ function tryWheel(d){if(!tryOpen()||coop.box&&!coop.ctl)return false;tryStep(TRY
 /* 面板開關：從操作中打開的，關掉就直接回到操作 */
 function tryPanel(v){if(!trying()||lobby.goT)return;if(BOX.pn==='kit'){if(v)return;BOX.pn='';TRY.was?boxCtl(1):boxCtl(0);return}
   TRY.was=coop.ctl;TRY.t=-9;BOX.pn='kit';BOX.tip='';const a=p.f+1.1,b=p.f-1.1,R=t=>Math.hypot(p.x+3*Math.cos(t),p.y+3*Math.sin(t));TRY.a=R(a)<R(b)?a:b;boxCtl(0)}
-function tryKey(c){const m=/^Digit([1-4])$/.exec(c);if(c==='KeyB'){tryPanel();return true}if(!m||lobby.goT)return false;const s=m[1]-1;
+function tryKey(c){if(LES.on())return false;const m=/^Digit([1-4])$/.exec(c);if(c==='KeyB'){tryPanel();return true}if(!m||lobby.goT)return false;const s=m[1]-1;
   if(BOX.pn==='kit'){TRY.s=s;sfx.ui();render()}else if(!BOX.pn)tryStep(s,1);else return false;return true}
 /* 在面板上選招式，角色會馬上示範一次 */
 function tryDemo(i){if(!trying())return;TRY.d=.12;TRY.di=i}
@@ -29,7 +29,7 @@ function tryDemo(i){if(!trying())return;TRY.d=.12;TRY.di=i}
   return r0(L,cm,dt)}}
 const TRYX=1;
 /* 畫面左邊的四格；換的時候展開成清單 */
-function tryHud(){if(!trying()||BOX.pn||sub_||wheel||paused||endT||!alive()||lobby.goT)return;const x=6,y=58,op=tryOpen(),N=[0,1,2,3].map(s=>tryNm(s,tryCur(s))),w=Math.max(...N.map(tw))+27;
+function tryHud(){if(!trying()||LES.on()||BOX.pn||sub_||wheel||paused||endT||!alive()||lobby.goT)return;const x=6,y=58,op=tryOpen(),N=[0,1,2,3].map(s=>tryNm(s,tryCur(s))),w=Math.max(...N.map(tw))+27;
   N.forEach((t,s)=>{const Y=y+s*18,on=op&&TRY.s===s;panel(x,Y,w,17,.8);rect(x+1,Y+1,15,15,on?GOLD:'#3a2c56');text(s+1,x+8,Y+2,on?INK:PAPER,1,1,on?'':undefined);text(t,x+21,Y+1,on?GOLD:s===1&&BOX.w?JADE:PAPER)});
   if(!op){text('B 全部',x+2,y+74,STEEL);return}
   const s=TRY.s,L=tryIds(s),n=L.length,i=L.indexOf(tryCur(s)),M=Math.min(7,n),h=M>>1,X=x+w+4,lw=Math.max(...L.map(id=>tw(tryNm(s,id))))+16;panel(X,y,lw,M*15+4,.9);

@@ -6,7 +6,7 @@ body{font-family:Cubic,"Microsoft JhengHei","Noto Sans TC","PingFang TC",sans-se
 canvas{position:fixed;left:0;top:0;image-rendering:pixelated;user-select:none;outline:none;touch-action:none}
 #ui{position:fixed;inset:0;pointer-events:none}
 #ui>*{pointer-events:auto}
-#ui[data-s=title]::before,#ui[data-s=net]::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,10,24,.86),rgba(13,10,24,.55) 38%,transparent 62%);pointer-events:none}
+#ui[data-s=title]::before,#ui[data-s=net]::before,#ui[data-s=les]::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,10,24,.86),rgba(13,10,24,.55) 38%,transparent 62%);pointer-events:none}
 #ui[data-s=pause]::before,#ui[data-s=set]::before,#ui[data-s=help]::before,#ui[data-s=menu]::before{content:"";position:absolute;inset:0;background:rgba(13,10,24,.8);pointer-events:none}
 .col{position:absolute;left:calc(var(--p)*28);top:0;bottom:0;width:calc(var(--p)*236);display:flex;flex-direction:column;justify-content:center;gap:calc(var(--p)*4)}
 h1{margin:0;font-weight:400;font-size:calc(var(--p)*48);line-height:1.05;color:var(--gold);text-shadow:calc(var(--p)*2) calc(var(--p)*2) 0 #8a1f2b,calc(var(--p)*4) calc(var(--p)*4) 0 var(--ink);white-space:nowrap}
@@ -155,7 +155,7 @@ kbd{font:inherit;display:inline-block;min-width:calc(var(--p)*15);padding:0 calc
 /* ================= 選單外觀：漆木牌、黃銅包角 ================= */
 h1{color:transparent;background:linear-gradient(#fff3c4 0 48%,#f2ab3c 48% 80%,#c9772c 80%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(calc(var(--p)*2) 0 0 var(--ink)) drop-shadow(calc(var(--p)*-2) 0 0 var(--ink)) drop-shadow(0 calc(var(--p)*-2) 0 var(--ink)) drop-shadow(0 calc(var(--p)*3) 0 #7a1f1c) drop-shadow(0 calc(var(--p)*2) 0 var(--ink));padding:calc(var(--p)*3) 0;margin-bottom:calc(var(--p)*8)}
 h2{color:transparent;background:linear-gradient(#fff0b8 0 46%,#f0a83a 46%);-webkit-background-clip:text;background-clip:text;text-shadow:none;width:max-content;max-width:100%;filter:drop-shadow(var(--p) 0 0 var(--ink)) drop-shadow(calc(var(--p)*-1) 0 0 var(--ink)) drop-shadow(0 calc(var(--p)*2) 0 var(--ink))}
-#ui[data-s=title]::before,#ui[data-s=net]::before{background:linear-gradient(90deg,rgba(14,10,16,.88),rgba(14,10,16,.5) 36%,transparent 60%)}
+#ui[data-s=title]::before,#ui[data-s=net]::before,#ui[data-s=les]::before{background:linear-gradient(90deg,rgba(14,10,16,.88),rgba(14,10,16,.5) 36%,transparent 60%)}
 #ui[data-s=pause]::before,#ui[data-s=set]::before,#ui[data-s=help]::before,#ui[data-s=menu]::before{background:rgba(14,10,16,.68)}
 #ui img{image-rendering:pixelated;display:block}
 /* 木牌按鈕 */

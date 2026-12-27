@@ -14,3 +14,9 @@
 .btn:hover:not(:disabled),.btn:focus-visible{border-image-source:var(--f-gold);background:none;color:var(--ink);text-shadow:none}
 .btn:disabled{border-image-source:var(--f-slot);border-image-slice:4 fill;background:none;color:var(--dim)}
 kbd{background:var(--paper);color:var(--ink);box-shadow:inset 0 calc(var(--p)*-2) 0 #b8955e,0 0 0 var(--p) var(--ink)}
+/* 教學關：選課 */
+.sheet.les{width:min(96vw,calc(var(--p)*444))}.les .shead{gap:calc(var(--p)*8)}.les .shead span{margin-right:auto;color:var(--steel)}
+.lg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--p)*4);margin-top:calc(var(--p)*8)}
+.lg button{display:flex;align-items:center;gap:calc(var(--p)*7);border-image:var(--f-slot) 4 fill/calc(var(--p)*4);padding:calc(var(--p)*6) calc(var(--p)*8)}
+.lg i{font-style:normal;min-width:calc(var(--p)*14);text-align:center;color:var(--gold)}.lg b{font-weight:400}.lg em{font-style:normal;margin-left:auto;color:var(--jade)}
+.lg button:hover,.lg button:focus-visible{outline:var(--p) solid var(--gold);color:var(--gold)}
