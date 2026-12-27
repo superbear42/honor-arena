@@ -72,6 +72,7 @@ npm test
 | `node tests/tower-coin.js unit`、`flow`、`net` | 爬塔銀兩、換一批、商人、武器鍛造 |
 | `node tests/versus.js` | 單挑和團戰規則 |
 | `node tests/lesson.js` | 教學關，用真的按鍵把每一課做完 |
+| `node tests/smooth.js` | 有沒有打鬥中臨時準備的著色器、貼圖分段繪製 |
 | `node tests/arms2.js` | 四把新武器、變招、衝刺擊 |
 | `node tests/arm-grade.js` | 武器鍛造後外觀有沒有改變 |
 | `node tests/pose.js` | 關節角度和穿模，可只測幾把，例如 `kat,sns` |
@@ -129,6 +130,7 @@ git push -u origin my-feature
 | `versus.js` | 單挑和團戰兩套敵人打法、相剋提示（接在 `arms2.js` 後面） |
 | `lesson.js` | 教學關（接在 `versus.js` 後面、`ui.js` 前面） |
 | `guide.js` | 說明書、遊戲介紹、更新紀錄頁（接在 `ui.js` 後面）。更新紀錄由 `build.py` 從 `CHANGELOG.md` 嵌入；改了按鍵、攻防、爬塔、場地規則要改這裡的字 |
+| `smooth.js` | 減少載入和打鬥中的停頓、合併影子（插在 `view3.js` 最後面） |
 | `sandbox.js` | 大廳的自由沙盒、木人、陪練 |
 | `brk.js` | 場景破壞：障礙物耐久、碎裂、倒下 |
 | `scene-night.js` | 六張地圖的夜景、裝飾、粒子（只管外觀，接在 `art-scene.js` 後面） |
