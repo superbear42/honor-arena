@@ -9,7 +9,7 @@ const GLY={s:'武',k:'騎',v:'維',n:'忍',m:'僧',d:'鬥',h:'獵',l:'傭',p:'�
 let boxing=0;
 /* 進場、離場 */
 function startBox(){BOX.w='';BOX.pn='';BOX.sum=BOX.n=BOX.top=0;boxing=1;try{startCoop(true)}finally{boxing=0}
-  const c=coop;Object.assign(c,{box:1,pvp:1,ff:1,br:0,ctl:0,spar:0,sparT:0,ph:'fight',wave:1,t:0,items:[]});c.prac.i=PRAC.length-1;p.sp=3;BOX.dmg0=stat.dmg;BOX.hits0=stat.hits;boxMap();sendCoop();render()}
+  const c=coop;Object.assign(c,{box:1,pvp:1,ff:1,br:0,ctl:0,spar:0,sparT:0,ph:'fight',wave:1,t:0,items:[]});p.sp=3;BOX.dmg0=stat.dmg;BOX.hits0=stat.hits;boxMap();sendCoop();render()}
 function soloBox(){solo_(SET.char);startBox()}
 function boxMap(){const h=lobby.host(),k=h.mode===4?towerMap(h.tf||1):MAP.ALL[(h.map|0)-1]||'s';if(bgk===k&&coop.map===k)return;const E=ENV.E;bgk=coop.map=k;E.props=[];E.zones=[];E.bam=[];E.spk=[];E.rocks=[];E.lat=[];E.cd={};E.dropT=1;p.kx=p.ky=0;MAP.solve(p);
   for(const f of coop.ents.values())if(f.dm){f.hx=f.hx0;f.hy=f.hy0;const q={x:f.hx,y:f.hy};MAP.free(q);f.hx=f.x=q.x;f.hy=f.y=q.y}}

@@ -17,7 +17,7 @@ function breakMe(){p.po=0;p.brk=BREAK;p.st=Math.min(p.st,20);inp.held=null;p.per
 function execDm(f,dm,so){const w=so&&so.dm!==undefined;f.brk=0;gain(.4);slow=Math.max(slow,.3);stop_=.1;shake=8;coop.hype=Math.min(1.3,coop.hype+.5);sfx.perfect(f);V3.star3({x:f.x,u:1.3,y:f.y},1.6,.25);stat.exec=(stat.exec||0)+1;say('處決！','#ff6a4a',0,30);return Math.max(dm*(w?1.5:2.4),f.boss?30:38)}
 /* 鬥志 */
 function gain(v){const o=p.sp||0;p.sp=Math.min(3,o+v*(cls('l')?1.3:1));if((p.sp|0)>(o|0)){sfx.tick();p.spT=clock}}
-const free_=()=>!!coop.prac;
+let free_=()=>!!coop.prac;
 
 /* ---------- 拼刀：兩把刀同時砍到一起 ----------
    重兵器會壓過輕兵器；一樣重就互相彈開，看準同方向的人佔便宜。彈開後兩邊都能搶快出下一刀 */

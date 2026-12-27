@@ -96,7 +96,7 @@ function hud(){const c=coop,L=L_()||VS.foe,left=upFoes().length,more=Net.state.h
     if(d){text(c.pvp?'出局':'倒地',35,y+12,(clock*3|0)%2&&!c.pvp?GOLD:'#ff9a5a')}else{blade(35,y+15,80,6,q,0,lo?'#e2603a':'#46a864',lo?'#ff9a7a':'#9df0a8');if(m.ap>0)rect(35,y+13,80*m.ap,1,'#8ab8ff');if(m.hd)text('隱身',117,y-1,STEEL,1,2)}
     if(c.pvp)for(let j=0;j<(c.wins[m.id]||0);j++)star(111-j*12,y+5,6,5,GOLD,-.3,.45)});
   // 右上：波數
-  if(c.prac)text('練習場',W-10,8,GOLD,1,2);else if(c.pvp){text(c.wave?'混戰 第 '+c.wave+' 回合':'混戰',W-10,8,GOLD,1,2);text(c.ph==='rest'?Math.max(1,Math.ceil(c.t))+' 秒後開始':zoneR()<ZR-.05?'火圈縮小中':'火圈 '+Math.max(0,Math.ceil(45+c.t))+' 秒後縮小',W-10,24,zoneR()<ZR-.05?'#ff9a5a':PAPER,1,2);for(let j=0;j<(c.wins[Net.me]||0);j++)star(100+j*14,H-52,7,5,GOLD,-.3,.45);
+  if(c.prac&&LES.on()){text(LES.title(),W-10,8,GOLD,1,2);text('Enter 跳過這步',W-10,24,STEEL,1,2)}else if(c.prac)text('練習場',W-10,8,GOLD,1,2);else if(c.pvp){text(c.wave?'混戰 第 '+c.wave+' 回合':'混戰',W-10,8,GOLD,1,2);text(c.ph==='rest'?Math.max(1,Math.ceil(c.t))+' 秒後開始':zoneR()<ZR-.05?'火圈縮小中':'火圈 '+Math.max(0,Math.ceil(45+c.t))+' 秒後縮小',W-10,24,zoneR()<ZR-.05?'#ff9a5a':PAPER,1,2);for(let j=0;j<(c.wins[Net.me]||0);j++)star(100+j*14,H-52,7,5,GOLD,-.3,.45);
     c.feed=c.feed.filter(q=>(q.l-=1/60)>0).slice(-4);c.feed.forEach((q,i)=>text(q.t,W-10,44+i*15,'#ff9a7a',1,2))}else if(c.md===4){const d0=towerTier(c.wave)*10;cord(10,11);for(let i=0;i<10;i++){const X=W-14-(9-i)*11,n=d0+i+1;lantern(X,8,n<=c.wave?1:0,n===c.wave?RED:'#c98a3a',n===c.wave?'#fff':'#ffd98a');if(i===9&&n>c.wave)rect(X-1,12,3,3,RED)}
     text(c.wave?c.wave+' / '+TTOP+' 層':'爬塔',W-8,24,GOLD,1,2);text(c.ph==='rest'?'下一層 '+Math.max(1,Math.ceil(c.t))+' 秒':left+more?'剩 '+(left+more)+' 個':'',W-8,39,PAPER,1,2)}else{const NW=NWV();cord(NW,14);for(let i=0;i<NW;i++){const cur=i===c.wave-1;lantern(W-14-(NW-1-i)*14,8,i<c.wave?1:0,cur?RED:'#c98a3a',cur?'#fff':'#ffd98a')}
     text(c.ph==='rest'&&c.wave<NW?(c.md===5?'下一場 ':'下一波 ')+Math.max(1,Math.ceil(c.t))+' 秒':c.br||c.md===5?'':left+more?'剩 '+(left+more)+' 個':'',W-8,24,PAPER,1,2)}
@@ -119,7 +119,7 @@ function hud(){const c=coop,L=L_()||VS.foe,left=upFoes().length,more=Net.state.h
   if(fight&&alive()){edges();if(c.near){text('按住 R 救 '+c.near.name,W/2,H-94,JADE,1,1);hbar(W/2-40,H-77,80,5,c.rev/1.6,0,'#46a864','#9df0a8')}
     else if(!c.prac&&!c.wave&&clock<26&&!wheel&&!msgs.some(m=>m.lo))text('T 做動作',W/2,H-66,STEEL,1,1)}
   if(!alive()&&!c.over){band(H*.3-8,68);text('你倒下了',W/2,H*.3,RED,2,1);if(mates().some(m=>m.st!=='dead'))text(c.pvp?'下一回合再來':'撐住，隊友會來救你',W/2,H*.3+34,PAPER,1,1)}
-  if(c.prac&&fight){const P=c.prac,S=PRAC[P.i],w=tw(S[0])+(S[1]>1?46:24);panel(W/2-w/2,48,w,20);rect(W/2-w/2,50,3,16,GOLD);text(S[0],W/2-w/2+12,52,PAPER);if(S[1]>1)text(P.n+'/'+S[1],W/2+w/2-8,52,JADE,1,2);for(let i=0;i<PRAC.length-1;i++)rect(W/2-32+i*8,72,6,2,i<P.i?JADE:i===P.i?GOLD:HU.off)}
+  if(c.prac&&!LES.on()&&fight&&clock<8)text('想練多久都行，按 Esc 離開',W/2,52,STEEL,1,1)
   if(!c.wave&&!c.prac&&fight){const t=c.pvp?'玩家混戰：先贏兩回合，敵人也會互打':c.md===4?'爬塔：五十層，每十層有一個 BOSS':c.md===5?'連戰奪刃：贏了拿走對手的武器，對手會越來越聰明':c.md===2?'大混戰：不同顏色的陣營會互相攻擊，活到最後':wp.nm+'：'+wp.tip.split('；')[0],w=tw(t)+28;panel(W/2-w/2,H*.3,w,22);text(t,W/2,H*.3+5,GOLD,1,1)}
   if(ban){const t=ban.l,a=Math.min(1,t*6,(1.9-t)*3),h=ban.s?54:38;g.globalAlpha=a;band(44,h,Math.min(1,t*5),ban.c);ban.c===GOLD||ban.c==='#ffd75a'?title(ban.t,W/2,50,2,1):text(ban.t,W/2,50,ban.c,2,1);if(ban.s)text(ban.s,W/2,79,PAPER,1,1);g.globalAlpha=1}
   if(wheel)drawWheel()}

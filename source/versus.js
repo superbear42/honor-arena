@@ -8,7 +8,7 @@
 const VS=(()=>{
 let pm=0,one=null,cu=null,told={},had=0,wv=-1;
 /* 只剩一個、由我對付的人形敵人，而且附近 7 公尺沒有隊友（多人圍一個算團戰，也避免隊友進出時來回切換） */
-function look(){const c=coop;one=null;if(!c||c.pvp||c.prac||c.over)return;const L=upFoes(),f=L[0];if(c.wave!==wv){wv=c.wave;had=0}had=Math.max(had,L.length);
+function look(){const c=coop;one=null;if(!c||c.pvp||c.prac&&!LES.duel()||c.over)return;const L=upFoes(),f=L[0];if(c.wave!==wv){wv=c.wave;had=0}had=Math.max(had,L.length);
   if(L.length!==1||(Net.state.host?(c.que||[]).length:c.qn)||f.an||f.vs||f.owner!==Net.me||f.w==='bow'||mates().some(m=>m.st!=='dead'&&dist(m,f)<7))return;one=f;
   if(had>1){had=0;say('單挑','#ffd75a',0,112)}}
 const duel=f=>!!f&&f===one;
