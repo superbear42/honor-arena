@@ -4,6 +4,16 @@
 
 三個人要用同一個版本才能連線，更新後請都重新整理網頁。
 
+## v1.18.0（2026-12-27）
+[這一版的檔案](https://github.com/superbear42/honor-arena/commit/1fbeb918821cbaf720ee13e34df98c70b5225af9)
+
+- 拿長武器跑步的姿勢重做：刀和斧扛在肩前，長槍夾在身側，步伐更自然。
+- 手、手肘和武器會避開身體，左手會握在刀柄上。
+- 角色改成更精緻的像素風：固定色盤、亮邊、像素格表面。
+- 兵器碰撞會噴出會彈跳的方塊火星。
+
+給開發者：新增 `motion3.js`（姿勢和避開身體，接在 `motion2.js` 後面）和 `pixel.js`（像素風和火星，接在 `scene-night.js` 後面），只管外觀。
+
 ## v1.17.0（2026-12-27）
 [這一版的檔案](https://github.com/superbear42/honor-arena/commit/c33475ac0140cdedd64044e5ed227d7d7785bedf)
 
