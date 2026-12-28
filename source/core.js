@@ -173,7 +173,7 @@ function spawn(){if(coop.md===5)return STK.spawn();const c=coop,ids=[Net.me,...m
   // 分批進場：先來一半（至少每人一個），其餘排隊，隔幾秒補一批；霸主先到，大混戰每個陣營都先來一點
   let L=[...list];const N0=Math.max(ids.length,Math.ceil(L.length*(c.md===4?.6:.5)));
   if(G){const by=G.map(g=>L.filter(k=>fk(k)===g));L=[];for(let i=0;by.some(q=>q[i]);i++)for(const q of by)if(q[i])L.push(q[i])}else L.sort((a,b)=>/[BG]/.test(b)-/[BG]/.test(a));
-  const n0=G?Math.max(N0,G.length+1):N0,Q=L.map((k,i)=>{const g=G?fk(k):'';return[k,G?a0+G.indexOf(g)*6.283/G.length+(gn[g]=(gn[g]||0)+1)*.26-.4:a0+i*6.283/Math.min(n0,L.length)+rnd(-.2,.2)]});c.que=Q.slice(n0);c.qt=11;Q.slice(0,n0).forEach(([k,w],i)=>comeIn(k,w,ids[i%ids.length]))}
+  const n0=G?Math.max(N0,G.length+1):N0,Q=L.map((k,i)=>{const g=G?fk(k):'';return[k,G?a0+G.indexOf(g)*6.283/G.length+(gn[g]=(gn[g]||0)+1)*.26-.4:a0+i*6.283/Math.min(n0,L.length)+(c.id||c.pvp?rnd(-.2,.2):rnd(-.05,.05))]});c.que=Q.slice(n0);c.qt=11;Q.slice(0,n0).forEach(([k,w],i)=>comeIn(k,w,ids[i%ids.length]))}
 function comeIn(k,a,to){const c=coop,f=mkFoe(k,'e'+(++c.id)+'w'+c.wave,7.6*GS*Math.cos(a),7.6*GS*Math.sin(a));c.ents.set(f.id,f);if(to!==Net.me)give(f,to)}
 /* 補一批人進場：從離活著的玩家最遠的那一側進來，不會冒在背後 */
 function reinforce(){const c=coop,up=[...(alive()?[p]:[]),...mates().filter(m=>m.st!=='dead')],ids=up.map(m=>m===p?Net.me:m.id);if(!up.length)return;const n=Math.min(c.que.length,ids.length>3?3:ids.length>1?2:1),mx=up.reduce((s,m)=>s+m.x,0)/up.length,my=up.reduce((s,m)=>s+m.y,0)/up.length,a=Math.hypot(mx,my)>1?Math.atan2(-my,-mx):rnd(0,6.28);
