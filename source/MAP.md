@@ -47,7 +47,7 @@
 - **arsenal.js**（15KB）職業、遠程武器、新武器的技能：CLS 3、CKEY 12、cls 12、power 15、landed 17、from 37、leg 44、dash 81
 - **classes.js**（15KB）四個新職業：斯巴達戰士、蒙古戰士、豹戰士、關刀武將：bleed 30、XSK 80
 - **duel.js**（13KB）攻防克制：架勢、拼刀、鬥志、起手、配招：poise 9、execDm 17、gain 19、free_ 20、clash 27、kit 45、skOf 46、CAST 48
-- **core.js**（73KB）戰鬥核心（第三人稱、自由走動）：boss 71、ang 101、dist 101、off 104、coop 106、set 114、alive 118、push 316
+- **core.js**（74KB）戰鬥核心（第三人稱、自由走動）：boss 71、ang 101、dist 101、off 104、coop 106、set 114、alive 118、push 318
 - **beast.js**（13KB）野獸與陣營：near6 7、pickT 13、see 14、stay 14、mad 14、foeDmg 22、hitO 23、aoeAll 30
 - **hud.js**（30KB）鏡頭與戰鬥介面：INK 2、PAPER 2、GOLD 2、STEEL 2、blade 44、open 77、hud 96、draw 156
 - **skin.js**（14KB）共用外觀：漆木牌、黃銅、和紙：BRASS 8、DIM 8、title 31、key 31、keycap 36、mixC 61、icoU 98、wicoU 98
@@ -63,16 +63,17 @@
 - **tower-scene.js**（20KB）爬塔的場面、人物、身法和同伴：host 7、roll 16、join 27
 - **tower-boss.js**（9KB）爬塔 BOSS 的場地機制：split 29、rocks 34
 - **tower-orn.js**（21KB）爬塔的飾品：calm 36、PIX 39、state 65、mine_ 66、tagOf 73、dlg 77
-- **tower-coin.js**（5KB）爬塔的銀兩花在哪：again 11、level 17
+- **tower-coin.js**（5KB）爬塔的銀兩花在哪：used 9、again 11、level 17
 - **tower-ui.js**（8KB）爬塔的畫面：選卡、商店、神兵、右上角、我的搭配：TUI 5、art 11
 - **tryout.js**（4KB）練習場與大廳：隨時換職業、武器、招式：trying 6
 - **streak.js**（11KB）連戰奪刃：一對一，贏了拿走對手的武器，對手一場比一場聰明：STK 6、FEEL 12、begin 26、intro 51
 - **feel.js**（13KB）武器手感：每把武器自己的連段、節奏、距離、頓挫：FEEL2 46、feelO 73、feelF 73、feelD 79、feelGb 81、feelHold 86
 - **arms2.js**（12KB）第二批武器：細劍、齊眉棍、鏈錘、蛇腹劍
 - **versus.js**（10KB）單挑與團戰：兩套打法：duel 14、mir 34
-- **lesson.js**（13KB）教學關：一步一步做到才往下：LES 6、foe 8、txt 53、leave 67、skip 70、mode 81、tick 111、line 131
+- **lesson.js**（13KB）教學關：一步一步做到才往下：LES 6、foe 8、base 53、leave 68、skip 73、mode 84、tick 114、line 134
+- **newbie.js**（3KB）新玩家的第一場：def 7、why 18、keys 29
 - **ui.js**（24KB）選單介面（網頁元素）：esc 3、seg 11、flag 41、sub_ 65、tell 70、lobby 72、name 87、act 96
-- **guide.js**（9KB）說明書、遊戲介紹、更新紀錄：sec 8、keys 9、rows 10、ctl 18、tower 34
+- **guide.js**（9KB）說明書、遊戲介紹、更新紀錄：sec 8、rows 10、ctl 18、tower 34
 - **motion.js**（18KB）角色動作：骨盆、脊椎、腳步、慣性：spr 9、ease 25、wrapA 25、animate 40、lame 68
 - **motion2.js**（16KB）動作第二批：野獸的脊椎與撲擊、十二種絕技的專屬姿勢：bear 12、ULT 79
 - **motion3.js**（13KB）身體不穿模：手、手肘、武器避開軀幹和頭：inBody 9、reach 18、fitBody 20、fast 20
@@ -96,20 +97,20 @@
 
 改這些函式前要知道：右邊的檔案會依序再包一層。只列被包兩次以上的。
 
-- hud：classes、sandbox、tower-run、tower-path、tower-arms、tower-scene、tower-boss、tower-orn、tower-ui、tryout、streak、arms2、versus、lesson
+- hud：classes、sandbox、tower-run、tower-path、tower-arms、tower-scene、tower-boss、tower-orn、tower-ui、tryout、streak、arms2、versus、lesson、newbie
 - stepCoop：env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-boss、tower-orn、tryout、streak、versus、lesson
 - hitFoe：classes、env、tower-run、tower-arms、tower-scene、tower-orn、tower-coin、feel、arms2、versus、lesson
 - V3.render：env、brk、sandbox、lockon、tower-run、tower-arms、tower-scene、tower-boss、tryout、streak
+- hitP：classes、env、tower-run、tower-arms、tower-orn、tower-coin、arms2、versus、lesson、newbie
 - animate：motion2、feel-view、skillfx、arms2-view、arm-grade、art-people、detail、arm-look、foe-look
 - coopEvent：classes、env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-boss、arms2
-- hitP：classes、env、tower-run、tower-arms、tower-orn、tower-coin、arms2、versus、lesson
 - phase：env、brk、sandbox、tower-run、tower-path、tower-meta、tower-arms、tower-scene、tower-orn
 - Net.set：env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-orn、tower-coin
 - foeDown：lockon、tower-run、tower-arms、tower-scene、tower-boss、tower-coin、streak、lesson
 - readCoop：env、brk、sandbox、tower-run、tower-arms、tower-scene、tower-orn、tower-coin
+- startCoop：env、brk、sandbox、tower-run、streak、versus、newbie
+- take：classes、tower-arms、tower-scene、tower-orn、feel、arms2、newbie
 - execDm：tower-run、tower-arms、tower-scene、tower-orn、versus、lesson
-- startCoop：env、brk、sandbox、tower-run、streak、versus
-- take：classes、tower-arms、tower-scene、tower-orn、feel、arms2
 - evaded：tower-arms、tower-scene、tower-orn、tower-coin、lesson
 - mkFoe：sandbox、tower-path、tower-scene、tower-boss、arms2
 - swing：env、tower-arms、streak、feel、arms2

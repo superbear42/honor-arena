@@ -50,6 +50,7 @@ const L=[
   {t:()=>S.t%12<7?'先拉開，再一次打一個':'紅箭頭：看不到的敵人要出刀了',n:3,m:'real',ks:['s','n','d'],dm:.45,hp:.6,ev:'kill'}]},
  {nm:'單挑',s:[
   {t:()=>foe()&&foe().brk>0?'破勢了，處決他':'用學到的打倒他',m:'real',ks:['s'],df:1,dm:.7,hp:1,duel:1,ev:'kill'}]}];
+const BASE=4,base=()=>L.slice(0,BASE).every((_,i)=>done(i));   // 前四課必學，其餘進階
 const st=()=>L[S.i].s[S.k],txt=v=>typeof v==='function'?v():v;
 
 /* ---------- 開始、換步驟、結束 ---------- */
@@ -63,11 +64,13 @@ function step(k){S.k=k;S.n=S.t=S.v=S.ok=0;S.set.clear();E.props=[];const s=st(),
 function clear(){for(const f of S.f)coop.ents.delete(f.id);S.f=[];S.ft=0;coop.lock=null}
 function count(e){if(S.ok||S.end)return;S.n++;sfx.tick();if(S.n>=(st().n||1)){S.ok=.9;sfx.ok()}}
 function next(){if(S.k+1<L[S.i].s.length)return step(S.k+1);finish(1)}
-function finish(real){const i=S.i;if(real){SET.les|=1<<i;SET.trained=1;save()}S.ok=0;S.end=real?2:.01;clear();E.props=[];if(real){banner('學會了　'+L[i].nm,i+1<L.length&&!S.again?'下一課：'+L[i+1].nm:'','#8fdc78');sfx.crowd()}}
+function finish(real){const i=S.i;if(real){SET.les|=1<<i;if(base())SET.trained=1;save()}S.ok=0;S.end=real?2:.01;clear();E.props=[];if(real){banner('學會了　'+L[i].nm,i===BASE-1&&!S.again?'基本功都會了':i+1<L.length&&!S.again?'下一課：'+L[i+1].nm:'','#8fdc78');sfx.crowd()}}
 function leave(){if(coop)endCoop();S=null;Net.close();paused=false;sub_='';scene='les';render()}
 /* Enter 跳過這一步 */
 function key(c){if(!on()||c!=='Enter')return false;if(!S.end){sfx.ui();S.ok=0;S.k+1<L[S.i].s.length?step(S.k+1):skip()}return true}
-function skip(){if(S.i+1<L.length)start(S.i+1);else leave()}
+/* 必學做完先回選課頁，要不要學進階自己選 */
+const more=()=>S.i+1<L.length&&S.i!==BASE-1;
+function skip(){if(more())start(S.i+1);else leave()}
 /* 發生了一件事：是這一步要的就算一次 */
 function ev(k,e={}){if(!on()||S.ok||S.end)return;const s=st();if(s.ev==='mix'){const g=S.sit;if(g==='guard'?k==='bash'||k==='hit'&&e.fe:g==='atk'?k==='cut'||k==='perfect':k==='see'){count();S.sw=1.1}return}
   if([].concat(s.ev||[]).includes(k)&&(!s.if||s.if(e)))count()}
@@ -85,7 +88,7 @@ function swingAt(f){const w=st().w||(S.sit==='atk'&&st().m==='mix'?1.6:1.15),per
   f.state='recover';f.m.wind=w/.79;attackE(f,pick(['UL','UR','U','DL','DR']),0,.79);f.sq=null;f.feintAt=0}
 {const s0=stepE;stepE=function(f,dt,M,q=p){if(!on()||!f.le)return s0(f,dt,M,q);const m=mode(),s=st();f.cool=.8;f.punish=0;f.mad=0;f.role='atk';
   if(f.brk>0&&!f.lb){f.lb=1;f.brk=f.dur=4}else if(!(f.brk>0))f.lb=0;
-  if((m==='atk'||m==='peril')&&f.state==='ready'&&!S.ok&&!S.end&&(f.lt-=dt)<=0&&dist(f,p)<2.95&&off(f,p)<.4&&['ready','block','recover','emote'].includes(p.state))swingAt(f);
+  if((m==='atk'||m==='peril')&&f.state==='ready'&&!S.ok&&!S.end&&!ban&&(f.lt-=dt)<=0&&dist(f,p)<2.95&&off(f,p)<.4&&['ready','block','recover','emote'].includes(p.state))swingAt(f);
   s0(f,dt,M,q);if(m==='guard'&&f.state==='ready')f.gw=f.K==='k'?1:0;
   const P=s.pin&&s.pin();if(P&&f.state==='ready'&&Math.hypot(f.kx||0,f.ky||0)<.4){f.vx=f.vy=0;const D=Math.hypot(P.x-f.x,P.y-f.y),k=Math.min(1,2.6*dt/(D||1));f.x+=(P.x-f.x)*k;f.y+=(P.y-f.y)*k}}}
 {const h0=onCut;onCut=function(f,k,w){if(!f.le)h0(f,k,w)}}
@@ -109,7 +112,7 @@ function swingAt(f){const w=st().w||(S.sit==='atk'&&st().m==='mix'?1.6:1.15),per
 /* ---------- 每一格 ---------- */
 {const p0=pracTick;pracTick=function(){if(!on())return p0();coop.ph='fight';coop.wave=1}}
 function tick(dt){const s=st();S.t+=dt;coop.items.length=0;E.dropT=9;
-  if(S.end){if((S.end-=dt)<=0){if(!S.again&&S.i+1<L.length)start(S.i+1);else leave()}return}
+  if(S.end){if((S.end-=dt)<=0){if(!S.again&&more())start(S.i+1);else leave()}return}
   if(S.ok){if((S.ok-=dt)<=0){S.ok=0;next()}return}
   // 對手：倒下一秒後補上新的
   if(S.f.every(f=>f.state==='dead')&&(S.ft-=dt)<=0){if(s.m==='real'&&S.f.length)S.n=0;for(const f of S.f)coop.ents.delete(f.id);spawn();S.ft=1}
@@ -137,5 +140,7 @@ function panel_(){if(!on()||scene!=='fight'||paused||ban||S.end)return;const s=s
 const title=()=>'第 '+(S.i+1)+' 課　'+L[S.i].nm;
 /* ---------- 選課 ---------- */
 const first=()=>{const i=L.findIndex((_,i)=>!done(i));return i<0?0:i};
-const page=()=>{const f=first(),n=L.filter((_,i)=>done(i)).length;return`<div class="sheet les"><div class="shead"><h2>教學關</h2><span>${n} / ${L.length}</span><button class="btn main" data-a="lc:${f}">${n===0||n===L.length?'從頭開始':'繼續第 '+(f+1)+' 課'}</button><button class="btn" data-a="title">返回</button></div><div class="lg">${L.map((q,i)=>`<button data-a="lc:${i}"${done(i)?' class="ok"':''} aria-label="第 ${i+1} 課 ${q.nm}${done(i)?'，已學會':''}"><i>${i+1}</i><b>${q.nm}</b>${done(i)?'<em>會</em>':''}</button>`).join('')}</div></div>`};
+const card=(q,i)=>`<button data-a="lc:${i}"${done(i)?' class="ok"':''} aria-label="第 ${i+1} 課 ${q.nm}${done(i)?'，已學會':''}"><i>${i+1}</i><b>${q.nm}</b>${done(i)?'<em>會</em>':''}</button>`;
+const page=()=>{const f=first(),n=L.filter((_,i)=>done(i)).length,B=base(),go=`<button class="btn${B?'':' main'}" data-a="lc:${f}">${n===0||n===L.length?'從頭開始':'繼續第 '+(f+1)+' 課'}</button>`;
+  return`<div class="sheet les"><div class="shead"><h2>教學關</h2><span>${n} / ${L.length}</span>${B?'<button class="btn main" data-a="solo">去打一場</button>':''}${go}<button class="btn" data-a="title">返回</button></div><h3>必學</h3><div class="lg must">${L.slice(0,BASE).map(card).join('')}</div><h3>進階</h3><div class="lg">${L.slice(BASE).map((q,i)=>card(q,i+BASE)).join('')}</div></div>`};
 return{on,L,start,leave,key,skip,title,page,done,duel:()=>on()&&!!st().duel,get S(){return S}}})();

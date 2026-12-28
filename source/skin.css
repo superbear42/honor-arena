@@ -46,3 +46,6 @@ button.ver{padding:0;background:none}button.ver:hover,button.ver:focus-visible{c
 /* 更新紀錄：右邊的小箭頭表示可以點開 */
 .book .rel small::after{content:"";display:inline-block;margin-left:calc(var(--p)*7);border:calc(var(--p)*4) solid transparent;border-left-color:currentColor;border-right-width:0;vertical-align:0}
 .book .rel button[aria-expanded=true] small::after{border:calc(var(--p)*4) solid transparent;border-top-color:currentColor;border-bottom-width:0;margin-left:calc(var(--p)*5)}
+/* 沒選到的玩法也有短說明；教學關分必學和進階 */
+.modes button:not([aria-pressed=true]){grid-template-columns:auto 1fr auto}.modes em{font-style:normal;color:var(--steel)}
+.les .lg.must{grid-template-columns:repeat(2,minmax(0,1fr))}.les h3{margin:calc(var(--p)*6) 0 0;font-weight:400;font-size:inherit;color:var(--gold)}

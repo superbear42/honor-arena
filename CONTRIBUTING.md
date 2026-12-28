@@ -72,6 +72,7 @@ npm test
 | `node tests/tower-coin.js unit`、`flow`、`net` | 爬塔銀兩、換一批、商人、武器鍛造 |
 | `node tests/versus.js` | 單挑和團戰規則 |
 | `node tests/lesson.js` | 教學關，用真的按鍵把每一課做完 |
+| `node tests/newbie.js` | 新玩家的第一場：敵人在鏡頭前、按鍵提示、敗因、預設難度 |
 | `node tests/smooth.js` | 有沒有打鬥中臨時準備的著色器、貼圖分段繪製 |
 | `node tests/arms2.js` | 四把新武器、變招、衝刺擊 |
 | `node tests/arm-grade.js` | 武器鍛造後外觀有沒有改變 |
@@ -129,6 +130,7 @@ git push -u origin my-feature
 | `soundbank.json`、`SOUND-CREDITS.md` | 真實錄音的音效和樂器音色（建置時嵌進網頁）、素材來源與授權 |
 | `versus.js` | 單挑和團戰兩套敵人打法、相剋提示（接在 `arms2.js` 後面） |
 | `lesson.js` | 教學關（接在 `versus.js` 後面、`ui.js` 前面） |
+| `newbie.js` | 新玩家的按鍵提示和敗因（接在 `lesson.js` 後面、`ui.js` 前面） |
 | `guide.js` | 說明書、遊戲介紹、更新紀錄頁（接在 `ui.js` 後面）。更新紀錄由 `build.py` 從 `CHANGELOG.md` 嵌入；改了按鍵、攻防、爬塔、場地規則要改這裡的字 |
 | `smooth.js` | 減少載入和打鬥中的停頓、合併影子（插在 `view3.js` 最後面） |
 | `sandbox.js` | 大廳的自由沙盒、木人、陪練 |
