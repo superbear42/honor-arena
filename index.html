@@ -270,6 +270,9 @@ button.ver{padding:0;background:none}button.ver:hover,button.ver:focus-visible{c
 /* 更新紀錄：右邊的小箭頭表示可以點開 */
 .book .rel small::after{content:"";display:inline-block;margin-left:calc(var(--p)*7);border:calc(var(--p)*4) solid transparent;border-left-color:currentColor;border-right-width:0;vertical-align:0}
 .book .rel button[aria-expanded=true] small::after{border:calc(var(--p)*4) solid transparent;border-top-color:currentColor;border-bottom-width:0;margin-left:calc(var(--p)*5)}
+/* 沒選到的玩法也有短說明；教學關分必學和進階 */
+.modes button:not([aria-pressed=true]){grid-template-columns:auto 1fr auto}.modes em{font-style:normal;color:var(--steel)}
+.les .lg.must{grid-template-columns:repeat(2,minmax(0,1fr))}.les h3{margin:calc(var(--p)*6) 0 0;font-weight:400;font-size:inherit;color:var(--gold)}
 
 </style></head><body>
 <canvas id="v" aria-hidden="true"></canvas>
@@ -4677,8 +4680,8 @@ const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 /* 版本號：每次更新都要往上加。連線時每個人的版本必須一樣 */
 /* 場地比第一版大幾倍；所有位置都乘這個數，改這裡就全部跟著變 */
 const GS=1.3;
-const VER='1.28.2',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
-const SET={sens:100,vol:50,mus:80,shake:100,pix:1,inv:0,lk:0,blood:1,limb:1,auto:1,name:'',char:'s',df:1,mode:0,crs:0,map:0,ff:1,trained:0,les:0,lo:{},tower:0,tfl:1,stk:0};
+const VER='1.29.0',verCmp=(a,b)=>{const x=String(a).split('.').map(Number),y=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((x[i]||0)!==(y[i]||0))return(x[i]||0)<(y[i]||0)?-1:1;return 0},okVer=v=>/^\d{1,3}(\.\d{1,3}){1,2}$/.test(v)?v:'0';
+const SET={sens:100,vol:50,mus:80,shake:100,pix:1,inv:0,lk:0,blood:1,limb:1,auto:1,name:'',char:'s',df:0,mode:0,crs:0,map:0,ff:1,trained:0,ka:0,kb:0,kd:0,les:0,lo:{},tower:0,tfl:1,stk:0};
 try{const o=JSON.parse(localStorage.getItem('honor-set')||'{}');for(const k in SET)if(typeof o[k]===typeof SET[k])SET[k]=o[k]}catch(e){}
 function save(){try{localStorage.setItem('honor-set',JSON.stringify(SET))}catch(e){}}
 const rnd=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.random()*a.length|0],clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -7739,7 +7742,7 @@ const WAVES={
   3:{1:['ww','bw','t','bt','G'],2:['www','bbw','tw','tbw','Gw'],3:['wwwww','bbww','ttw','tbbw','Gt'],4:['wwwwww','bbbww','ttww','ttbbw','Gtw'],5:['wwwwwww','bbbwww','tttww','ttbbww','Gttw']},
   2:{1:['sskh','vdwww','snkhvd','tbwwsnk','BvGw'],2:['ssnkkh','vvdwwww','snkhvdw','ttbwwsnnk','BvdGww'],3:['ssnkkhv','vvdwwwwb','ssnkkhvvd','ttbwwssnkh','BvdsGwww'],
     4:['ssnkkhvv','vvddwwwwb','ssnkkhvvdd','ttbbwwssnkh','BvdsGwwww'],5:['sssnkkhvv','vvddwwwwbb','sssnkkkhvvd','ttbbwwssnkkh','BvdssGwwwb']}};
-const WTIP={0:['小心背後','狼會從側面撲咬，看準了擋','弓手的箭可以擋，抓準時機能打回去','野豬衝過來就往旁邊翻滾','紫光的招式不能擋，快閃開','老虎伏低就是要飛撲','最後的對手'],3:['狼會從側面撲咬，看準了擋','野豬撞空會撞牆暈倒','老虎伏低就是要飛撲','兩種野獸一起來了','紫光的招式不能擋，快閃開'],2:['讓他們先打，再撿便宜','維京人對上狼群','三個陣營搶一座擂台','野獸衝進戰場了','兩個霸主同時登場']};
+const WTIP={0:['他舉刀時，按 Q 擋','狼會從側面撲咬，看準了擋','弓手的箭可以擋，抓準時機能打回去','野豬衝過來就往旁邊翻滾','紫光的招式不能擋，快閃開','老虎伏低就是要飛撲','最後的對手'],3:['狼會從側面撲咬，看準了擋','野豬撞空會撞牆暈倒','老虎伏低就是要飛撲','兩種野獸一起來了','紫光的招式不能擋，快閃開'],2:['讓他們先打，再撿便宜','維京人對上狼群','三個陣營搶一座擂台','野獸衝進戰場了','兩個霸主同時登場']};
 const BG=['s','v','k','s','v','k','v'],ESC={s:'s',k:'k',v:'v',B:'v',w:'w',b:'b',t:'t',G:'g',n:'n',h:'h',d:'d'},NWV=()=>coop.md===4?TTOP:coop.md===5?STK.N:WAVES[coop.md][1].length;
 /* ================= 爬塔（PVE，五十層） =================
    每十層一個區域，第十層是 BOSS。樓層越高，敵人血量、盔甲、傷害、出手速度和頭腦都往上加；
@@ -7874,11 +7877,13 @@ function coopEvent(id,q){if(!coop)return;const f=coop.ents.get(q.id);
 function give(f,to){if(to===Net.me||!Net.peers.has(to))return;f.vs='';f.ep++;f.owner=to;f.tx=f.x;f.ty=f.y;f.tf=f.f;f.seen=clock;Net.send({k:'own',id:f.id,to,e:packE(f)})}
 
 /* ---------- 流程（房主決定） ---------- */
-function spawn(){if(coop.md===5)return STK.spawn();const c=coop,ids=[Net.me,...mates().filter(m=>m.st!=='dead').map(m=>m.id)],list=c.md===4?towerList(c.wave,clamp(ids.length,1,MAXP)):WAVES[c.md][clamp(ids.length,1,MAXP)][c.wave-1],a0=rnd(0,6.28),fk=k=>FOE[ESC[k]].an?'a':k==='B'?'v':FMAP[k]||k,G=c.br?[...new Set([...list].map(fk))]:null,gn={};
+/* 開場第一批人從鏡頭前方偏右進來（正前方會被自己的背擋住）：往那邊看，碰到擂台邊的方向 */
+function front(){const R=7.6*GS,x=Math.cos(coop.cy+.36),y=Math.sin(coop.cy+.36),b=p.x*x+p.y*y,t=-b+Math.sqrt(Math.max(0,b*b+R*R-p.x*p.x-p.y*p.y));return Math.atan2(p.y+t*y,p.x+t*x)}
+function spawn(){if(coop.md===5)return STK.spawn();const c=coop,ids=[Net.me,...mates().filter(m=>m.st!=='dead').map(m=>m.id)],list=c.md===4?towerList(c.wave,clamp(ids.length,1,MAXP)):WAVES[c.md][clamp(ids.length,1,MAXP)][c.wave-1],a0=c.id||c.pvp?rnd(0,6.28):front(),fk=k=>FOE[ESC[k]].an?'a':k==='B'?'v':FMAP[k]||k,G=c.br?[...new Set([...list].map(fk))]:null,gn={};
   // 分批進場：先來一半（至少每人一個），其餘排隊，隔幾秒補一批；霸主先到，大混戰每個陣營都先來一點
   let L=[...list];const N0=Math.max(ids.length,Math.ceil(L.length*(c.md===4?.6:.5)));
   if(G){const by=G.map(g=>L.filter(k=>fk(k)===g));L=[];for(let i=0;by.some(q=>q[i]);i++)for(const q of by)if(q[i])L.push(q[i])}else L.sort((a,b)=>/[BG]/.test(b)-/[BG]/.test(a));
-  const n0=G?Math.max(N0,G.length+1):N0,Q=L.map((k,i)=>{const g=G?fk(k):'';return[k,G?a0+G.indexOf(g)*6.283/G.length+(gn[g]=(gn[g]||0)+1)*.26-.4:a0+i*6.283/Math.min(n0,L.length)+rnd(-.2,.2)]});c.que=Q.slice(n0);c.qt=11;Q.slice(0,n0).forEach(([k,w],i)=>comeIn(k,w,ids[i%ids.length]))}
+  const n0=G?Math.max(N0,G.length+1):N0,Q=L.map((k,i)=>{const g=G?fk(k):'';return[k,G?a0+G.indexOf(g)*6.283/G.length+(gn[g]=(gn[g]||0)+1)*.26-.4:a0+i*6.283/Math.min(n0,L.length)+(c.id||c.pvp?rnd(-.2,.2):rnd(-.05,.05))]});c.que=Q.slice(n0);c.qt=11;Q.slice(0,n0).forEach(([k,w],i)=>comeIn(k,w,ids[i%ids.length]))}
 function comeIn(k,a,to){const c=coop,f=mkFoe(k,'e'+(++c.id)+'w'+c.wave,7.6*GS*Math.cos(a),7.6*GS*Math.sin(a));c.ents.set(f.id,f);if(to!==Net.me)give(f,to)}
 /* 補一批人進場：從離活著的玩家最遠的那一側進來，不會冒在背後 */
 function reinforce(){const c=coop,up=[...(alive()?[p]:[]),...mates().filter(m=>m.st!=='dead')],ids=up.map(m=>m===p?Net.me:m.id);if(!up.length)return;const n=Math.min(c.que.length,ids.length>3?3:ids.length>1?2:1),mx=up.reduce((s,m)=>s+m.x,0)/up.length,my=up.reduce((s,m)=>s+m.y,0)/up.length,a=Math.hypot(mx,my)>1?Math.atan2(-my,-mx):rnd(0,6.28);
@@ -10992,6 +10997,7 @@ const L=[
   {t:()=>S.t%12<7?'先拉開，再一次打一個':'紅箭頭：看不到的敵人要出刀了',n:3,m:'real',ks:['s','n','d'],dm:.45,hp:.6,ev:'kill'}]},
  {nm:'單挑',s:[
   {t:()=>foe()&&foe().brk>0?'破勢了，處決他':'用學到的打倒他',m:'real',ks:['s'],df:1,dm:.7,hp:1,duel:1,ev:'kill'}]}];
+const BASE=4,base=()=>L.slice(0,BASE).every((_,i)=>done(i));   // 前四課必學，其餘進階
 const st=()=>L[S.i].s[S.k],txt=v=>typeof v==='function'?v():v;
 
 /* ---------- 開始、換步驟、結束 ---------- */
@@ -11005,11 +11011,13 @@ function step(k){S.k=k;S.n=S.t=S.v=S.ok=0;S.set.clear();E.props=[];const s=st(),
 function clear(){for(const f of S.f)coop.ents.delete(f.id);S.f=[];S.ft=0;coop.lock=null}
 function count(e){if(S.ok||S.end)return;S.n++;sfx.tick();if(S.n>=(st().n||1)){S.ok=.9;sfx.ok()}}
 function next(){if(S.k+1<L[S.i].s.length)return step(S.k+1);finish(1)}
-function finish(real){const i=S.i;if(real){SET.les|=1<<i;SET.trained=1;save()}S.ok=0;S.end=real?2:.01;clear();E.props=[];if(real){banner('學會了　'+L[i].nm,i+1<L.length&&!S.again?'下一課：'+L[i+1].nm:'','#8fdc78');sfx.crowd()}}
+function finish(real){const i=S.i;if(real){SET.les|=1<<i;if(base())SET.trained=1;save()}S.ok=0;S.end=real?2:.01;clear();E.props=[];if(real){banner('學會了　'+L[i].nm,i===BASE-1&&!S.again?'基本功都會了':i+1<L.length&&!S.again?'下一課：'+L[i+1].nm:'','#8fdc78');sfx.crowd()}}
 function leave(){if(coop)endCoop();S=null;Net.close();paused=false;sub_='';scene='les';render()}
 /* Enter 跳過這一步 */
 function key(c){if(!on()||c!=='Enter')return false;if(!S.end){sfx.ui();S.ok=0;S.k+1<L[S.i].s.length?step(S.k+1):skip()}return true}
-function skip(){if(S.i+1<L.length)start(S.i+1);else leave()}
+/* 必學做完先回選課頁，要不要學進階自己選 */
+const more=()=>S.i+1<L.length&&S.i!==BASE-1;
+function skip(){if(more())start(S.i+1);else leave()}
 /* 發生了一件事：是這一步要的就算一次 */
 function ev(k,e={}){if(!on()||S.ok||S.end)return;const s=st();if(s.ev==='mix'){const g=S.sit;if(g==='guard'?k==='bash'||k==='hit'&&e.fe:g==='atk'?k==='cut'||k==='perfect':k==='see'){count();S.sw=1.1}return}
   if([].concat(s.ev||[]).includes(k)&&(!s.if||s.if(e)))count()}
@@ -11027,7 +11035,7 @@ function swingAt(f){const w=st().w||(S.sit==='atk'&&st().m==='mix'?1.6:1.15),per
   f.state='recover';f.m.wind=w/.79;attackE(f,pick(['UL','UR','U','DL','DR']),0,.79);f.sq=null;f.feintAt=0}
 {const s0=stepE;stepE=function(f,dt,M,q=p){if(!on()||!f.le)return s0(f,dt,M,q);const m=mode(),s=st();f.cool=.8;f.punish=0;f.mad=0;f.role='atk';
   if(f.brk>0&&!f.lb){f.lb=1;f.brk=f.dur=4}else if(!(f.brk>0))f.lb=0;
-  if((m==='atk'||m==='peril')&&f.state==='ready'&&!S.ok&&!S.end&&(f.lt-=dt)<=0&&dist(f,p)<2.95&&off(f,p)<.4&&['ready','block','recover','emote'].includes(p.state))swingAt(f);
+  if((m==='atk'||m==='peril')&&f.state==='ready'&&!S.ok&&!S.end&&!ban&&(f.lt-=dt)<=0&&dist(f,p)<2.95&&off(f,p)<.4&&['ready','block','recover','emote'].includes(p.state))swingAt(f);
   s0(f,dt,M,q);if(m==='guard'&&f.state==='ready')f.gw=f.K==='k'?1:0;
   const P=s.pin&&s.pin();if(P&&f.state==='ready'&&Math.hypot(f.kx||0,f.ky||0)<.4){f.vx=f.vy=0;const D=Math.hypot(P.x-f.x,P.y-f.y),k=Math.min(1,2.6*dt/(D||1));f.x+=(P.x-f.x)*k;f.y+=(P.y-f.y)*k}}}
 {const h0=onCut;onCut=function(f,k,w){if(!f.le)h0(f,k,w)}}
@@ -11051,7 +11059,7 @@ function swingAt(f){const w=st().w||(S.sit==='atk'&&st().m==='mix'?1.6:1.15),per
 /* ---------- 每一格 ---------- */
 {const p0=pracTick;pracTick=function(){if(!on())return p0();coop.ph='fight';coop.wave=1}}
 function tick(dt){const s=st();S.t+=dt;coop.items.length=0;E.dropT=9;
-  if(S.end){if((S.end-=dt)<=0){if(!S.again&&S.i+1<L.length)start(S.i+1);else leave()}return}
+  if(S.end){if((S.end-=dt)<=0){if(!S.again&&more())start(S.i+1);else leave()}return}
   if(S.ok){if((S.ok-=dt)<=0){S.ok=0;next()}return}
   // 對手：倒下一秒後補上新的
   if(S.f.every(f=>f.state==='dead')&&(S.ft-=dt)<=0){if(s.m==='real'&&S.f.length)S.n=0;for(const f of S.f)coop.ents.delete(f.id);spawn();S.ft=1}
@@ -11079,8 +11087,45 @@ function panel_(){if(!on()||scene!=='fight'||paused||ban||S.end)return;const s=s
 const title=()=>'第 '+(S.i+1)+' 課　'+L[S.i].nm;
 /* ---------- 選課 ---------- */
 const first=()=>{const i=L.findIndex((_,i)=>!done(i));return i<0?0:i};
-const page=()=>{const f=first(),n=L.filter((_,i)=>done(i)).length;return`<div class="sheet les"><div class="shead"><h2>教學關</h2><span>${n} / ${L.length}</span><button class="btn main" data-a="lc:${f}">${n===0||n===L.length?'從頭開始':'繼續第 '+(f+1)+' 課'}</button><button class="btn" data-a="title">返回</button></div><div class="lg">${L.map((q,i)=>`<button data-a="lc:${i}"${done(i)?' class="ok"':''} aria-label="第 ${i+1} 課 ${q.nm}${done(i)?'，已學會':''}"><i>${i+1}</i><b>${q.nm}</b>${done(i)?'<em>會</em>':''}</button>`).join('')}</div></div>`};
+const card=(q,i)=>`<button data-a="lc:${i}"${done(i)?' class="ok"':''} aria-label="第 ${i+1} 課 ${q.nm}${done(i)?'，已學會':''}"><i>${i+1}</i><b>${q.nm}</b>${done(i)?'<em>會</em>':''}</button>`;
+const page=()=>{const f=first(),n=L.filter((_,i)=>done(i)).length,B=base(),go=`<button class="btn${B?'':' main'}" data-a="lc:${f}">${n===0||n===L.length?'從頭開始':'繼續第 '+(f+1)+' 課'}</button>`;
+  return`<div class="sheet les"><div class="shead"><h2>教學關</h2><span>${n} / ${L.length}</span>${B?'<button class="btn main" data-a="solo">去打一場</button>':''}${go}<button class="btn" data-a="title">返回</button></div><h3>必學</h3><div class="lg must">${L.slice(0,BASE).map(card).join('')}</div><h3>進階</h3><div class="lg">${L.slice(BASE).map((q,i)=>card(q,i+BASE)).join('')}</div></div>`};
 return{on,L,start,leave,key,skip,title,page,done,duel:()=>on()&&!!st().duel,get S(){return S}}})();
+
+/* ================= 新玩家的第一場 =================
+   放在 lesson.js 之後、ui.js 之前。
+   一、還沒用熟的基本按鍵（攻擊、格擋、閃避）列在招式木牌右邊，各自用夠次數就不再出現；次數存在 SET.ka、kb、kd。
+   二、單人倒下時，依最後那一下怎麼中的給一句提示：NEWB.why()。 */
+const NEWB=(()=>{
+const KEYS=[['ka','左鍵','攻擊',12],['kb','Q','格擋',4],['kd','空白','閃避',5]];
+let cur=null,last=null,def=0,was='';
+const real=()=>!!coop&&!coop.prac&&scene==='fight';
+function used(k){const K=KEYS.find(q=>q[0]===k);if(SET[k]<K[3]){SET[k]++;save()}}
+
+/* ---------- 記下最後怎麼中招 ---------- */
+{const s0=startCoop;startCoop=function(q){cur=last=null;def=0;was='';s0(q)}}
+{const h0=hitP;hitP=function(f){if(!real())return h0(f);const h=p.hp,a=p.ap,b=p.state==='block',n=stat.perfect;cur=f;h0(f);cur=null;
+  if(stat.perfect>n||b&&p.hp>=h&&p.ap>=a&&!f.whiff){def++;used('kb')}}}
+{const t0=take;take=function(v,a,by){if(real()){const f=cur;
+    last={hv:!!(f&&f.hv),back:!!f&&off(p,f)>BACK,st:p.st,trap:by!==undefined,leap:!f&&by===undefined,near:upFoes().filter(o=>dist(o,p)<3.6).length}}
+  return t0(v,a,by)}}
+function why(){const l=last;if(!l)return'他舉刀時，按住 Q 擋';
+  if(l.trap)return'離機關和火藥桶遠一點';
+  if(l.hv)return'紫光不能擋，按空白鍵閃開';
+  if(l.leap)return'他撲過來時，按兩下空白鍵翻滾';
+  if(l.near>1)return'先跑開，再一個一個打';
+  if(!def)return'他舉刀時，按住 Q 擋';
+  if(l.st<20)return'體力見底就擋不住，先退開喘口氣';
+  if(l.back)return'別背對他，按 Tab 鎖定';
+  return'盾牌亮起的瞬間按 Q，可以彈開'}
+
+/* ---------- 基本按鍵 ---------- */
+function keys(){if(!real()||endT||!alive()||wheel)return;
+  if(p.state!==was){if(p.state==='strike')used('ka');if(p.state==='dodge'||p.state==='roll'&&was!=='dodge')used('kd');was=p.state}
+  const x=Math.max(210,Math.min(W/2-66,W-206))+140;let y=H-54;
+  for(const[k,c,t,n]of KEYS){if(SET[k]<n)text(t,x+keycap(x,y,c)+4,y+1,PAPER);y+=17}}
+{const h0=hud;hud=function(){h0();keys()}}
+return{why,keys}})();
 
 /* ================= 選單介面（網頁元素） ================= */
 const MODES=[0,3,2,1,4,5],SAY=['來戰！','等我一下','手下留情','再來一場'];
@@ -11096,7 +11141,7 @@ const seg=(a,L,v,dis)=>`<div class="seg">`+L.map((t,i)=>`<button data-a="${a}:${
 const floorSeg=(v,lk)=>`<div class="seg">`+TSTART.map(n=>`<button data-a="tfl:${n}" aria-pressed="${n===v}"${lk||n>(SET.tower|0)+1?' disabled':''}>${n}</button>`).join('')+'</div>';
 const MAPN=['輪流',...MAP.ALL.map(k=>MAP.NM[k])];
 /* 玩法：名稱與一句說明，順序跟 MODES 一樣 */
-const MNM=['闖關','猛獸場','大混戰','玩家混戰','爬塔','連戰奪刃'],MTIP=['人和野獸輪番上場，共七波','全是野獸，最後是獸王巨熊','各陣營互相攻擊，坐收漁利','玩家互打，先贏兩回合獲勝','五十層，每十層一個 BOSS','一對一，贏了就拿走對手的武器'];
+const MNM=['闖關','猛獸場','大混戰','玩家混戰','爬塔','連戰奪刃'],MSH=['人獸七波','只打野獸','陣營亂鬥','玩家互打','爬五十層','贏了拿武器'],MTIP=['人和野獸輪番上場，共七波','全是野獸，最後是獸王巨熊','各陣營互相攻擊，坐收漁利','玩家互打，先贏兩回合獲勝','五十層，每十層一個 BOSS','一對一，贏了就拿走對手的武器'];
 const hasPn=()=>boxed()&&!!BOX.pn,key=k=>`<kbd>${k}</kbd>`;
 /* 可以點的小方塊；data-t 是滑過去時在面板底下顯示的一句說明 */
 const chip=(a,t,on,tip,dis)=>`<button data-a="${a}" aria-pressed="${!!on}" data-t="${esc(tip||'')}"${dis?' disabled':''}>${t}</button>`;
@@ -11118,7 +11163,7 @@ for(const t of['mouseover','focusin'])ui.addEventListener(t,e=>{const q=ui.query
 /* 右側面板：規則 */
 function pnRule(){const h=lobby.host(),lk=!Net.state.host||!!lobby.goT,on=Net.on;
   return`<aside class="pn" aria-label="規則"><header><h2>規則</h2><button class="btn x" data-a="pn" aria-label="關閉">Esc</button></header>${lk&&on?'<p class="pas">由房主決定</p>':''}
-  <div class="modes">${MODES.map((m,i)=>m===1&&!on||m===5&&on?'':`<button data-a="mode:${i}" aria-pressed="${h.mode===m}"${lk?' disabled':''}>${im(MIC[i],h.mode===m?'#fff3c4':BRASS)}<b>${MNM[i]}</b>${h.mode===m?`<small>${MTIP[i]}</small>`:''}</button>`).join('')}</div>
+  <div class="modes">${MODES.map((m,i)=>m===1&&!on||m===5&&on?'':`<button data-a="mode:${i}" aria-pressed="${h.mode===m}"${lk?' disabled':''}>${im(MIC[i],h.mode===m?'#fff3c4':BRASS)}<b>${MNM[i]}</b>${h.mode===m?`<small>${MTIP[i]}</small>`:`<em>${MSH[i]}</em>`}</button>`).join('')}</div>
   ${h.mode===4?`<div class="ln"><span>起點</span>${floorSeg(h.tf||1,lk)}</div><p class="tip">${SET.tower?'最高第 '+SET.tower+' 層。':''}打倒 BOSS 會解鎖新起點</p>`:`<div class="ln"><span>難度</span><div class="chips">${DIFF.map((d,i)=>chip('rdf:'+i,d.nm,h.df===i,d.tip,lk)).join('')}</div></div>
   <div class="ln"><span>地圖</span><div class="chips">${MAPN.map((t,i)=>chip('rmap:'+i,t,(h.map|0)===i,'',lk)).join('')}</div></div>
   ${on&&h.mode!==1?`<div class="ln"><span>誤傷</span><div class="chips">${chip('ff:0','關',!h.ff,'砍不到隊友',lk)}${chip('ff:1','開',h.ff,'砍到隊友會受傷',lk)}</div></div>`:''}<p class="tip" role="status">${esc(BOX.tip||DIFF[h.df].tip)}</p>`}</aside>`}
@@ -11135,7 +11180,7 @@ const PAGES={
   pause:()=>{if(LES.on())return`<div class="sheet slim"><h2>暫停</h2>${nav([['resume','繼續'],['lskip','跳過這課'],['les','選課'],['set','設定'],['quit','離開']])}</div>`;const M=TUI.sheet();return`<div class="sheet ${M?'two':'slim'}"><div><h2>${Net.on?'選單':'暫停'}</h2>${nav([['resume','繼續'],['set','設定'],['help','說明書'],['quit',Net.on?'離開房間':'離開']])}</div>${M}</div>`},
   menu:()=>{const M=TUI.sheet();return`<div class="sheet ${M?'two':'slim'}"><div><h2>選單</h2>${nav([['back','繼續'],['set','設定'],['help','說明書'],['quit',Net.on?'離開房間':'回主選單']])}</div>${M}</div>`},
   end:()=>{const pv=coop.pvp,w=pv||coop.over==='win',me=Net.peers.get(Net.me),P=[{n:(me?me.name:'你'),me:1,c:Net.state.char,s:[stat.kills,Math.round(stat.dmg),stat.perfect,stat.rev]},...mates().map(m=>({n:m.name,c:m.char,s:m.s}))],best=i=>P.length>1?P.reduce((a,b)=>b.s[i]>a.s[i]?b:a):null,T=pv?[['首席打手',1]]:[['救命恩人',3],['格擋大師',2],['首席打手',1]],tt=new Map();for(const[t,i]of T){const b=best(i);if(b&&b.s[i])tt.set(b,t)}
-    return`<div class="res${P.length>3?' many':''}${w?' win':''}"><i class="stamp" aria-hidden="true">${pv?'霸':w?'勝':'敗'}</i><h2${w?' class="ttl"':''}>${coop.md===5?STK.title():pv?esc(nameOf(coop.champ))+' 稱霸擂台':w?(coop.md===4?'登上塔頂':'擂台是你們的'):'倒在第 '+coop.wave+(coop.md===4?' 層':' 波')}</h2><p>${coop.md===5?esc(STK.note()):pv?'打了 '+coop.wave+' 個回合':w?(coop.md===4?'五十層全部打通':DIFF[coop.df].nm+'難度，全部打完'):P.length>1?'倒地的隊友可以按 R 救起來':'先跑開，再一個一個打'}</p><table><tr><th>名字</th><th>擊倒</th><th>傷害</th><th>彈刀</th>${P.length>1&&!pv?'<th>救援</th>':''}</tr>${P.map(q=>`<tr${q.me?' class="me"':''}><td><i>${GLY[q.c]||''}</i><span>${esc(q.n)}${tt.get(q)?`<small>${tt.get(q)}</small>`:''}</span></td>${q.s.slice(0,P.length>1&&!pv?4:3).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table><div class="row">${Net.on?'<button class="btn main" data-a="lobby">回到大廳</button>':'<button class="btn main" data-a="again">再打一次</button><button class="btn" data-a="lobby">換職業</button>'}</div></div>`.replace('擂台是你們的',P.length>1?'擂台是你們的':'擂台是你的')},
+    return`<div class="res${P.length>3?' many':''}${w?' win':''}"><i class="stamp" aria-hidden="true">${pv?'霸':w?'勝':'敗'}</i><h2${w?' class="ttl"':''}>${coop.md===5?STK.title():pv?esc(nameOf(coop.champ))+' 稱霸擂台':w?(coop.md===4?'登上塔頂':'擂台是你們的'):'倒在第 '+coop.wave+(coop.md===4?' 層':' 波')}</h2><p>${coop.md===5?esc(STK.note()):pv?'打了 '+coop.wave+' 個回合':w?(coop.md===4?'五十層全部打通':DIFF[coop.df].nm+'難度，全部打完'):P.length>1?'倒地的隊友可以按 R 救起來':NEWB.why()}</p><table><tr><th>名字</th><th>擊倒</th><th>傷害</th><th>彈刀</th>${P.length>1&&!pv?'<th>救援</th>':''}</tr>${P.map(q=>`<tr${q.me?' class="me"':''}><td><i>${GLY[q.c]||''}</i><span>${esc(q.n)}${tt.get(q)?`<small>${tt.get(q)}</small>`:''}</span></td>${q.s.slice(0,P.length>1&&!pv?4:3).map(v=>`<td>${v}</td>`).join('')}</tr>`).join('')}</table><div class="row">${Net.on?'<button class="btn main" data-a="lobby">回到大廳</button>':'<button class="btn main" data-a="again">再打一次</button><button class="btn" data-a="lobby">換職業</button>'}</div></div>`.replace('擂台是你們的',P.length>1?'擂台是你們的':'擂台是你的')},
   tkit:()=>pnKit(),
   /* 開打前的沙盒：四個角落各一件事，其他收進面板 */
   box:()=>{const S=lobby.seats(),me=Net.state,h=lobby.host(),on=Net.on,mi=MODES.indexOf(h.mode),need=lobby.why();
@@ -11229,7 +11274,7 @@ addEventListener('pagehide',()=>Net.close());
    職業、武器、招式、難度、玩法直接讀遊戲資料，改數值或加武器不用改這裡。
    更新紀錄由 build.py 從 ../CHANGELOG.md 嵌進來，每版只要改 CHANGELOG.md 再建置。
    改規則時（按鍵、攻防、爬塔、場地）要一起改這裡的字。 */
-const NOTES=[["1.28.2","2026/12/28",["第一次進場的停頓變短：場景的地板和牆改成在載入畫面和選單裡先畫好，換地圖時也比較不會停。","打鬥中偶爾頓一下的問題：擊中的火光等特效改成載入時就準備好，不再打到一半才準備。","人多的時候更順：每個人的影子改成一次畫完，畫面看起來和原本一樣。","自動降低畫質時不會再停一大下。"]],["1.28.1","2026/12/28",["近身時鏡頭會往旁邊讓開，看得到對手的起手動作，不再被自己的背擋住。","打鬥文字不再蓋住角色：說明放上方，短字放在對手旁邊。打鬥中靠近掉落物只顯示名字。","靠近鏡頭的火花和刀光變小變淡。","修正結算標題斷行、倒地後角色變全白、爬塔選卡時標題重疊、連戰奪刃右上燈籠擠到對手名字。","敵人或攤子擋在鏡頭前面時會變半透明，看得到自己和對手。","爬塔頭目不再同時出現兩條血條。","大廳、練習場和教學關的提示文字換位置，不蓋住角色，也不互相重疊。"]],["1.28.0","2026/12/28",["新增教學關：十三課，從走位、連段、格擋教到彈刀處決、騙招、破防、截擊、識破、招式絕技、場地、以一打三和單挑。做到了才進下一步，可以跳過，也可以挑一課重練。","練習場改成純自由練習。"]],["1.27.0","2026/12/28",["「操作說明」改成「說明書」，重寫成八頁：介紹、按鍵、攻防、職業、武器、玩法、爬塔、場地。","主選單新增「更新紀錄」，每一版改了什麼在遊戲裡就看得到。"]],["1.26.0","2026/12/28",["單挑改成攻防換手：敵人會連續出刀，連續彈刀破勢最快。看到紫光突刺，往前閃可以識破。","團戰敵人會輪流上，各兵種打法不同。處決時不會受傷，重兵器會誤傷自己人。","剋到對方時出現金字，被剋到時出現紅字。"]],["1.25.0","2026/12/28",["音樂和音效全部換新，改用真實錄音，九首配樂重寫。","打開網頁先顯示載入畫面。遊戲檔變大，第一次開啟要多下載約 3 MB。"]],["1.24.0","2026/12/28",["四把新武器：細劍、齊眉棍、鏈錘、蛇腹劍，部分敵人也會拿。","近戰武器多了變招（左鍵連段打到一半按右鍵）和衝刺擊（跑起來的第一刀）。","角色骨骼修正：轉身方向改正，肩、肘、手腕、腰限制在真人能彎的範圍。衣襬、刀鞘、尾巴和長武器比較不會穿進身體。","配裝面板的武器改成圖示，名字和說明在下面。","修正：v1.23.0 的武器鍛造後，外觀沒有改變。","修正：地板偶爾整片閃成暗紫色。"]],["1.23.0","2026/12/28",["爬塔銀兩重新分配：賺得少一點，價格一區比一區貴。獎勵可以花錢換一批，打倒 BOSS 後會遇到商人，武器能鍛造三階，沒受傷過層多拿銀兩。鍛到頂後可以用銀兩買塔印。","武器升級後外表也會變：精鍛擦亮、名鍛發青光、絕世黑底金刃，隊友也看得到。","爬塔新增九個飾品，每格現在各有七個可以挑。","敵兵有六種新造型，各有三款頭和三種配色；玩家多了飄帶和腳下微光。描邊顏色：自己金色、隊友綠色、敵人暗紅。","修正：進過城堡或雪地後，角色會一直偏暗。","開場的武器提示縮短，不再橫跨整個畫面。"]],["1.22.1","2026/12/27",["爬塔戰鬥中，右上角只留銀兩、飾品和神兵的能量，最多兩行。卡片改到按 Esc 的「我的搭配」看。"]],["1.22.0","2026/12/27",["二十把武器各有自己的連段、節奏、距離和頓挫：拳套五連打最快；大鎚兩下最慢，但舉起後不會被打斷；長武器刀尖最痛、貼身變弱。","武器說明改成先講優點，再講弱點。","40 個武器招式和 6 種武學都有自己的起手、出招動作和像素特效，隊友和對手放招時大家都看得到。","放招時武器比較不會穿進身體。","收割不再出現紫色圓圈，因為那招擋得住。"]],["1.21.0","2026/12/27",["整個介面重新設計：主選單、連線、設定、說明、配招和爬塔畫面都改成漆木牌外觀。","戰鬥畫面改成刀身血條和燈籠，不能擋的招提醒更明顯。","爬塔的十把神兵各有專屬模型。","爬塔新增十二個飾品，每個改變一條戰鬥規則，也各有一個代價。","修正：電腦載入地圖卡住太久時，連線會誤把隊友當成斷線。"]],["1.20.0","2026/12/27",["新的單人玩法「連戰奪刃」：一對一連打十二場，贏了就拿走對手的武器，場間可以用滾輪或數字鍵換。","對手一場比一場聰明，還會研究你的習慣；最後一場是你的影子。十二場的血量和傷害倍率都一樣。","修正一直換地圖時，顯示卡記憶體會慢慢增加。"]],["1.19.0","2026/12/27",["十二個職業都有自己的特色裝備，例如披風、頭飾、面具、刀鞘，披風會隨動作擺動。","六張地圖的地面、圍牆、天空和光影重畫成精緻像素風。"]],["1.18.0","2026/12/27",["拿長武器跑步的姿勢重做：刀和斧扛在肩前，長槍夾在身側，步伐更自然。","手、手肘和武器會避開身體，左手會握在刀柄上。","角色改成更精緻的像素風：固定色盤、亮邊、像素格表面。","兵器碰撞會噴出會彈跳的方塊火星。"]],["1.17.0","2026/12/27",["練習場和大廳可以隨時換職業、武器、C 招式、V 絕技：按 1 到 4 直接換，再用滾輪前後選。","按 B 打開新的配裝面板，鏡頭會轉到角色側前方，選招式會馬上示範。","正式比賽按 1 到 8 做動作照舊。"]],["1.16.0","2026/12/27",["多人連線從最多 3 人改成 2 到 5 人，闖關、猛獸場、大混戰、玩家混戰、爬塔都可以。房間滿了會提示。","人越多，敵人也越多。","三人以上時，大廳的名單改成直排。","「三人混戰」改名「玩家混戰」，第一回合大家會分開站。"]],["1.15.0","2026/12/27",["四種野獸的動作重做：跑步時脊椎會彎，撲擊、揮爪、咬人都有清楚的準備動作。","十二種絕技各有專屬的起手姿勢，遠遠看就能分辨是哪一招。","只改外觀，起手時間、判定和傷害都沒有變。"]],["1.14.0","2026/12/27",["五個 BOSS 都有新的場地招式：","第 10 層：落石，引牠自己站進圈裡會砸到牠。","第 20 層：煙遁和分身。","第 30 層：槍陣和盾陣，旁邊還有嘍囉時傷害減半。","第 40 層：火圈會越縮越小。","第 50 層：前面的招式都會用。","落石、煙遁、槍陣擋不住，落下前會有紫圈或紫線和警告聲，可以翻滾躲開。","敵人血量改成每區先鬆後緊：剛打倒 BOSS 後比較輕鬆，越接近下一個 BOSS 越硬。BOSS 血量比上一版多約一成。"]],["1.13.0","2026/12/27",["有些樓層會有特別的場面：守旗、獵首、單挑、亂鬥、天火、救人、埋伏。選路時就看得到。","每區第 8 層會遇到宿敵，他每次回來都更強。","選路多了鐵匠（淬鍊武器、覺醒神兵）和酒館（花銀兩請傭兵）。","新增三個事件。","新增「身法」和「同伴」兩個流派，連同合體卡共十三張新卡。神兵「燕雙飛」改算身法流。"]],["1.12.0","2026/12/27",["新增十把神兵，各有自己的打法，例如「聽雷」彈刀存雷、「連星」射箭留星再近身引爆。每區第 3 層可以拿，手上要拿著那把武器才有效。","每把神兵有兩種覺醒，下一次遇到時二選一。第 30 層起可以兩種都要。","打倒 BOSS 後可以淬鍊武器，共八種，最多同時兩種。","有四把神兵要先用塔印解鎖。","結算畫面會寫出每個人用的神兵。"]],["1.11.0","2026/12/27",["六張地圖都換成夜景祭典，各有自己的顏色和燈光。","新增燈籠串、火盆、攤位等裝飾，以及螢火蟲、火星、雪、天燈、煙火。","燈籠被打壞時，它的光也會熄掉。","電腦跑不動時會自動減少粒子。","只改畫面，場地大小、障礙物和戰鬥都沒有變。"]],["1.10.0","2026/12/27",["場內的障礙物可以打壞：先出現裂痕，再碎掉。碎掉後可以走過去，也不能再拿來擋刀擋箭。","石柱、松樹、竹叢會倒下砸人，倒下前地上有圈提示。","各地圖新增攤子和木桶堆。","每一波，或爬塔每一層開始時，障礙物會復原。"]],["1.9.0","2026/12/27",["角色動作和骨骼重做：腰會彎，重心更低，走路時腳不會在地上滑，每個職業有自己的站姿。","倒地改成先軟膝再倒下，有時會往前倒。","修正拿大太刀、薙刀、大鐮刀、弩時左手不見的問題。","只改外觀，出招時間、判定和傷害都沒有變。"]],["1.8.0","2026/12/27",["每過第 2、5、7、10 層可以三選一拿獎勵，按 1、2、3 選。共 29 張卡：彈刀、流血、火焰、重擊、場景五個流派，加上有代價的卡，以及湊齊兩個流派才會出現的合體卡。拿到同一張會升級。","上樓前可以選路：普通、精英、休息、商店、事件。連線時三人投票。精英比較難，但多一次獎勵。","新增銀兩，可以在商店買卡、補給、丟掉代價卡。","新增塔印：每過 5 層拿到，打倒 BOSS 再多 2 個，輸了也留著。可以解鎖新卡、新事件和開局方式，不會增加血量或攻擊。","新的爬塔結算畫面，列出每個人的流派和卡片。","其他玩法不受影響。"]],["1.7.0","2026/12/27",["修正狂暴或戰吼中，起手時挨打會讓遊戲停住的問題。","武士：彈刀回體力，反擊更痛。忍者：閃過後的下一刀和背刺更痛，煙霧彈五秒並回體力。這兩個特長現在對玩家也有效。","騎士：護甲更耐用，護甲還在時不容易被破勢；盾擊和盾牆衝鋒更痛。","決鬥加成提高到 1.5 倍，可以指定玩家，獲勝會回血、回鬥志。角鬥士打倒玩家也會回血。","套馬索更痛，鎖鐮傷害略升；聖護補的護甲從 45 降為 32，一文字略降。"]],["1.6.1","2026/12/27",["設定多了「沒鎖定時」，每個人可以自己選：角色面向敵人（預設）、鏡頭也跟著轉、自己轉視角（原本的方式）。","設定頁的「完成」移到標題旁邊。"]],["1.6.0","2026/12/27",["大廳重做，字變少。開打前就是自由沙盒：三個人在同一個場地，可以操作角色、試武器和招式、打木人、叫陪練。","戰鬥中的招式列改版，冷卻會顯示剩餘秒數。","背後有不能擋的招時，提示文字移到畫面下方，不再蓋住敵人。"]],["1.5.0","2026/12/27",["不會再被打到動不了：連續挨打時僵住的時間會越來越短，第三下有保護。挨打時按空白鍵可以掙脫（花 32 體力，冷卻 7 秒）。","同時圍攻你的敵人最多兩個，敵人改成分批進場，波與波之間的休息變長。","狂按格擋彈不開刀，還會多耗體力；按住不放照樣擋得住。","出招前的準備動作拉長，動作和刀光放大，比較看得清楚。","不能擋的招有紫光、紫字、警告聲和方向標記，配招說明也會標「（不能擋）」。","場地放大三成，玩家體力上限提高到 140，場上的道具變少、效果變弱。","換上新的低多邊形模型。"]],["1.4.0","2026/12/27",["新玩法「爬塔」，由 BEnser16 製作：五十層，單人或三人合作。","每十層一個區域和地圖，敵人的血量、盔甲、傷害、出手速度和頭腦逐層提高，所以爬塔不用選難度。","第 10、20、30、40、50 層是 BOSS：裂山巨熊、忍首 影丸、鐵壁將軍、血斧狂王、塔主 天下無雙。","打倒 BOSS 後體力和護甲全滿、體力上限和傷害提高，並解鎖下一區的起點（第 11、21、31、41 層）。","人物、武器、野獸，以及夕照、城堡和峽灣場景換上新的三渲二美術，保留像素感。設定的「像素大小」多了「清晰」。","修正霸主的手被砍斷後再打倒他，走近掉落物會讓遊戲卡住的問題。"]],["1.3.1","2026/12/27",["修好敵人死掉後會閃爍的問題，屍體現在會慢慢沉進地面。","快要消失的地上裝備不再一閃一閃，改成輕輕縮放。","開始公開原始碼（source/）。"]],["1.3.0","2026/12/27",["新增場景互動：把人撞上柱子、圍欄或別人都會受傷。按 X 可以丟木箱、油罐、火藥桶，旁邊沒東西就是肩撞。油碰到火會燒，火藥桶會連環爆。","每張地圖有自己的機關：夕照的戰鼓、城堡的投石、峽灣的火盆、竹林會倒的竹子、雪嶺的冰面、競技場的地刺。敵人也會丟東西、推你去撞機關，也會躲。","修正主選單標題上緣被切掉、撿裝備的提示壓到武器名稱。"]],["1.2.0","2026/12/27",["攻防重做：新增架勢條，彈刀、推撞、拼刀會累積對方的架勢，滿了就能處決。技能改成花「鬥志」，有起手動作，會被打斷，也能收招騙人。","同一個職業可以選不同招式：六種武學、每個職業三種絕技，在單人頁或大廳按「配招」。","新增四個職業（共 12 種）、四把武器（共 20 把）和三張地圖：竹林、雪嶺、競技場（共六張）。","新增音樂和音效。","主選單和大廳會顯示版本號；版本不同時不能同房，並會提示是誰的版本比較舊。"]],["1.1.2","2026/12/27",["修好忍者隱身：連線時其他玩家完全看不到、也鎖定不到隱身的人，出手或被打中才會現身。"]],["1.1.1","2026/12/27",["修掉大混戰和三人混戰裡敵人可能打不死、整波卡住的問題。"]],["1.1.0","2026/12/27",["武器增加到 16 把，職業增加到 8 種。","敵人會依情況換目標。"]],["1.0.0","2026/12/27",["網站第一次上線：第三人稱自由走動、三人連線大廳，四種玩法（闖關、猛獸場、大混戰、三人混戰）和五級難度。"]]];
+const NOTES=[["1.29.0","2026/12/28",["開場第一批敵人會出現在眼前，不再一開打就在背後。","剛開始玩時，招式旁邊會列出左鍵攻擊、Q 格擋、空白鍵閃避，各自用熟了就不再出現。","單人倒下時，會看你怎麼輸的給提示。","沒玩過的人預設「新手」難度，已經玩過的人維持自己的設定。","教學關分成必學四課和進階九課，學完必學可以直接去打一場。","教學關的課名收起來之後，對手才會出招，不再蓋住「不能擋」。","選玩法時，每一種都有一句短說明。"]],["1.28.2","2026/12/28",["第一次進場的停頓變短：場景的地板和牆改成在載入畫面和選單裡先畫好，換地圖時也比較不會停。","打鬥中偶爾頓一下的問題：擊中的火光等特效改成載入時就準備好，不再打到一半才準備。","人多的時候更順：每個人的影子改成一次畫完，畫面看起來和原本一樣。","自動降低畫質時不會再停一大下。"]],["1.28.1","2026/12/28",["近身時鏡頭會往旁邊讓開，看得到對手的起手動作，不再被自己的背擋住。","打鬥文字不再蓋住角色：說明放上方，短字放在對手旁邊。打鬥中靠近掉落物只顯示名字。","靠近鏡頭的火花和刀光變小變淡。","修正結算標題斷行、倒地後角色變全白、爬塔選卡時標題重疊、連戰奪刃右上燈籠擠到對手名字。","敵人或攤子擋在鏡頭前面時會變半透明，看得到自己和對手。","爬塔頭目不再同時出現兩條血條。","大廳、練習場和教學關的提示文字換位置，不蓋住角色，也不互相重疊。"]],["1.28.0","2026/12/28",["新增教學關：十三課，從走位、連段、格擋教到彈刀處決、騙招、破防、截擊、識破、招式絕技、場地、以一打三和單挑。做到了才進下一步，可以跳過，也可以挑一課重練。","練習場改成純自由練習。"]],["1.27.0","2026/12/28",["「操作說明」改成「說明書」，重寫成八頁：介紹、按鍵、攻防、職業、武器、玩法、爬塔、場地。","主選單新增「更新紀錄」，每一版改了什麼在遊戲裡就看得到。"]],["1.26.0","2026/12/28",["單挑改成攻防換手：敵人會連續出刀，連續彈刀破勢最快。看到紫光突刺，往前閃可以識破。","團戰敵人會輪流上，各兵種打法不同。處決時不會受傷，重兵器會誤傷自己人。","剋到對方時出現金字，被剋到時出現紅字。"]],["1.25.0","2026/12/28",["音樂和音效全部換新，改用真實錄音，九首配樂重寫。","打開網頁先顯示載入畫面。遊戲檔變大，第一次開啟要多下載約 3 MB。"]],["1.24.0","2026/12/28",["四把新武器：細劍、齊眉棍、鏈錘、蛇腹劍，部分敵人也會拿。","近戰武器多了變招（左鍵連段打到一半按右鍵）和衝刺擊（跑起來的第一刀）。","角色骨骼修正：轉身方向改正，肩、肘、手腕、腰限制在真人能彎的範圍。衣襬、刀鞘、尾巴和長武器比較不會穿進身體。","配裝面板的武器改成圖示，名字和說明在下面。","修正：v1.23.0 的武器鍛造後，外觀沒有改變。","修正：地板偶爾整片閃成暗紫色。"]],["1.23.0","2026/12/28",["爬塔銀兩重新分配：賺得少一點，價格一區比一區貴。獎勵可以花錢換一批，打倒 BOSS 後會遇到商人，武器能鍛造三階，沒受傷過層多拿銀兩。鍛到頂後可以用銀兩買塔印。","武器升級後外表也會變：精鍛擦亮、名鍛發青光、絕世黑底金刃，隊友也看得到。","爬塔新增九個飾品，每格現在各有七個可以挑。","敵兵有六種新造型，各有三款頭和三種配色；玩家多了飄帶和腳下微光。描邊顏色：自己金色、隊友綠色、敵人暗紅。","修正：進過城堡或雪地後，角色會一直偏暗。","開場的武器提示縮短，不再橫跨整個畫面。"]],["1.22.1","2026/12/27",["爬塔戰鬥中，右上角只留銀兩、飾品和神兵的能量，最多兩行。卡片改到按 Esc 的「我的搭配」看。"]],["1.22.0","2026/12/27",["二十把武器各有自己的連段、節奏、距離和頓挫：拳套五連打最快；大鎚兩下最慢，但舉起後不會被打斷；長武器刀尖最痛、貼身變弱。","武器說明改成先講優點，再講弱點。","40 個武器招式和 6 種武學都有自己的起手、出招動作和像素特效，隊友和對手放招時大家都看得到。","放招時武器比較不會穿進身體。","收割不再出現紫色圓圈，因為那招擋得住。"]],["1.21.0","2026/12/27",["整個介面重新設計：主選單、連線、設定、說明、配招和爬塔畫面都改成漆木牌外觀。","戰鬥畫面改成刀身血條和燈籠，不能擋的招提醒更明顯。","爬塔的十把神兵各有專屬模型。","爬塔新增十二個飾品，每個改變一條戰鬥規則，也各有一個代價。","修正：電腦載入地圖卡住太久時，連線會誤把隊友當成斷線。"]],["1.20.0","2026/12/27",["新的單人玩法「連戰奪刃」：一對一連打十二場，贏了就拿走對手的武器，場間可以用滾輪或數字鍵換。","對手一場比一場聰明，還會研究你的習慣；最後一場是你的影子。十二場的血量和傷害倍率都一樣。","修正一直換地圖時，顯示卡記憶體會慢慢增加。"]],["1.19.0","2026/12/27",["十二個職業都有自己的特色裝備，例如披風、頭飾、面具、刀鞘，披風會隨動作擺動。","六張地圖的地面、圍牆、天空和光影重畫成精緻像素風。"]],["1.18.0","2026/12/27",["拿長武器跑步的姿勢重做：刀和斧扛在肩前，長槍夾在身側，步伐更自然。","手、手肘和武器會避開身體，左手會握在刀柄上。","角色改成更精緻的像素風：固定色盤、亮邊、像素格表面。","兵器碰撞會噴出會彈跳的方塊火星。"]],["1.17.0","2026/12/27",["練習場和大廳可以隨時換職業、武器、C 招式、V 絕技：按 1 到 4 直接換，再用滾輪前後選。","按 B 打開新的配裝面板，鏡頭會轉到角色側前方，選招式會馬上示範。","正式比賽按 1 到 8 做動作照舊。"]],["1.16.0","2026/12/27",["多人連線從最多 3 人改成 2 到 5 人，闖關、猛獸場、大混戰、玩家混戰、爬塔都可以。房間滿了會提示。","人越多，敵人也越多。","三人以上時，大廳的名單改成直排。","「三人混戰」改名「玩家混戰」，第一回合大家會分開站。"]],["1.15.0","2026/12/27",["四種野獸的動作重做：跑步時脊椎會彎，撲擊、揮爪、咬人都有清楚的準備動作。","十二種絕技各有專屬的起手姿勢，遠遠看就能分辨是哪一招。","只改外觀，起手時間、判定和傷害都沒有變。"]],["1.14.0","2026/12/27",["五個 BOSS 都有新的場地招式：","第 10 層：落石，引牠自己站進圈裡會砸到牠。","第 20 層：煙遁和分身。","第 30 層：槍陣和盾陣，旁邊還有嘍囉時傷害減半。","第 40 層：火圈會越縮越小。","第 50 層：前面的招式都會用。","落石、煙遁、槍陣擋不住，落下前會有紫圈或紫線和警告聲，可以翻滾躲開。","敵人血量改成每區先鬆後緊：剛打倒 BOSS 後比較輕鬆，越接近下一個 BOSS 越硬。BOSS 血量比上一版多約一成。"]],["1.13.0","2026/12/27",["有些樓層會有特別的場面：守旗、獵首、單挑、亂鬥、天火、救人、埋伏。選路時就看得到。","每區第 8 層會遇到宿敵，他每次回來都更強。","選路多了鐵匠（淬鍊武器、覺醒神兵）和酒館（花銀兩請傭兵）。","新增三個事件。","新增「身法」和「同伴」兩個流派，連同合體卡共十三張新卡。神兵「燕雙飛」改算身法流。"]],["1.12.0","2026/12/27",["新增十把神兵，各有自己的打法，例如「聽雷」彈刀存雷、「連星」射箭留星再近身引爆。每區第 3 層可以拿，手上要拿著那把武器才有效。","每把神兵有兩種覺醒，下一次遇到時二選一。第 30 層起可以兩種都要。","打倒 BOSS 後可以淬鍊武器，共八種，最多同時兩種。","有四把神兵要先用塔印解鎖。","結算畫面會寫出每個人用的神兵。"]],["1.11.0","2026/12/27",["六張地圖都換成夜景祭典，各有自己的顏色和燈光。","新增燈籠串、火盆、攤位等裝飾，以及螢火蟲、火星、雪、天燈、煙火。","燈籠被打壞時，它的光也會熄掉。","電腦跑不動時會自動減少粒子。","只改畫面，場地大小、障礙物和戰鬥都沒有變。"]],["1.10.0","2026/12/27",["場內的障礙物可以打壞：先出現裂痕，再碎掉。碎掉後可以走過去，也不能再拿來擋刀擋箭。","石柱、松樹、竹叢會倒下砸人，倒下前地上有圈提示。","各地圖新增攤子和木桶堆。","每一波，或爬塔每一層開始時，障礙物會復原。"]],["1.9.0","2026/12/27",["角色動作和骨骼重做：腰會彎，重心更低，走路時腳不會在地上滑，每個職業有自己的站姿。","倒地改成先軟膝再倒下，有時會往前倒。","修正拿大太刀、薙刀、大鐮刀、弩時左手不見的問題。","只改外觀，出招時間、判定和傷害都沒有變。"]],["1.8.0","2026/12/27",["每過第 2、5、7、10 層可以三選一拿獎勵，按 1、2、3 選。共 29 張卡：彈刀、流血、火焰、重擊、場景五個流派，加上有代價的卡，以及湊齊兩個流派才會出現的合體卡。拿到同一張會升級。","上樓前可以選路：普通、精英、休息、商店、事件。連線時三人投票。精英比較難，但多一次獎勵。","新增銀兩，可以在商店買卡、補給、丟掉代價卡。","新增塔印：每過 5 層拿到，打倒 BOSS 再多 2 個，輸了也留著。可以解鎖新卡、新事件和開局方式，不會增加血量或攻擊。","新的爬塔結算畫面，列出每個人的流派和卡片。","其他玩法不受影響。"]],["1.7.0","2026/12/27",["修正狂暴或戰吼中，起手時挨打會讓遊戲停住的問題。","武士：彈刀回體力，反擊更痛。忍者：閃過後的下一刀和背刺更痛，煙霧彈五秒並回體力。這兩個特長現在對玩家也有效。","騎士：護甲更耐用，護甲還在時不容易被破勢；盾擊和盾牆衝鋒更痛。","決鬥加成提高到 1.5 倍，可以指定玩家，獲勝會回血、回鬥志。角鬥士打倒玩家也會回血。","套馬索更痛，鎖鐮傷害略升；聖護補的護甲從 45 降為 32，一文字略降。"]],["1.6.1","2026/12/27",["設定多了「沒鎖定時」，每個人可以自己選：角色面向敵人（預設）、鏡頭也跟著轉、自己轉視角（原本的方式）。","設定頁的「完成」移到標題旁邊。"]],["1.6.0","2026/12/27",["大廳重做，字變少。開打前就是自由沙盒：三個人在同一個場地，可以操作角色、試武器和招式、打木人、叫陪練。","戰鬥中的招式列改版，冷卻會顯示剩餘秒數。","背後有不能擋的招時，提示文字移到畫面下方，不再蓋住敵人。"]],["1.5.0","2026/12/27",["不會再被打到動不了：連續挨打時僵住的時間會越來越短，第三下有保護。挨打時按空白鍵可以掙脫（花 32 體力，冷卻 7 秒）。","同時圍攻你的敵人最多兩個，敵人改成分批進場，波與波之間的休息變長。","狂按格擋彈不開刀，還會多耗體力；按住不放照樣擋得住。","出招前的準備動作拉長，動作和刀光放大，比較看得清楚。","不能擋的招有紫光、紫字、警告聲和方向標記，配招說明也會標「（不能擋）」。","場地放大三成，玩家體力上限提高到 140，場上的道具變少、效果變弱。","換上新的低多邊形模型。"]],["1.4.0","2026/12/27",["新玩法「爬塔」，由 BEnser16 製作：五十層，單人或三人合作。","每十層一個區域和地圖，敵人的血量、盔甲、傷害、出手速度和頭腦逐層提高，所以爬塔不用選難度。","第 10、20、30、40、50 層是 BOSS：裂山巨熊、忍首 影丸、鐵壁將軍、血斧狂王、塔主 天下無雙。","打倒 BOSS 後體力和護甲全滿、體力上限和傷害提高，並解鎖下一區的起點（第 11、21、31、41 層）。","人物、武器、野獸，以及夕照、城堡和峽灣場景換上新的三渲二美術，保留像素感。設定的「像素大小」多了「清晰」。","修正霸主的手被砍斷後再打倒他，走近掉落物會讓遊戲卡住的問題。"]],["1.3.1","2026/12/27",["修好敵人死掉後會閃爍的問題，屍體現在會慢慢沉進地面。","快要消失的地上裝備不再一閃一閃，改成輕輕縮放。","開始公開原始碼（source/）。"]],["1.3.0","2026/12/27",["新增場景互動：把人撞上柱子、圍欄或別人都會受傷。按 X 可以丟木箱、油罐、火藥桶，旁邊沒東西就是肩撞。油碰到火會燒，火藥桶會連環爆。","每張地圖有自己的機關：夕照的戰鼓、城堡的投石、峽灣的火盆、竹林會倒的竹子、雪嶺的冰面、競技場的地刺。敵人也會丟東西、推你去撞機關，也會躲。","修正主選單標題上緣被切掉、撿裝備的提示壓到武器名稱。"]],["1.2.0","2026/12/27",["攻防重做：新增架勢條，彈刀、推撞、拼刀會累積對方的架勢，滿了就能處決。技能改成花「鬥志」，有起手動作，會被打斷，也能收招騙人。","同一個職業可以選不同招式：六種武學、每個職業三種絕技，在單人頁或大廳按「配招」。","新增四個職業（共 12 種）、四把武器（共 20 把）和三張地圖：竹林、雪嶺、競技場（共六張）。","新增音樂和音效。","主選單和大廳會顯示版本號；版本不同時不能同房，並會提示是誰的版本比較舊。"]],["1.1.2","2026/12/27",["修好忍者隱身：連線時其他玩家完全看不到、也鎖定不到隱身的人，出手或被打中才會現身。"]],["1.1.1","2026/12/27",["修掉大混戰和三人混戰裡敵人可能打不死、整波卡住的問題。"]],["1.1.0","2026/12/27",["武器增加到 16 把，職業增加到 8 種。","敵人會依情況換目標。"]],["1.0.0","2026/12/27",["網站第一次上線：第三人稱自由走動、三人連線大廳，四種玩法（闖關、猛獸場、大混戰、三人混戰）和五級難度。"]]];
 {const li=L=>`<ul class="tips">${L.map(t=>`<li>${t}</li>`).join('')}</ul>`,
   sec=(t,h)=>`<h3>${t}</h3>${h}`,
   keys=L=>`<dl class="keys">${L.map(([k,b])=>`<dt>${k.split(' ').map(x=>/^[A-Z0-9/]$|^(空白鍵|Shift|Tab|Enter|Esc)$/.test(x)?`<kbd>${x}</kbd>`:`<span>${x}</span>`).join('')}</dt><dd>${b}</dd>`).join('')}</dl>`,
@@ -11299,7 +11344,7 @@ function fit(){const r=devicePixelRatio||1,w=innerWidth*r,h=innerHeight*r,S=Math
 addEventListener('resize',fit);
 let last=0,manual=false;
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(!manual){clock_t+=dt;quality(dt);frame(dt)}}
-window.duel={VS,LES,attackE:(...a)=>attackE(...a),hitFoe:(...a)=>hitFoe(...a),FEEL,STK,TRY,trySet,tryStep,tryPanel,BRK,LK,softT,freeLook,pickSoft,BOX,startBox,soloBox,boxChar,boxWpn,boxSpar,boxCtl,get pn(){return BOX.pn},ENV,killFoe,VER,MAP,towerList,towerDF,TBOSS,get bgk(){return bgk},set bgk(v){bgk=v},BST:1,get net(){return Net},get coop(){return coop},get scene(){return scene},SET,startCoop,startSolo,startPrac,lobby,stepCoop,tth,off,dist,ang,wrap,upFoes,mine,V3,act,emote,render,fit,get s(){return{p,clock,stat,inp,paused}},frame(d){clock_t+=d;frame(d)},draw3(d){clock_t+=d;draw(d)},manual(v){manual=v},aim(x,y){mv=[x,y]},atkBtn,blockBtn,dodgeBtn,ghost,onCut,DIFF,mkFoe,pickLock,toggleLock,skillBtn,grab,CLS,shoot,WPN,SK,wield,wear,hitP,take,poise,breakE,clash,get kit(){return kit},ULTS,ARTS,skOf,to(s){scene=s;render()}};
+window.duel={VS,LES,NEWB,attackE:(...a)=>attackE(...a),hitFoe:(...a)=>hitFoe(...a),FEEL,STK,TRY,trySet,tryStep,tryPanel,BRK,LK,softT,freeLook,pickSoft,BOX,startBox,soloBox,boxChar,boxWpn,boxSpar,boxCtl,get pn(){return BOX.pn},ENV,killFoe,VER,MAP,towerList,towerDF,TBOSS,get bgk(){return bgk},set bgk(v){bgk=v},BST:1,get net(){return Net},get coop(){return coop},get scene(){return scene},SET,startCoop,startSolo,startPrac,lobby,stepCoop,tth,off,dist,ang,wrap,upFoes,mine,V3,act,emote,render,fit,get s(){return{p,clock,stat,inp,paused}},frame(d){clock_t+=d;frame(d)},draw3(d){clock_t+=d;draw(d)},manual(v){manual=v},aim(x,y){mv=[x,y]},atkBtn,blockBtn,dodgeBtn,ghost,onCut,DIFF,mkFoe,pickLock,toggleLock,skillBtn,grab,CLS,shoot,WPN,SK,wield,wear,hitP,take,poise,breakE,clash,get kit(){return kit},ULTS,ARTS,skOf,to(s){scene=s;render()}};
 const ff=new FontFace('Cubic','url('+FONT+')');
 Promise.all([ff.load().then(f=>document.fonts.add(f)).catch(()=>{}),...Object.keys(IMGS).map(k=>new Promise(r=>{IM[k].onload=IM[k].onerror=r;IM[k].src=IMGS[k]}))]).then(async()=>{V3.init();fit();await V3.warm();render();requestAnimationFrame(loop)});
 }
